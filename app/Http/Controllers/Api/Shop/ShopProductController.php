@@ -75,6 +75,7 @@ class ShopProductController extends Controller
                     ->orWhereHas('variants', function ($variant) use ($term) {
                         $variant->whereRaw('LOWER(name) like ?', [$term])
                             ->orWhereRaw('LOWER(sku) like ?', [$term])
+                            ->orWhereRaw('LOWER(item_code) like ?', [$term])
                             ->orWhereRaw('LOWER(goods_description) like ?', [$term]);
                     });
             });
@@ -182,6 +183,7 @@ class ShopProductController extends Controller
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.sku' => ['required', 'string', 'max:255'],
             'variants.*.name' => ['nullable', 'string', 'max:255'],
+            'variants.*.item_code' => ['nullable', 'string', 'max:64'],
             'variants.*.price' => ['required', 'numeric', 'min:0'],
             'variants.*.cost_price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.compare_at_price' => ['nullable', 'numeric', 'min:0'],
@@ -231,6 +233,7 @@ class ShopProductController extends Controller
                 'product_id' => $product->id,
                 'sku' => $variant['sku'] ?? null,
                 'name' => $variant['name'] ?? null,
+                'item_code' => $this->nullableItemCode($variant['item_code'] ?? null),
                 'stock' => (int) ($variant['stock'] ?? 0),
                 'price' => (float) ($variant['price'] ?? 0),
                 'cost_price' => array_key_exists('cost_price', $variant) ? ($variant['cost_price'] === null ? null : (float) $variant['cost_price']) : null,
@@ -289,6 +292,7 @@ class ShopProductController extends Controller
             'variants.*.id' => ['nullable', 'integer'],
             'variants.*.sku' => ['required', 'string', 'max:255'],
             'variants.*.name' => ['nullable', 'string', 'max:255'],
+            'variants.*.item_code' => ['nullable', 'string', 'max:64'],
             'variants.*.price' => ['required', 'numeric', 'min:0'],
             'variants.*.cost_price' => ['nullable', 'numeric', 'min:0'],
             'variants.*.compare_at_price' => ['nullable', 'numeric', 'min:0'],
@@ -366,6 +370,7 @@ class ShopProductController extends Controller
                 $existing->update([
                     'sku' => $variant['sku'] ?? null,
                     'name' => $variant['name'] ?? null,
+                    'item_code' => $this->nullableItemCode($variant['item_code'] ?? null),
                     'stock' => (int) ($variant['stock'] ?? 0),
                     'price' => (float) ($variant['price'] ?? 0),
                     'cost_price' => array_key_exists('cost_price', $variant) ? ($variant['cost_price'] === null ? null : (float) $variant['cost_price']) : $existing->cost_price,
@@ -378,6 +383,7 @@ class ShopProductController extends Controller
                     'product_id' => $product->id,
                     'sku' => $variant['sku'] ?? null,
                     'name' => $variant['name'] ?? null,
+                    'item_code' => $this->nullableItemCode($variant['item_code'] ?? null),
                     'stock' => (int) ($variant['stock'] ?? 0),
                     'price' => (float) ($variant['price'] ?? 0),
                     'cost_price' => array_key_exists('cost_price', $variant) ? ($variant['cost_price'] === null ? null : (float) $variant['cost_price']) : null,
@@ -459,6 +465,13 @@ class ShopProductController extends Controller
     }
 
     protected function nullableNameHi(mixed $value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+
+        return $value === '' ? null : $value;
+    }
+
+    protected function nullableItemCode(mixed $value): ?string
     {
         $value = trim((string) ($value ?? ''));
 

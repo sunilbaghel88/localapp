@@ -744,7 +744,9 @@ class _ShopOwnerImportInvoiceScreenState
               Padding(
                 padding: const EdgeInsets.only(left: 12, bottom: 8),
                 child: Text(
-                  line.duplicateMatch == 'goods_description'
+                  line.duplicateMatch == 'item_code'
+                      ? 'Already imported (item code): ${line.duplicateProductName ?? 'existing product'}'
+                      : line.duplicateMatch == 'goods_description'
                       ? 'Already imported: ${line.duplicateProductName ?? 'existing product'}'
                       : line.duplicateMatch == 'exact'
                       ? 'Already in catalog: ${line.duplicateProductName ?? 'existing product'}'
@@ -845,6 +847,16 @@ class _ShopOwnerImportInvoiceScreenState
             padding: const EdgeInsets.only(left: 40),
             child: Column(
               children: [
+                TextField(
+                  controller: variant.itemCodeController,
+                  decoration: const InputDecoration(
+                    labelText: 'Item code',
+                    helperText: 'Used with the invoice description to skip duplicates.',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -1126,7 +1138,7 @@ class _InvoiceProduct {
       'brand': brand,
       'status': status,
       'hsn_code': hsn,
-      'skip_if_duplicate': false,
+      'skip_if_duplicate': duplicate,
       'variants': selected.map((v) => v.toPayload()).toList(),
     };
   }
@@ -1150,6 +1162,7 @@ class _InvoiceProduct {
 class _InvoiceVariant {
   _InvoiceVariant({
     required this.nameController,
+    required this.itemCodeController,
     required this.hsnController,
     required this.qtyController,
     required this.listController,
@@ -1191,6 +1204,9 @@ class _InvoiceVariant {
       nameController: TextEditingController(
         text: (json['name'] ?? json['spec'] ?? '').toString(),
       ),
+      itemCodeController: TextEditingController(
+        text: (json['item_code'] ?? '').toString(),
+      ),
       hsnController: TextEditingController(
         text: (json['hsn_code'] ?? '').toString(),
       ),
@@ -1222,6 +1238,7 @@ class _InvoiceVariant {
   }
 
   final TextEditingController nameController;
+  final TextEditingController itemCodeController;
   final TextEditingController hsnController;
   final TextEditingController qtyController;
   final TextEditingController listController;
@@ -1297,6 +1314,9 @@ class _InvoiceVariant {
       'goods_description': (goodsDescription ?? '').trim().isEmpty
           ? null
           : goodsDescription!.trim(),
+      'item_code': itemCodeController.text.trim().isEmpty
+          ? null
+          : itemCodeController.text.trim(),
       'quantity': int.tryParse(qtyController.text.trim()) ?? 0,
       'hsn_code': hsn.isEmpty ? null : hsn,
       'list_price': double.tryParse(listController.text.trim()) ?? 0,
@@ -1315,6 +1335,7 @@ class _InvoiceVariant {
 
   void dispose() {
     nameController.dispose();
+    itemCodeController.dispose();
     hsnController.dispose();
     qtyController.dispose();
     listController.dispose();

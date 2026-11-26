@@ -65,13 +65,18 @@ class PurchaseInvoiceAiService
             }
 
             $descriptions = [];
+            $itemCodes = [];
             foreach ($variants as $variant) {
                 $description = $variant['goods_description'] ?? null;
                 if (is_string($description) && trim($description) !== '') {
                     $descriptions[] = $description;
                 }
+                $itemCode = $this->nullableString($variant['item_code'] ?? null, 64);
+                if ($itemCode !== null) {
+                    $itemCodes[] = $itemCode;
+                }
             }
-            $match = $this->findDuplicateByGoodsDescription($shop->id, $descriptions);
+            $match = $this->findExistingInvoiceItem($shop->id, $descriptions, $itemCodes);
             $hsn = $this->nullableString($row['hsn_code'] ?? null);
             if ($hsn === null) {
                 foreach ($variants as $variant) {
@@ -145,26 +150,34 @@ class PurchaseInvoiceAiService
                     continue;
                 }
 
-                if (! empty($row['skip_if_duplicate'])) {
-                    $descriptions = [];
-                    foreach ($row['variants'] ?? [] as $candidate) {
-                        if (is_array($candidate)) {
-                            $description = $candidate['goods_description'] ?? null;
-                            if (is_string($description) && trim($description) !== '') {
-                                $descriptions[] = $description;
-                            }
-                        }
-                    }
-                    $match = $this->findDuplicateByGoodsDescription($shop->id, $descriptions);
-                    if ($match) {
-                        $skipped[] = [
-                            'name' => $name,
-                            'reason' => 'duplicate',
-                            'duplicate_product_id' => $match['product_id'],
-                            'duplicate_product_name' => $match['product_name'],
-                        ];
+                $descriptions = [];
+                $itemCodes = [];
+                foreach ($row['variants'] ?? [] as $candidate) {
+                    if (! is_array($candidate)) {
                         continue;
                     }
+                    $description = $candidate['goods_description'] ?? $row['goods_description'] ?? null;
+                    if (is_string($description) && trim($description) !== '') {
+                        $descriptions[] = $description;
+                    }
+                    $itemCode = $this->nullableString(
+                        $candidate['item_code'] ?? $row['item_code'] ?? null,
+                        64
+                    );
+                    if ($itemCode !== null) {
+                        $itemCodes[] = $itemCode;
+                    }
+                }
+                $match = $this->findExistingInvoiceItem($shop->id, $descriptions, $itemCodes);
+                if ($match) {
+                    $skipped[] = [
+                        'name' => $name,
+                        'reason' => 'duplicate',
+                        'duplicate_match' => $match['match'],
+                        'duplicate_product_id' => $match['product_id'],
+                        'duplicate_product_name' => $match['product_name'],
+                    ];
+                    continue;
                 }
 
                 $brandId = $this->resolveBrandId($row['brand'] ?? null, $user);
@@ -176,6 +189,7 @@ class PurchaseInvoiceAiService
                     $incomingVariants = [[
                         'name' => null,
                         'goods_description' => $row['goods_description'] ?? null,
+                        'item_code' => $row['item_code'] ?? null,
                         'quantity' => $row['quantity'] ?? 0,
                         'selling_price' => $row['selling_price'] ?? 0,
                         'sku' => $row['sku'] ?? null,
@@ -233,9 +247,10 @@ class PurchaseInvoiceAiService
                     }
                     $variantName = $this->nullableString($variant['name'] ?? null);
                     $goodsDescription = $this->nullableString($variant['goods_description'] ?? $row['goods_description'] ?? null, 2000);
+                    $itemCode = $this->nullableString($variant['item_code'] ?? $row['item_code'] ?? null, 64);
                     $sku = $this->uniqueSku(
                         $shop->id,
-                        $variant['sku'] ?? null,
+                        $variant['sku'] ?? $itemCode,
                         trim($name.' '.($variantName ?? ''))
                     );
                     $qty = max(0, (int) ($variant['quantity'] ?? 0));
@@ -251,6 +266,7 @@ class PurchaseInvoiceAiService
                         'sku' => $sku,
                         'name' => $variantName,
                         'goods_description' => $goodsDescription,
+                        'item_code' => $itemCode,
                         'stock' => $qty,
                         'price' => $price,
                         'cost_price' => $pricing['cost_price'],
@@ -456,14 +472,17 @@ class PurchaseInvoiceAiService
                 if ($name === '') {
                     continue;
                 }
+                $itemCode = $line['item_code'] ?? $line['itemcode'] ?? $line['item_code_no'] ?? null;
                 $rows[] = [
                     'name' => $name,
                     'goods_description' => $goods,
+                    'item_code' => $itemCode,
                     'brand' => $line['brand'] ?? null,
                     'hsn_code' => $line['hsn_code'] ?? $line['hsn'] ?? null,
                     'variants' => [[
                         'name' => null,
                         'goods_description' => $goods,
+                        'item_code' => $itemCode,
                         'quantity' => $line['quantity'] ?? 1,
                         'unit' => $line['unit'] ?? null,
                         'hsn_code' => $line['hsn_code'] ?? $line['hsn'] ?? null,
@@ -541,6 +560,7 @@ class PurchaseInvoiceAiService
                 $incoming = [[
                     'name' => null,
                     'goods_description' => $row['goods_description'] ?? null,
+                    'item_code' => $row['item_code'] ?? null,
                     'quantity' => $row['quantity'] ?? 1,
                     'unit' => $row['unit'] ?? null,
                     'cost_price' => $row['cost_price'] ?? 0,
@@ -607,6 +627,7 @@ class PurchaseInvoiceAiService
                 $buckets[$key]['variants'][] = [
                     'name' => $spec,
                     'goods_description' => $goods !== '' ? $goods : $lineDescription,
+                    'item_code' => $this->nullableString($variant['item_code'] ?? $row['item_code'] ?? null, 64),
                     'quantity' => $variant['quantity'] ?? $row['quantity'] ?? 1,
                     'unit' => $unit,
                     'hsn_code' => $pricing['hsn_code'],
@@ -756,29 +777,53 @@ class PurchaseInvoiceAiService
 
     /**
      * @param  array<int, string>  $descriptions
+     * @param  array<int, string>  $itemCodes
      * @return array{product_id:int, product_name:string, match:string}|null
      */
-    public function findDuplicateByGoodsDescription(int $shopId, array $descriptions): ?array
+    public function findExistingInvoiceItem(int $shopId, array $descriptions, array $itemCodes = []): ?array
     {
-        $needles = [];
+        $descriptionNeedles = [];
         foreach ($descriptions as $description) {
             foreach ($this->goodsDescriptionKeys($description) as $key) {
-                $needles[$key] = true;
+                $descriptionNeedles[$key] = true;
             }
         }
-        if ($needles === []) {
+
+        $itemCodeNeedles = [];
+        foreach ($itemCodes as $itemCode) {
+            $key = $this->normalizeItemCode($itemCode);
+            if ($key !== '') {
+                $itemCodeNeedles[$key] = true;
+            }
+        }
+
+        if ($descriptionNeedles === [] && $itemCodeNeedles === []) {
             return null;
         }
 
         $variants = ProductVariant::query()
-            ->whereNotNull('goods_description')
+            ->where(function ($query) {
+                $query->whereNotNull('goods_description')
+                    ->orWhereNotNull('item_code');
+            })
             ->whereHas('product', fn ($query) => $query->where('shop_id', $shopId))
             ->with('product:id,name')
-            ->get(['id', 'product_id', 'goods_description']);
+            ->get(['id', 'product_id', 'goods_description', 'item_code']);
+
+        foreach ($variants as $variant) {
+            $codeKey = $this->normalizeItemCode($variant->item_code);
+            if ($codeKey !== '' && isset($itemCodeNeedles[$codeKey])) {
+                return [
+                    'product_id' => (int) $variant->product_id,
+                    'product_name' => $variant->product?->name ?? '',
+                    'match' => 'item_code',
+                ];
+            }
+        }
 
         foreach ($variants as $variant) {
             foreach ($this->goodsDescriptionKeys($variant->goods_description) as $key) {
-                if (isset($needles[$key])) {
+                if (isset($descriptionNeedles[$key])) {
                     return [
                         'product_id' => (int) $variant->product_id,
                         'product_name' => $variant->product?->name ?? '',
@@ -789,6 +834,15 @@ class PurchaseInvoiceAiService
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<int, string>  $descriptions
+     * @return array{product_id:int, product_name:string, match:string}|null
+     */
+    public function findDuplicateByGoodsDescription(int $shopId, array $descriptions): ?array
+    {
+        return $this->findExistingInvoiceItem($shopId, $descriptions);
     }
 
     /**
@@ -811,6 +865,14 @@ class PurchaseInvoiceAiService
     {
         $value = trim((string) $value);
         $value = preg_replace('/\s+/u', ' ', $value) ?? $value;
+
+        return mb_strtolower($value);
+    }
+
+    protected function normalizeItemCode(mixed $value): string
+    {
+        $value = trim((string) $value);
+        $value = preg_replace('/\s+/u', '', $value) ?? $value;
 
         return mb_strtolower($value);
     }
@@ -1022,6 +1084,7 @@ class PurchaseInvoiceAiService
         return [
             'name' => $this->nullableString($variant['name'] ?? $variant['spec'] ?? null),
             'goods_description' => $this->nullableString($variant['goods_description'] ?? $row['goods_description'] ?? null, 2000),
+            'item_code' => $this->nullableString($variant['item_code'] ?? $row['item_code'] ?? null, 64),
             'quantity' => max(1, (int) ($variant['quantity'] ?? $row['quantity'] ?? 1)),
             'unit' => $this->nullableString($variant['unit'] ?? $row['unit'] ?? null) ?? 'pcs',
             'hsn_code' => $pricing['hsn_code'],

@@ -4,6 +4,7 @@ class ProductVariant {
   final String? sku;
   final String? name;
   final String? goodsDescription;
+  final String? itemCode;
   final int stock;
   final double price;
   final double? costPrice;
@@ -17,6 +18,7 @@ class ProductVariant {
     this.sku,
     this.name,
     this.goodsDescription,
+    this.itemCode,
     required this.stock,
     required this.price,
     this.costPrice,
@@ -47,6 +49,7 @@ class ProductVariant {
       sku: json['sku'] as String?,
       name: json['name'] as String?,
       goodsDescription: json['goods_description'] as String?,
+      itemCode: json['item_code'] as String?,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
       price: _toDouble(json['price']),
       costPrice: json['cost_price'] == null ? null : _toDouble(json['cost_price']),

@@ -642,6 +642,7 @@ class _AttributeRow {
 class _VariantRow {
   final int? id;
   final TextEditingController skuController;
+  final TextEditingController itemCodeController;
   final TextEditingController nameController;
   final TextEditingController priceController;
   final TextEditingController costPriceController;
@@ -654,6 +655,7 @@ class _VariantRow {
   _VariantRow({
     this.id,
     required this.skuController,
+    required this.itemCodeController,
     required this.nameController,
     required this.priceController,
     required this.costPriceController,
@@ -668,6 +670,7 @@ class _VariantRow {
     return _VariantRow(
       id: null,
       skuController: TextEditingController(),
+      itemCodeController: TextEditingController(),
       nameController: TextEditingController(),
       priceController: TextEditingController(text: '0'),
       costPriceController: TextEditingController(),
@@ -682,6 +685,7 @@ class _VariantRow {
     return _VariantRow(
       id: v.id,
       skuController: TextEditingController(text: v.sku ?? ''),
+      itemCodeController: TextEditingController(text: v.itemCode ?? ''),
       nameController: TextEditingController(text: v.name ?? ''),
       priceController: TextEditingController(text: v.price.toString()),
       costPriceController: TextEditingController(text: v.costPrice?.toString() ?? ''),
@@ -722,6 +726,9 @@ class _VariantRow {
     return <String, dynamic>{
       if (id != null) 'id': id,
       'sku': skuText,
+      'item_code': itemCodeController.text.trim().isEmpty
+          ? null
+          : itemCodeController.text.trim(),
       'name': nameController.text.trim().isEmpty ? null : nameController.text.trim(),
       'price': parseDouble(priceController),
       'cost_price': costPriceController.text.trim().isEmpty
@@ -736,6 +743,7 @@ class _VariantRow {
 
   void dispose() {
     skuController.dispose();
+    itemCodeController.dispose();
     nameController.dispose();
     priceController.dispose();
     costPriceController.dispose();
@@ -841,6 +849,14 @@ class _VariantCard extends StatelessWidget {
             TextField(
               controller: variant.skuController,
               decoration: const InputDecoration(labelText: 'SKU *'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: variant.itemCodeController,
+              decoration: const InputDecoration(
+                labelText: 'Item code',
+                helperText: 'Supplier item code from the invoice. Used to skip duplicates on later uploads.',
+              ),
             ),
             const SizedBox(height: 12),
 

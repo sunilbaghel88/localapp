@@ -44,6 +44,10 @@ class VariantsRelationManager extends RelationManager
                     ->helperText('Original Description of Goods from the purchase invoice.')
                     ->rows(2)
                     ->columnSpanFull(),
+                Forms\Components\TextInput::make('item_code')
+                    ->label('Item code')
+                    ->helperText('Supplier item code from the purchase invoice. Used to detect duplicates on later uploads.')
+                    ->maxLength(64),
                 Forms\Components\TextInput::make('price')
                     ->numeric()
                     ->required()
@@ -112,6 +116,10 @@ class VariantsRelationManager extends RelationManager
                     ->label('Invoice description')
                     ->searchable()
                     ->wrap()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('item_code')
+                    ->label('Item code')
+                    ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('price')
                     ->money('inr', divideBy: 1)

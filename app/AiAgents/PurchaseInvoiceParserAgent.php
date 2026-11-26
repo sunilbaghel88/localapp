@@ -24,6 +24,7 @@ The invoice may span pages. A repeated letterhead, page number, or "continued" l
 Rules:
 - One object in "lines" for every printed item row. Do not merge sizes. Do not summarize. Do not return a sample.
 - "goods_description" is the Description of Goods cell, copied exactly as printed.
+- "item_code" is the Item Code cell, copied exactly as printed (for example 5292-O or PR-544). Do not use HSN/SAC as item_code. If the invoice has no item code, use null.
 - "name" is a short storefront name a shopper can understand. Use the brand and the plain item, such as "Supreme CPVC Pipe" or "Supreme CPVC Reducing Tee".
 - Do not put invoice size syntax in "name": no millimetre codes, inch fractions, bracket pairs, or SDR numbers. "R. TEE" should become "Reducing Tee". "MTA (MI)" should become "Male Thread Adapter".
 - Rows for the same item in different sizes share one "name". The size stays only in "goods_description".
@@ -45,6 +46,7 @@ Rules:
     {
       "name": "Supreme CPVC Pipe",
       "goods_description": "SUPREME CPVC PIPE 20MM (3/4\") SDR 13.5",
+      "item_code": "5292-O",
       "brand": "Supreme",
       "quantity": 50,
       "unit": "PIPE",
