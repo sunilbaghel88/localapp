@@ -54,6 +54,11 @@ class Shop extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function suppliers(): HasMany
+    {
+        return $this->hasMany(ShopSupplier::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

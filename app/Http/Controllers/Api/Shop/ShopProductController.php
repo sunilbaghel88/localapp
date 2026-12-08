@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Shop;
+use App\Models\ShopSupplier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,6 +73,7 @@ class ShopProductController extends Controller
                     ->orWhereRaw('LOWER(products.description) like ?', [$term])
                     ->orWhereRaw('LOWER(products.hsn_code) like ?', [$term])
                     ->orWhereHas('brand', fn ($brand) => $brand->whereRaw('LOWER(name) like ?', [$term]))
+                    ->orWhereHas('supplier', fn ($supplier) => $supplier->whereRaw('LOWER(name) like ?', [$term]))
                     ->orWhereHas('variants', function ($variant) use ($term) {
                         $variant->whereRaw('LOWER(name) like ?', [$term])
                             ->orWhereRaw('LOWER(sku) like ?', [$term])
@@ -138,6 +140,7 @@ class ShopProductController extends Controller
             'category',
             'shop',
             'brand',
+            'supplier',
         ])->paginate($perPage)->withQueryString();
 
         return response()->json([
@@ -154,6 +157,7 @@ class ShopProductController extends Controller
             'shop',
             'category',
             'brand',
+            'supplier',
             'images' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('sort_order'),
             'variants' => fn ($q) => $q->orderBy('id'),
         ]);
@@ -179,6 +183,8 @@ class ShopProductController extends Controller
             'brand_name' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'hsn_code' => ['nullable', 'string', 'max:16'],
+            'supplier_id' => ['nullable', 'integer'],
+            'margin_percent' => ['nullable', 'numeric', 'min:0', 'max:999'],
             'price_visible_on_eshop' => ['sometimes', 'boolean'],
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.sku' => ['required', 'string', 'max:255'],
@@ -201,6 +207,8 @@ class ShopProductController extends Controller
             ->where('id', (int) $data['shop_id'])
             ->firstOrFail();
 
+        $supplierId = $this->ownedSupplierId($shop->id, $data['supplier_id'] ?? null);
+
         $brandId = $data['brand_id'] ?? null;
         if (empty($brandId) && ! empty($data['brand_name'])) {
             $brand = Brand::create([
@@ -219,12 +227,14 @@ class ShopProductController extends Controller
             'shop_id' => $shop->id,
             'category_id' => (int) $data['category_id'],
             'brand_id' => $brandId,
+            'supplier_id' => $supplierId,
             'name' => $data['name'],
             'name_hi' => $this->nullableNameHi($data['name_hi'] ?? null),
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'status' => $data['status'],
             'hsn_code' => $data['hsn_code'] ?? null,
+            'margin_percent' => (float) ($data['margin_percent'] ?? 0),
             'price_visible_on_eshop' => (bool) ($data['price_visible_on_eshop'] ?? false),
         ]);
 
@@ -258,6 +268,7 @@ class ShopProductController extends Controller
             'shop',
             'category',
             'brand',
+            'supplier',
             'images' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('sort_order'),
             'variants' => fn ($q) => $q->orderBy('id'),
         ]);
@@ -287,6 +298,8 @@ class ShopProductController extends Controller
             'brand_name' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'hsn_code' => ['nullable', 'string', 'max:16'],
+            'supplier_id' => ['nullable', 'integer'],
+            'margin_percent' => ['nullable', 'numeric', 'min:0', 'max:999'],
             'price_visible_on_eshop' => ['sometimes', 'boolean'],
             'variants' => ['required', 'array', 'min:1'],
             'variants.*.id' => ['nullable', 'integer'],
@@ -311,6 +324,10 @@ class ShopProductController extends Controller
             ->where('id', (int) $data['shop_id'])
             ->firstOrFail();
 
+        $supplierId = array_key_exists('supplier_id', $data)
+            ? $this->ownedSupplierId($shop->id, $data['supplier_id'] ?? null)
+            : $product->supplier_id;
+
         $brandId = $data['brand_id'] ?? null;
         if (empty($brandId) && ! empty($data['brand_name'])) {
             $brand = Brand::query()->where('name', $data['brand_name'])->first();
@@ -332,12 +349,16 @@ class ShopProductController extends Controller
             'shop_id' => $shop->id,
             'category_id' => (int) $data['category_id'],
             'brand_id' => $brandId,
+            'supplier_id' => $supplierId,
             'name' => $data['name'],
             'name_hi' => $this->nullableNameHi($data['name_hi'] ?? null),
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'status' => $data['status'],
             'hsn_code' => $data['hsn_code'] ?? null,
+            'margin_percent' => array_key_exists('margin_percent', $data)
+                ? (float) ($data['margin_percent'] ?? 0)
+                : $product->margin_percent,
             'price_visible_on_eshop' => (bool) ($data['price_visible_on_eshop'] ?? false),
         ]);
 
@@ -435,6 +456,7 @@ class ShopProductController extends Controller
             'shop',
             'category',
             'brand',
+            'supplier',
             'images' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('sort_order'),
             'variants' => fn ($q) => $q->orderBy('id'),
         ]);
@@ -476,6 +498,27 @@ class ShopProductController extends Controller
         $value = trim((string) ($value ?? ''));
 
         return $value === '' ? null : $value;
+    }
+
+    protected function ownedSupplierId(int $shopId, mixed $supplierId): ?int
+    {
+        if ($supplierId === null || $supplierId === '') {
+            return null;
+        }
+
+        $id = (int) $supplierId;
+        $exists = ShopSupplier::query()
+            ->where('shop_id', $shopId)
+            ->where('id', $id)
+            ->exists();
+
+        if (! $exists) {
+            throw ValidationException::withMessages([
+                'supplier_id' => __('Select a supplier from this shop.'),
+            ]);
+        }
+
+        return $id;
     }
 }
 

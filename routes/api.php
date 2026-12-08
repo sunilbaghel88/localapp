@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\Shop\ShopRewardRedemptionController;
 use App\Http\Controllers\Api\Shop\ShopUserTypeAssignmentController;
 use App\Http\Controllers\Api\Shop\ShopOfflineBillController;
 use App\Http\Controllers\Api\Shop\ShopMeetingController;
+use App\Http\Controllers\Api\Shop\ShopSupplierController;
 use App\Http\Controllers\Api\Partner\PartnerApiController;
 
 // Public routes
@@ -95,6 +96,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/purchase-invoices/{purchaseInvoice}', [ShopPurchaseInvoiceController::class, 'update']);
         Route::post('/purchase-invoices/extract', [ShopPurchaseInvoiceController::class, 'extract']);
         Route::post('/purchase-invoices/bulk-create', [ShopPurchaseInvoiceController::class, 'bulkCreate']);
+
+        Route::get('/suppliers', [ShopSupplierController::class, 'index']);
+        Route::post('/suppliers', [ShopSupplierController::class, 'store']);
+        Route::get('/suppliers/{supplier}', [ShopSupplierController::class, 'show']);
+        Route::patch('/suppliers/{supplier}', [ShopSupplierController::class, 'update']);
+        Route::post('/suppliers/{supplier}/apply-margin', [ShopSupplierController::class, 'applyMargin']);
 
         // Orders (create-on-behalf-of-customer)
         Route::get('/order-create/search-customers', [ShopOrderCreateController::class, 'searchCustomers']);

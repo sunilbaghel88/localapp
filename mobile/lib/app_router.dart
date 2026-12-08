@@ -19,6 +19,8 @@ import 'screens/shop_owner_products_screen.dart';
 import 'screens/shop_owner_product_detail_screen.dart';
 import 'screens/shop_owner_product_form_screen.dart';
 import 'screens/shop_owner_import_invoice_screen.dart';
+import 'screens/shop_owner_suppliers_screen.dart';
+import 'screens/shop_owner_supplier_form_screen.dart';
 import 'screens/shop_owner_purchases_screen.dart';
 import 'screens/shop_owner_purchase_detail_screen.dart';
 import 'screens/shop_owner_orders_screen.dart';
@@ -186,6 +188,26 @@ GoRouter createRouter(BuildContext context) {
       GoRoute(
         path: '/owner/products',
         builder: (context, state) => const ShopOwnerProductsScreen(),
+      ),
+      GoRoute(
+        path: '/owner/suppliers',
+        builder: (context, state) => const ShopOwnerSuppliersScreen(),
+      ),
+      GoRoute(
+        path: '/owner/suppliers/create',
+        builder: (context, state) {
+          final shopId = int.tryParse(
+            state.uri.queryParameters['shop_id'] ?? '',
+          );
+          return ShopOwnerSupplierFormScreen(supplierId: null, shopId: shopId);
+        },
+      ),
+      GoRoute(
+        path: '/owner/suppliers/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+          return ShopOwnerSupplierFormScreen(supplierId: id);
+        },
       ),
       GoRoute(
         path: '/owner/products/create',

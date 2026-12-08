@@ -37,9 +37,17 @@ class ProductPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Product $product): bool
+    public function update(User $user, ?Product $product = null): bool
     {
         return $user->can('update_product');
+    }
+
+    /**
+     * Determine whether the user can update models without a specific instance.
+     */
+    public function updateAny(User $user): bool
+    {
+        return $user->can('update_any_product') || $user->can('update_product');
     }
 
     /**

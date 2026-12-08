@@ -16,7 +16,8 @@ class AppDrawer extends StatelessWidget {
     final permissions = user?.permissions ?? const [];
     final canManageProducts = permissions.contains('view_any_product');
     final canManageOrders = permissions.contains('view_any_order');
-    final canManageShops = permissions.contains('view_any_shop') ||
+    final canManageShops =
+        permissions.contains('view_any_shop') ||
         permissions.contains('create_shop');
     final canCreateOrder = permissions.contains('create_order');
     final isPartner = user?.isPartner ?? false;
@@ -156,11 +157,19 @@ class AppDrawer extends StatelessWidget {
                       route: '/owner/products',
                       currentPath: currentPath,
                     ),
+                  if (canManageProducts)
+                    _item(
+                      context,
+                      icon: Icons.local_shipping_outlined,
+                      label: 'Suppliers & margins',
+                      route: '/owner/suppliers',
+                      currentPath: currentPath,
+                    ),
                   if (canAssignUserTypes)
                     _item(
                       context,
-                        icon: Icons.people_outline,
-                        label: 'Customers & Partners',
+                      icon: Icons.people_outline,
+                      label: 'Customers & Partners',
                       route: '/owner/people',
                       currentPath: currentPath,
                     ),

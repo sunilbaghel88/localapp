@@ -13,6 +13,7 @@ import '../models/offline_bill.dart';
 import '../models/meeting.dart';
 import '../models/product.dart';
 import '../models/shop.dart';
+import '../models/shop_supplier.dart';
 import '../models/user.dart';
 
 class ApiService {
@@ -49,7 +50,10 @@ class ApiService {
     return r.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> requestSmsOtp(String phone, {String purpose = 'login'}) async {
+  Future<Map<String, dynamic>> requestSmsOtp(
+    String phone, {
+    String purpose = 'login',
+  }) async {
     final r = await _dio.post(
       '/login/sms/otp/request',
       data: {'phone': phone, 'purpose': purpose},
@@ -171,11 +175,7 @@ class ApiService {
   }) async {
     final r = await _dio.post(
       '/shop/people/customers',
-      data: {
-        'name': name.trim(),
-        'phone': phone.trim(),
-        'shop_id': ?shopId,
-      },
+      data: {'name': name.trim(), 'phone': phone.trim(), 'shop_id': ?shopId},
     );
     return r.data['user'] as Map<String, dynamic>;
   }
@@ -445,10 +445,10 @@ class ApiService {
     final mediaType = lower.endsWith('.pdf')
         ? MediaType('application', 'pdf')
         : lower.endsWith('.png')
-            ? MediaType('image', 'png')
-            : lower.endsWith('.webp')
-                ? MediaType('image', 'webp')
-                : MediaType('image', 'jpeg');
+        ? MediaType('image', 'png')
+        : lower.endsWith('.webp')
+        ? MediaType('image', 'webp')
+        : MediaType('image', 'jpeg');
     final formData = FormData.fromMap({
       'field': field,
       'file': MultipartFile.fromBytes(
@@ -511,6 +511,50 @@ class ApiService {
     final r = await _dio.get('/shop/brands');
     final list = r.data['brands'] as List<dynamic>? ?? [];
     return list.map((e) => Brand.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<List<ShopSupplier>> getShopSuppliers({
+    required int shopId,
+    String? q,
+  }) async {
+    final query = q?.trim() ?? '';
+    final r = await _dio.get(
+      '/shop/suppliers',
+      queryParameters: {'shop_id': shopId, if (query.isNotEmpty) 'q': query},
+    );
+    final list = r.data['suppliers'] as List<dynamic>? ?? [];
+    return list
+        .map((e) => ShopSupplier.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<ShopSupplier> getShopSupplier(int id) async {
+    final r = await _dio.get('/shop/suppliers/$id');
+    return ShopSupplier.fromJson(r.data['supplier'] as Map<String, dynamic>);
+  }
+
+  Future<ShopSupplier> createShopSupplier(Map<String, dynamic> payload) async {
+    final r = await _dio.post('/shop/suppliers', data: payload);
+    return ShopSupplier.fromJson(r.data['supplier'] as Map<String, dynamic>);
+  }
+
+  Future<ShopSupplier> updateShopSupplier(
+    int id,
+    Map<String, dynamic> payload,
+  ) async {
+    final r = await _dio.patch('/shop/suppliers/$id', data: payload);
+    return ShopSupplier.fromJson(r.data['supplier'] as Map<String, dynamic>);
+  }
+
+  Future<Map<String, dynamic>> applyShopSupplierMargin({
+    required int supplierId,
+    required double marginPercent,
+  }) async {
+    final r = await _dio.post(
+      '/shop/suppliers/$supplierId/apply-margin',
+      data: {'default_margin_percent': marginPercent},
+    );
+    return r.data as Map<String, dynamic>? ?? {};
   }
 
   Future<Map<String, dynamic>> getShopProducts({
@@ -757,9 +801,7 @@ class ApiService {
     return list.map((e) => e as Map<String, dynamic>).toList();
   }
 
-  Future<List<Map<String, dynamic>>> getShopOrderPartners(
-    int shopId,
-  ) async {
+  Future<List<Map<String, dynamic>>> getShopOrderPartners(int shopId) async {
     final r = await _dio.get(
       '/shop/order-create/partners',
       queryParameters: {'shop_id': shopId},
@@ -808,11 +850,7 @@ class ApiService {
   }) async {
     final r = await _dio.post<Map<String, dynamic>>(
       '/shop/order-create/customers',
-      data: {
-        'name': name,
-        'phone': phone.trim(),
-        'shop_id': ?shopId,
-      },
+      data: {'name': name, 'phone': phone.trim(), 'shop_id': ?shopId},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
     if (row == null) throw StateError('Invalid create customer response');
@@ -826,11 +864,7 @@ class ApiService {
   }) async {
     final r = await _dio.post<Map<String, dynamic>>(
       '/shop/order-create/partners',
-      data: {
-        'shop_id': shopId,
-        'name': name,
-        'phone': phone.trim(),
-      },
+      data: {'shop_id': shopId, 'name': name, 'phone': phone.trim()},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
     if (row == null) throw StateError('Invalid create partner response');
@@ -1099,15 +1133,16 @@ class ApiService {
       'partner_id': ?partnerId,
       'payment_mode': ?paymentMode,
       if (type == 'debit') 'reward_points': rewardPoints,
-      if (remarks != null && remarks.trim().isNotEmpty) 'remarks': remarks.trim(),
+      if (remarks != null && remarks.trim().isNotEmpty)
+        'remarks': remarks.trim(),
     };
     if (imageBytes != null && (imageFilename ?? '').isNotEmpty) {
       final lower = imageFilename!.toLowerCase();
       final mediaType = lower.endsWith('.png')
           ? MediaType('image', 'png')
           : lower.endsWith('.webp')
-              ? MediaType('image', 'webp')
-              : MediaType('image', 'jpeg');
+          ? MediaType('image', 'webp')
+          : MediaType('image', 'jpeg');
       map['image'] = MultipartFile.fromBytes(
         imageBytes,
         filename: imageFilename,
@@ -1129,9 +1164,7 @@ class ApiService {
   Future<List<OfflineBillDue>> getOfflineBillDues({String q = ''}) async {
     final r = await _dio.get(
       '/shop/offline-bills/dues',
-      queryParameters: {
-        if (q.trim().isNotEmpty) 'q': q.trim(),
-      },
+      queryParameters: {if (q.trim().isNotEmpty) 'q': q.trim()},
     );
     final list = r.data['dues'] as List<dynamic>? ?? [];
     return list
@@ -1188,7 +1221,8 @@ class ApiService {
         'shop_id': shopId,
         'title': title,
         'details': details,
-        if (location != null && location.trim().isNotEmpty) 'location': location.trim(),
+        if (location != null && location.trim().isNotEmpty)
+          'location': location.trim(),
         'starts_at':
             '${startsAt.year.toString().padLeft(4, '0')}-'
             '${startsAt.month.toString().padLeft(2, '0')}-'
@@ -1214,8 +1248,8 @@ class ApiService {
       final mediaType = lower.endsWith('.png')
           ? MediaType('image', 'png')
           : lower.endsWith('.webp')
-              ? MediaType('image', 'webp')
-              : MediaType('image', 'jpeg');
+          ? MediaType('image', 'webp')
+          : MediaType('image', 'jpeg');
       form.files.add(
         MapEntry(
           'photos[]',

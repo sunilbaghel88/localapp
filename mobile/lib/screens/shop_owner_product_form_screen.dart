@@ -12,6 +12,7 @@ import '../models/category.dart';
 import '../models/product_image.dart';
 import '../models/product_variant.dart';
 import '../models/shop.dart';
+import '../models/shop_supplier.dart';
 import '../services/api_service.dart';
 
 class ShopOwnerProductFormScreen extends StatefulWidget {
@@ -20,10 +21,12 @@ class ShopOwnerProductFormScreen extends StatefulWidget {
   const ShopOwnerProductFormScreen({super.key, required this.productId});
 
   @override
-  State<ShopOwnerProductFormScreen> createState() => _ShopOwnerProductFormScreenState();
+  State<ShopOwnerProductFormScreen> createState() =>
+      _ShopOwnerProductFormScreenState();
 }
 
-class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen> {
+class _ShopOwnerProductFormScreenState
+    extends State<ShopOwnerProductFormScreen> {
   final ApiService _api = ApiService();
 
   final _nameController = TextEditingController();
@@ -31,6 +34,7 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
   final _hsnController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _brandNameController = TextEditingController();
+  final _marginController = TextEditingController(text: '0');
 
   bool _loading = true;
   bool _saving = false;
@@ -41,11 +45,13 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
   List<Shop> _shops = [];
   List<Category> _categories = [];
   List<Brand> _brands = [];
+  List<ShopSupplier> _suppliers = [];
 
   int? _selectedShopId;
   int? _selectedParentCategoryId;
   int? _selectedCategoryId;
   int? _selectedBrandId;
+  int? _selectedSupplierId;
   String _status = 'draft';
   bool _priceVisibleOnEshop = false;
 
@@ -99,8 +105,11 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
         _brands = brands;
 
         _selectedShopId = shops.isNotEmpty ? shops.first.id : null;
-        _selectedParentCategoryId = categories.isNotEmpty ? categories.first.id : null;
-        _selectedCategoryId = categories.isNotEmpty && categories.first.children.isNotEmpty
+        _selectedParentCategoryId = categories.isNotEmpty
+            ? categories.first.id
+            : null;
+        _selectedCategoryId =
+            categories.isNotEmpty && categories.first.children.isNotEmpty
             ? categories.first.children.first.id
             : null;
         _loading = false;
@@ -110,6 +119,9 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
         await _loadProduct(widget.productId!);
       } else {
         _variants.add(_VariantRow.empty());
+        if (_selectedShopId != null) {
+          await _loadSuppliers(_selectedShopId);
+        }
       }
     } catch (e) {
       if (!mounted) return;
@@ -134,13 +146,17 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
       _selectedShopId = p.shopId ?? _selectedShopId;
       _selectedCategoryId = p.categoryId;
       _selectedBrandId = p.brandId;
+      _selectedSupplierId = p.supplierId;
+      _marginController.text = _formatMargin(p.marginPercent);
 
       if (p.brandId == null && (p.brand ?? '').trim().isNotEmpty) {
         _brandNameController.text = p.brand!;
       }
 
       if (_categories.isNotEmpty && p.categoryId != null) {
-        final parent = _categories.where((parent) => parent.children.any((c) => c.id == p.categoryId)).firstOrNull;
+        final parent = _categories
+            .where((parent) => parent.children.any((c) => c.id == p.categoryId))
+            .firstOrNull;
         _selectedParentCategoryId = parent?.id;
       }
 
@@ -156,6 +172,190 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
         _images.add(_ImageRow.fromImage(img));
       }
       _loading = false;
+    });
+    await _loadSuppliers(_selectedShopId);
+  }
+
+  Future<void> _loadSuppliers(int? shopId) async {
+    if (shopId == null) {
+      if (!mounted) return;
+      setState(() => _suppliers = []);
+      return;
+    }
+    try {
+      final list = await _api.getShopSuppliers(shopId: shopId);
+      if (!mounted) return;
+      setState(() {
+        _suppliers = list;
+        if (_selectedSupplierId != null &&
+            !list.any((s) => s.id == _selectedSupplierId)) {
+          _selectedSupplierId = null;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _suppliers = []);
+    }
+  }
+
+  static String _formatMargin(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value.toStringAsFixed(2);
+  }
+
+  static double _sellingFrom(double cost, double margin) {
+    final raw = cost * (1 + margin / 100);
+    if (!raw.isFinite || raw < 0) return 0;
+    final twoDp = double.parse(raw.toStringAsFixed(2));
+    return twoDp.roundToDouble();
+  }
+
+  void _applyMarginToPrices() {
+    final margin = double.tryParse(_marginController.text.trim()) ?? 0;
+    setState(() {
+      for (final v in _variants) {
+        final cost = double.tryParse(v.costPriceController.text.trim()) ?? 0;
+        if (cost > 0) {
+          v.priceController.text = _sellingFrom(
+            cost,
+            margin,
+          ).toStringAsFixed(0);
+        }
+      }
+    });
+  }
+
+  void _useSupplierDefault() {
+    final id = _selectedSupplierId;
+    if (id == null) return;
+    final supplier = _suppliers.where((s) => s.id == id).firstOrNull;
+    if (supplier == null) return;
+    setState(() {
+      _marginController.text = _formatMargin(supplier.defaultMarginPercent);
+    });
+  }
+
+  Future<void> _addSupplier() async {
+    final shopId = _selectedShopId;
+    if (shopId == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Select a shop first')));
+      return;
+    }
+    final nameController = TextEditingController();
+    final gstinController = TextEditingController();
+    final marginController = TextEditingController(
+      text: _marginController.text,
+    );
+    final created = await showDialog<ShopSupplier>(
+      context: context,
+      builder: (context) {
+        String? error;
+        bool saving = false;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Add supplier'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        error!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  TextField(
+                    controller: nameController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(labelText: 'Name'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: gstinController,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'GSTIN (optional)',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: marginController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Default margin %',
+                      suffixText: '%',
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: saving ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final name = nameController.text.trim();
+                          if (name.isEmpty) {
+                            setDialogState(() => error = 'Name is required');
+                            return;
+                          }
+                          setDialogState(() {
+                            saving = true;
+                            error = null;
+                          });
+                          try {
+                            final supplier = await _api.createShopSupplier({
+                              'shop_id': shopId,
+                              'name': name,
+                              'gstin': gstinController.text.trim().isEmpty
+                                  ? null
+                                  : gstinController.text.trim(),
+                              'default_margin_percent':
+                                  double.tryParse(
+                                    marginController.text.trim(),
+                                  ) ??
+                                  0,
+                            });
+                            if (context.mounted)
+                              Navigator.of(context).pop(supplier);
+                          } catch (e) {
+                            setDialogState(() {
+                              saving = false;
+                              error = e.toString();
+                            });
+                          }
+                        },
+                  child: saving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    nameController.dispose();
+    gstinController.dispose();
+    marginController.dispose();
+    if (created == null || !mounted) return;
+    setState(() {
+      _suppliers = [..._suppliers, created];
+      _selectedSupplierId = created.id;
+      _marginController.text = _formatMargin(created.defaultMarginPercent);
     });
   }
 
@@ -210,12 +410,16 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
 
       _ImageRow? empty;
       for (final img in _images) {
-        if (!img.hasServerUrl && img.localPreviewBytes == null && !img.uploading) {
+        if (!img.hasServerUrl &&
+            img.localPreviewBytes == null &&
+            !img.uploading) {
           empty = img;
           break;
         }
       }
-      final hasPrimary = _images.any((img) => img.isPrimary && img.hasServerUrl);
+      final hasPrimary = _images.any(
+        (img) => img.isPrimary && img.hasServerUrl,
+      );
 
       setState(() {
         if (empty != null) {
@@ -238,9 +442,9 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_generateImageError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_generateImageError(e))));
     } finally {
       if (mounted) setState(() => _imageBusy = false);
     }
@@ -251,7 +455,9 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
       final data = e.response?.data;
       if (data is Map) {
         final errors = data['errors'];
-        if (errors is Map && errors['name'] is List && (errors['name'] as List).isNotEmpty) {
+        if (errors is Map &&
+            errors['name'] is List &&
+            (errors['name'] as List).isNotEmpty) {
           return (errors['name'] as List).first.toString();
         }
         final message = data['message'];
@@ -269,15 +475,21 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
     final brandName = _brandNameController.text.trim();
 
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product name is required')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Product name is required')));
       return;
     }
     if (_selectedShopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Shop is required')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Shop is required')));
       return;
     }
     if (_selectedCategoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Category is required')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Category is required')));
       return;
     }
 
@@ -288,14 +500,18 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
 
     try {
       if (_variants.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add at least one variant')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Add at least one variant')),
+        );
         return;
       }
 
       final variants = _variants.map((v) => v.toPayload()).toList();
       for (final v in _variants) {
         if (v.skuText.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Variant SKU is required')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Variant SKU is required')),
+          );
           return;
         }
       }
@@ -303,7 +519,11 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
       for (final img in _images) {
         if (!img.hasServerUrl) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Upload an image for each image row, or remove empty rows')),
+            const SnackBar(
+              content: Text(
+                'Upload an image for each image row, or remove empty rows',
+              ),
+            ),
           );
           return;
         }
@@ -328,6 +548,10 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
         'images': images,
       };
 
+      payload['supplier_id'] = _selectedSupplierId;
+      payload['margin_percent'] =
+          double.tryParse(_marginController.text.trim()) ?? 0;
+
       if (_selectedBrandId != null) {
         payload['brand_id'] = _selectedBrandId;
       } else if (brandName.isNotEmpty) {
@@ -339,11 +563,15 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
           : await _api.updateShopProduct(widget.productId!, payload);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product saved successfully')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Product saved successfully')),
+      );
       context.go('/owner/products/${saved.id}');
     } catch (e) {
       setState(() => _error = e.toString());
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Save failed: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -356,6 +584,7 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
     _hsnController.dispose();
     _descriptionController.dispose();
     _brandNameController.dispose();
+    _marginController.dispose();
     for (final v in _variants) {
       v.dispose();
     }
@@ -371,7 +600,9 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.productId == null ? 'Create Product' : 'Edit Product'),
+        title: Text(
+          widget.productId == null ? 'Create Product' : 'Edit Product',
+        ),
         actions: [
           if (_loading)
             const Padding(
@@ -382,7 +613,7 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
             IconButton(
               icon: const Icon(Icons.check),
               onPressed: canSave ? _submit : null,
-            )
+            ),
         ],
       ),
       body: _loading
@@ -404,7 +635,8 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                   controller: _hindiNameController,
                   decoration: InputDecoration(
                     labelText: 'Hindi name',
-                    helperText: 'Saved with the product and shown next to the English name.',
+                    helperText:
+                        'Saved with the product and shown next to the English name.',
                     suffixIcon: _hindiBusy
                         ? const Padding(
                             padding: EdgeInsets.all(12),
@@ -426,7 +658,8 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                   controller: _hsnController,
                   decoration: const InputDecoration(
                     labelText: 'HSN code',
-                    helperText: 'Used on sales invoices. Same code for all sizes of this product.',
+                    helperText:
+                        'Used on sales invoices. Same code for all sizes of this product.',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -434,8 +667,19 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                 DropdownMenu<int>(
                   label: const Text('Shop'),
                   initialSelection: _selectedShopId,
-                  onSelected: (v) => setState(() => _selectedShopId = v),
-                  dropdownMenuEntries: _shops.map((s) => DropdownMenuEntry<int>(value: s.id, label: s.name)).toList(),
+                  onSelected: (v) {
+                    setState(() {
+                      _selectedShopId = v;
+                      _selectedSupplierId = null;
+                    });
+                    _loadSuppliers(v);
+                  },
+                  dropdownMenuEntries: _shops
+                      .map(
+                        (s) =>
+                            DropdownMenuEntry<int>(value: s.id, label: s.name),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 12),
 
@@ -471,21 +715,37 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                         _selectedParentCategoryId = v;
                         _selectedCategoryId = null;
                         if (v != null) {
-                          final parent = _categories.where((c) => c.id == v).firstOrNull;
+                          final parent = _categories
+                              .where((c) => c.id == v)
+                              .firstOrNull;
                           if (parent != null && parent.children.isNotEmpty) {
                             _selectedCategoryId = parent.children.first.id;
                           }
                         }
                       });
                     },
-                    dropdownMenuEntries: _categories.map((c) => DropdownMenuEntry<int>(value: c.id, label: c.name)).toList(),
+                    dropdownMenuEntries: _categories
+                        .map(
+                          (c) => DropdownMenuEntry<int>(
+                            value: c.id,
+                            label: c.name,
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 12),
                   DropdownMenu<int>(
                     label: const Text('Subcategory'),
                     initialSelection: _selectedCategoryId,
                     onSelected: (v) => setState(() => _selectedCategoryId = v),
-                    dropdownMenuEntries: _subcategories.map((c) => DropdownMenuEntry<int>(value: c.id, label: c.name)).toList(),
+                    dropdownMenuEntries: _subcategories
+                        .map(
+                          (c) => DropdownMenuEntry<int>(
+                            value: c.id,
+                            label: c.name,
+                          ),
+                        )
+                        .toList(),
                   ),
                 ],
 
@@ -501,7 +761,10 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                   },
                   dropdownMenuEntries: [
                     const DropdownMenuEntry<int?>(value: null, label: 'None'),
-                    ..._brands.map((b) => DropdownMenuEntry<int?>(value: b.id, label: b.name)),
+                    ..._brands.map(
+                      (b) =>
+                          DropdownMenuEntry<int?>(value: b.id, label: b.name),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -513,9 +776,89 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: DropdownMenu<int?>(
+                        key: ValueKey(
+                          'supplier-$_selectedSupplierId-${_suppliers.length}',
+                        ),
+                        label: const Text('Supplier (optional)'),
+                        initialSelection: _selectedSupplierId,
+                        onSelected: (v) {
+                          setState(() {
+                            _selectedSupplierId = v;
+                            if (v != null && widget.productId == null) {
+                              final supplier = _suppliers
+                                  .where((s) => s.id == v)
+                                  .firstOrNull;
+                              if (supplier != null) {
+                                _marginController.text = _formatMargin(
+                                  supplier.defaultMarginPercent,
+                                );
+                              }
+                            }
+                          });
+                        },
+                        dropdownMenuEntries: [
+                          const DropdownMenuEntry<int?>(
+                            value: null,
+                            label: 'None',
+                          ),
+                          ..._suppliers.map(
+                            (s) => DropdownMenuEntry<int?>(
+                              value: s.id,
+                              label: s.gstin == null || s.gstin!.isEmpty
+                                  ? '${s.name} (${s.marginLabel})'
+                                  : '${s.name} • ${s.gstin} (${s.marginLabel})',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(
+                      tooltip: 'Add supplier',
+                      onPressed: _addSupplier,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _marginController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Margin %',
+                    helperText:
+                        'Saved on this product. Apply to selling prices from last purchase rate, or change all products of this supplier from Suppliers & margins.',
+                    suffixText: '%',
+                    suffixIcon: _selectedSupplierId == null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Use supplier default',
+                            onPressed: _useSupplierDefault,
+                            icon: const Icon(Icons.sync),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonal(
+                    onPressed: _applyMarginToPrices,
+                    child: const Text('Apply margin to selling prices'),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _descriptionController,
-                  decoration: const InputDecoration(labelText: 'Description (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Description (optional)',
+                  ),
                   maxLines: 4,
                 ),
 
@@ -524,9 +867,13 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Variants', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Variants',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     FilledButton.tonal(
-                      onPressed: () => setState(() => _variants.add(_VariantRow.empty())),
+                      onPressed: () =>
+                          setState(() => _variants.add(_VariantRow.empty())),
                       child: const Text('Add Variant'),
                     ),
                   ],
@@ -543,7 +890,8 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                       setState(() {
                         v.dispose();
                         _variants.removeAt(idx);
-                        if (_variants.isEmpty) _variants.add(_VariantRow.empty());
+                        if (_variants.isEmpty)
+                          _variants.add(_VariantRow.empty());
                       });
                     },
                   );
@@ -573,12 +921,15 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.auto_awesome, size: 18),
-                      label: Text(_imageBusy ? 'Generating...' : 'Generate image'),
+                      label: Text(
+                        _imageBusy ? 'Generating...' : 'Generate image',
+                      ),
                     ),
                     FilledButton.tonal(
                       onPressed: _imageBusy
                           ? null
-                          : () => setState(() => _images.add(_ImageRow.empty())),
+                          : () =>
+                                setState(() => _images.add(_ImageRow.empty())),
                       child: const Text('Add Image'),
                     ),
                   ],
@@ -608,7 +959,11 @@ class _ShopOwnerProductFormScreenState extends State<ShopOwnerProductFormScreen>
                   child: FilledButton(
                     onPressed: _saving ? null : _submit,
                     child: _saving
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Text('Save'),
                   ),
                 ),
@@ -627,8 +982,8 @@ class _AttributeRow {
   final TextEditingController valueController;
 
   _AttributeRow({String key = '', String value = ''})
-      : keyController = TextEditingController(text: key),
-        valueController = TextEditingController(text: value);
+    : keyController = TextEditingController(text: key),
+      valueController = TextEditingController(text: value);
 
   String get keyText => keyController.text.trim();
   String get valueText => valueController.text.trim();
@@ -688,13 +1043,19 @@ class _VariantRow {
       itemCodeController: TextEditingController(text: v.itemCode ?? ''),
       nameController: TextEditingController(text: v.name ?? ''),
       priceController: TextEditingController(text: v.price.toString()),
-      costPriceController: TextEditingController(text: v.costPrice?.toString() ?? ''),
-      compareAtPriceController: TextEditingController(text: v.compareAtPrice?.toString() ?? ''),
+      costPriceController: TextEditingController(
+        text: v.costPrice?.toString() ?? '',
+      ),
+      compareAtPriceController: TextEditingController(
+        text: v.compareAtPrice?.toString() ?? '',
+      ),
       stockController: TextEditingController(text: v.stock.toString()),
       isActive: v.isActive,
       goodsDescription: v.goodsDescription,
       attributes: (v.attributes ?? {}).entries
-          .map((e) => _AttributeRow(key: e.key, value: e.value?.toString() ?? ''))
+          .map(
+            (e) => _AttributeRow(key: e.key, value: e.value?.toString() ?? ''),
+          )
           .toList(),
     );
   }
@@ -729,12 +1090,16 @@ class _VariantRow {
       'item_code': itemCodeController.text.trim().isEmpty
           ? null
           : itemCodeController.text.trim(),
-      'name': nameController.text.trim().isEmpty ? null : nameController.text.trim(),
+      'name': nameController.text.trim().isEmpty
+          ? null
+          : nameController.text.trim(),
       'price': parseDouble(priceController),
       'cost_price': costPriceController.text.trim().isEmpty
           ? null
           : parseDouble(costPriceController),
-      'compare_at_price': compareAt.isEmpty ? null : parseDouble(compareAtPriceController),
+      'compare_at_price': compareAt.isEmpty
+          ? null
+          : parseDouble(compareAtPriceController),
       'stock': parseInt(stockController),
       'is_active': isActive,
       'attributes': attrs,
@@ -789,7 +1154,9 @@ class _ImageRow {
       serverUrl: img.url,
       localPreviewBytes: null,
       uploading: false,
-      sortOrderController: TextEditingController(text: img.sortOrder.toString()),
+      sortOrderController: TextEditingController(
+        text: img.sortOrder.toString(),
+      ),
       isPrimary: img.isPrimary,
     );
   }
@@ -836,7 +1203,10 @@ class _VariantCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Variant ${index + 1}', style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  'Variant ${index + 1}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
                 IconButton(
                   onPressed: onRemove,
                   icon: const Icon(Icons.delete_outline),
@@ -855,14 +1225,17 @@ class _VariantCard extends StatelessWidget {
               controller: variant.itemCodeController,
               decoration: const InputDecoration(
                 labelText: 'Item code',
-                helperText: 'Supplier item code from the invoice. Used to skip duplicates on later uploads.',
+                helperText:
+                    'Supplier item code from the invoice. Used to skip duplicates on later uploads.',
               ),
             ),
             const SizedBox(height: 12),
 
             TextField(
               controller: variant.nameController,
-              decoration: const InputDecoration(labelText: 'Variant name (optional)'),
+              decoration: const InputDecoration(
+                labelText: 'Variant name (optional)',
+              ),
             ),
             if ((variant.goodsDescription ?? '').trim().isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -890,7 +1263,9 @@ class _VariantCard extends StatelessWidget {
                   child: TextField(
                     controller: variant.costPriceController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Last purchase rate'),
+                    decoration: const InputDecoration(
+                      labelText: 'Last purchase rate',
+                    ),
                   ),
                 ),
               ],
@@ -901,7 +1276,9 @@ class _VariantCard extends StatelessWidget {
             TextField(
               controller: variant.compareAtPriceController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Compare at (optional)'),
+              decoration: const InputDecoration(
+                labelText: 'Compare at (optional)',
+              ),
             ),
 
             const SizedBox(height: 12),
@@ -938,7 +1315,9 @@ class _VariantCard extends StatelessWidget {
             if (variant.attributes.isEmpty)
               Text(
                 'No attributes. Add one below.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
               ),
 
             ...variant.attributes.asMap().entries.map((e) {
@@ -1043,9 +1422,9 @@ class _ImageCard extends StatelessWidget {
       image.localPreviewBytes = null;
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Upload failed: $e')));
       }
       image.localPreviewBytes = null;
     } finally {
@@ -1074,12 +1453,18 @@ class _ImageCard extends StatelessWidget {
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-        errorWidget: (context, url, error) => const Center(child: Icon(Icons.broken_image_outlined)),
+        placeholder: (context, url) =>
+            const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        errorWidget: (context, url, error) =>
+            const Center(child: Icon(Icons.broken_image_outlined)),
       );
     } else {
       preview = Center(
-        child: Icon(Icons.add_photo_alternate_outlined, size: 40, color: theme.colorScheme.outline),
+        child: Icon(
+          Icons.add_photo_alternate_outlined,
+          size: 40,
+          color: theme.colorScheme.outline,
+        ),
       );
     }
 
@@ -1121,14 +1506,22 @@ class _ImageCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: image.uploading ? null : () => _pickAndUpload(context),
+                        onPressed: image.uploading
+                            ? null
+                            : () => _pickAndUpload(context),
                         icon: const Icon(Icons.upload_file, size: 18),
-                        label: Text(image.hasServerUrl ? 'Replace image' : 'Choose image'),
+                        label: Text(
+                          image.hasServerUrl ? 'Replace image' : 'Choose image',
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        image.hasServerUrl ? 'Image uploaded' : 'Pick a file from your gallery',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                        image.hasServerUrl
+                            ? 'Image uploaded'
+                            : 'Pick a file from your gallery',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
                       ),
                     ],
                   ),
@@ -1166,4 +1559,3 @@ class _ImageCard extends StatelessWidget {
     );
   }
 }
-

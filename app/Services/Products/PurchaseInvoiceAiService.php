@@ -108,11 +108,17 @@ class PurchaseInvoiceAiService
         }
 
         $header = $this->normalizeInvoiceHeader($parsed);
+        $matchedSupplier = app(ShopSupplierService::class)->find(
+            $shop,
+            $header['supplier_name'],
+            $header['supplier_gstin'],
+        );
 
         return [
             'supplier' => $header['supplier_name'],
             'supplier_name' => $header['supplier_name'],
             'supplier_gstin' => $header['supplier_gstin'],
+            'matched_supplier' => $matchedSupplier,
             'invoice_number' => $header['invoice_number'],
             'invoice_date' => $header['invoice_date'],
             'products' => $products,
@@ -143,6 +149,16 @@ class PurchaseInvoiceAiService
         $invoiceItems = [];
 
         DB::transaction(function () use ($shop, $user, $categoryId, $status, $items, $invoiceMeta, &$created, &$skipped, &$invoice, &$invoiceItems) {
+            $header = $this->normalizeInvoiceHeader($invoiceMeta);
+            $invoiceMargin = $this->toMarginPercent($invoiceMeta['margin_percent'] ?? null);
+            $supplier = app(ShopSupplierService::class)->resolve(
+                $shop,
+                $header['supplier_name'],
+                $header['supplier_gstin'],
+                $invoiceMargin,
+                $invoiceMargin !== null,
+            );
+
             foreach ($items as $row) {
                 $name = trim((string) ($row['name'] ?? ''));
                 if ($name === '') {
@@ -220,16 +236,20 @@ class PurchaseInvoiceAiService
                     $productStatus = $status;
                 }
 
+                $productMargin = $this->toMarginPercent($row['margin_percent'] ?? null) ?? $invoiceMargin ?? 0.0;
+
                 $product = Product::create([
                     'shop_id' => $shop->id,
                     'category_id' => $categoryId,
                     'brand_id' => $brandId,
+                    'supplier_id' => $supplier?->id,
                     'name' => Str::limit($name, 255, ''),
                     'name_hi' => $this->nullableString($row['name_hi'] ?? null),
                     'slug' => $slug,
                     'description' => null,
                     'status' => $productStatus,
                     'hsn_code' => $productHsn,
+                    'margin_percent' => $productMargin,
                     'price_visible_on_eshop' => false,
                 ]);
 
@@ -319,8 +339,6 @@ class PurchaseInvoiceAiService
             }
 
             if ($invoiceItems !== []) {
-                $header = $this->normalizeInvoiceHeader($invoiceMeta);
-
                 $invoice = PurchaseInvoice::create([
                     'shop_id' => $shop->id,
                     'created_by' => $user->id,
@@ -1177,6 +1195,18 @@ class PurchaseInvoiceAiService
         $clean = strtoupper(preg_replace('/\s+/', '', $raw) ?? '');
 
         return $clean === '' ? null : Str::limit($clean, 15, '');
+    }
+
+    protected function toMarginPercent(mixed $value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (! is_numeric($value)) {
+            return null;
+        }
+
+        return round(max(0, min(999, (float) $value)), 2);
     }
 
     protected function toPercent(mixed $value): float

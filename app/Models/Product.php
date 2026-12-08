@@ -15,17 +15,20 @@ class Product extends Model
         'shop_id',
         'category_id',
         'brand_id',
+        'supplier_id',
         'name',
         'name_hi',
         'slug',
         'description',
         'status',
         'hsn_code',
+        'margin_percent',
         'price_visible_on_eshop',
     ];
 
     protected $casts = [
         'price_visible_on_eshop' => 'boolean',
+        'margin_percent' => 'decimal:2',
     ];
 
     public function isPriceVisibleOnEshop(): bool
@@ -46,6 +49,11 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(ShopSupplier::class, 'supplier_id');
     }
 
     public function variants(): HasMany

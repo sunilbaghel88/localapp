@@ -10,7 +10,8 @@ class ShopOwnerProductsScreen extends StatefulWidget {
   const ShopOwnerProductsScreen({super.key});
 
   @override
-  State<ShopOwnerProductsScreen> createState() => _ShopOwnerProductsScreenState();
+  State<ShopOwnerProductsScreen> createState() =>
+      _ShopOwnerProductsScreenState();
 }
 
 class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
@@ -57,11 +58,16 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
       if (!mounted || requestId != _requestId) return;
       final paginator = data['products'] as Map<String, dynamic>?;
       final list = (paginator?['data'] ?? data['products']) as List<dynamic>?;
-      final newItems = list?.map((e) => Product.fromJson(e as Map<String, dynamic>)).toList() ?? [];
+      final newItems =
+          list
+              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
 
       setState(() {
         _products = append ? [..._products, ...newItems] : newItems;
-        _hasMore = (paginator?['current_page'] ?? 1) < (paginator?['last_page'] ?? 1);
+        _hasMore =
+            (paginator?['current_page'] ?? 1) < (paginator?['last_page'] ?? 1);
         if (append) {
           _page++;
         } else {
@@ -140,77 +146,106 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
                 ],
               )
             : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _products.length + (_hasMore ? 1 : 0),
-                    itemBuilder: (context, i) {
-                      if (i == _products.length) {
-                        // Pagination trigger.
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _load(append: true);
-                        });
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
+                padding: const EdgeInsets.all(16),
+                itemCount: _products.length + (_hasMore ? 1 : 0),
+                itemBuilder: (context, i) {
+                  if (i == _products.length) {
+                    // Pagination trigger.
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _load(append: true);
+                    });
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
 
-                      final p = _products[i];
-                      final subtitle = [
-                        if ((p.brand ?? '').trim().isNotEmpty) (p.brand ?? '').trim(),
-                        if (p.category != null) p.category!.name,
-                        p.status,
-                      ].where((s) => s.isNotEmpty).join(' • ');
+                  final p = _products[i];
+                  final subtitle = [
+                    if ((p.brand ?? '').trim().isNotEmpty)
+                      (p.brand ?? '').trim(),
+                    if (p.supplier != null) p.supplier!.name,
+                    if (p.category != null) p.category!.name,
+                    p.status,
+                  ].where((s) => s.isNotEmpty).join(' • ');
 
-                      return Card(
-                        child: InkWell(
-                          onTap: () => context.push('/owner/products/${p.id}'),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                p.imageUrl != null
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: CachedNetworkImage(
-                                          imageUrl: p.imageUrl!,
-                                          width: 48,
-                                          height: 48,
-                                          fit: BoxFit.cover,
-                                          placeholder: (context, url) => const SizedBox(width: 48, height: 48, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-                                          errorWidget: (context, url, error) => const Icon(Icons.image_not_supported),
-                                        ),
-                                      )
-                                    : const Icon(Icons.image_not_supported),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      ProductNameText(p.name, hindi: p.nameHi),
-                                      if (subtitle.isNotEmpty) ...[
-                                        const SizedBox(height: 2),
-                                        Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-                                      ],
-                                      const SizedBox(height: 6),
-                                      if (p.variants.isEmpty)
-                                        Text('No variants', style: Theme.of(context).textTheme.bodySmall)
-                                      else
-                                        for (final variant in p.variants) ...[
-                                          _VariantPricing(variant: variant, showName: p.variants.length > 1),
-                                          if (variant != p.variants.last) const SizedBox(height: 6),
-                                        ],
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Icons.chevron_right),
-                              ],
-                            ),
-                          ),
+                  return Card(
+                    child: InkWell(
+                      onTap: () => context.push('/owner/products/${p.id}'),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
                         ),
-                      );
-                    },
-                  ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            p.imageUrl != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: CachedNetworkImage(
+                                      imageUrl: p.imageUrl!,
+                                      width: 48,
+                                      height: 48,
+                                      fit: BoxFit.cover,
+                                      placeholder: (context, url) =>
+                                          const SizedBox(
+                                            width: 48,
+                                            height: 48,
+                                            child: Center(
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          ),
+                                      errorWidget: (context, url, error) =>
+                                          const Icon(Icons.image_not_supported),
+                                    ),
+                                  )
+                                : const Icon(Icons.image_not_supported),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ProductNameText(p.name, hindi: p.nameHi),
+                                  if (subtitle.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      subtitle,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                  const SizedBox(height: 6),
+                                  if (p.variants.isEmpty)
+                                    Text(
+                                      'No variants',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    )
+                                  else
+                                    for (final variant in p.variants) ...[
+                                      _VariantPricing(
+                                        variant: variant,
+                                        showName: p.variants.length > 1,
+                                      ),
+                                      if (variant != p.variants.last)
+                                        const SizedBox(height: 6),
+                                    ],
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
       );
     }
 
@@ -315,4 +350,3 @@ class _VariantPricing extends StatelessWidget {
     return '₹${amount.toStringAsFixed(2)}';
   }
 }
-

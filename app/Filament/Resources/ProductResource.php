@@ -177,6 +177,27 @@ class ProductResource extends Resource
                 Forms\Components\TextInput::make('hsn_code')
                     ->label('HSN code')
                     ->maxLength(16),
+                Forms\Components\Select::make('supplier_id')
+                    ->label('Supplier')
+                    ->relationship(
+                        name: 'supplier',
+                        titleAttribute: 'name',
+                        modifyQueryUsing: function (Builder $query, Forms\Get $get) {
+                            $shopId = $get('shop_id');
+                            if ($shopId) {
+                                $query->where('shop_id', $shopId);
+                            }
+                        },
+                    )
+                    ->searchable()
+                    ->preload(),
+                Forms\Components\TextInput::make('margin_percent')
+                    ->label('Margin %')
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(999)
+                    ->suffix('%')
+                    ->default(0),
                 Forms\Components\Textarea::make('description')
                     ->columnSpanFull(),
                 Forms\Components\Section::make('Shop type attributes')
@@ -215,6 +236,14 @@ class ProductResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('brand.name')
                     ->label('Brand')
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('supplier.name')
+                    ->label('Supplier')
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('margin_percent')
+                    ->label('Margin %')
                     ->sortable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('shop.name')

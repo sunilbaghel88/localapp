@@ -39,17 +39,22 @@ class _ShopOwnerImportInvoiceScreenState
 
   final List<_InvoiceProduct> _lines = [];
 
-  final TextEditingController _globalMarginController =
-      TextEditingController(text: '20');
-  final TextEditingController _cgstPercentController =
-      TextEditingController(text: '0');
-  final TextEditingController _sgstPercentController =
-      TextEditingController(text: '0');
-  final TextEditingController _igstPercentController =
-      TextEditingController(text: '0');
+  final TextEditingController _globalMarginController = TextEditingController(
+    text: '20',
+  );
+  final TextEditingController _cgstPercentController = TextEditingController(
+    text: '0',
+  );
+  final TextEditingController _sgstPercentController = TextEditingController(
+    text: '0',
+  );
+  final TextEditingController _igstPercentController = TextEditingController(
+    text: '0',
+  );
   final TextEditingController _supplierController = TextEditingController();
   final TextEditingController _gstinController = TextEditingController();
-  final TextEditingController _invoiceNumberController = TextEditingController();
+  final TextEditingController _invoiceNumberController =
+      TextEditingController();
   final TextEditingController _invoiceDateController = TextEditingController();
 
   List<Category> get _subcategories {
@@ -107,10 +112,11 @@ class _ShopOwnerImportInvoiceScreenState
         _shops = shops;
         _categories = categories;
         _shopId ??= shops.isNotEmpty ? shops.first.id : null;
-        _parentCategoryId ??=
-            categories.isNotEmpty ? categories.first.id : null;
-        _categoryId ??= categories.isNotEmpty &&
-                categories.first.children.isNotEmpty
+        _parentCategoryId ??= categories.isNotEmpty
+            ? categories.first.id
+            : null;
+        _categoryId ??=
+            categories.isNotEmpty && categories.first.children.isNotEmpty
             ? categories.first.children.first.id
             : null;
         _loadingMeta = false;
@@ -135,7 +141,9 @@ class _ShopOwnerImportInvoiceScreenState
     if (file.bytes == null || file.bytes!.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not read that PDF. Try another file.')),
+        const SnackBar(
+          content: Text('Could not read that PDF. Try another file.'),
+        ),
       );
       return;
     }
@@ -151,9 +159,9 @@ class _ShopOwnerImportInvoiceScreenState
     final bytes = _fileBytes;
     final name = _fileName ?? 'invoice.pdf';
     if (shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Select a shop first.')));
       return;
     }
     if (bytes == null) {
@@ -199,7 +207,9 @@ class _ShopOwnerImportInvoiceScreenState
       });
       if (_lines.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No products were found on this invoice.')),
+          const SnackBar(
+            content: Text('No products were found on this invoice.'),
+          ),
         );
       }
     } on DioException catch (e) {
@@ -266,14 +276,16 @@ class _ShopOwnerImportInvoiceScreenState
         .where((l) => l.include && l.selectedVariants.isNotEmpty)
         .toList();
     if (shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Select a shop first.')));
       return;
     }
     if (categoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a category for the new products.')),
+        const SnackBar(
+          content: Text('Select a category for the new products.'),
+        ),
       );
       return;
     }
@@ -293,13 +305,16 @@ class _ShopOwnerImportInvoiceScreenState
         shopId: shopId,
         categoryId: categoryId,
         status: _status,
-        items: selected.map((l) => l.toPayload()).toList(),
+        items: selected
+            .map((l) => l.toPayload(marginPercent: _globalMargin))
+            .toList(),
         invoice: {
           'supplier_name': _nullable(_supplierController.text),
           'supplier_gstin': _nullable(_gstinController.text),
           'invoice_number': _nullable(_invoiceNumberController.text),
           'invoice_date': _nullable(_invoiceDateController.text),
           'source_filename': _fileName,
+          'margin_percent': _globalMargin,
         },
       );
       if (!mounted) return;
@@ -352,11 +367,28 @@ class _ShopOwnerImportInvoiceScreenState
   }
 
   void _fillHeader(Map<String, dynamic> data) {
-    _supplierController.text =
-        (data['supplier_name'] ?? data['supplier'] ?? '').toString();
+    _supplierController.text = (data['supplier_name'] ?? data['supplier'] ?? '')
+        .toString();
     _gstinController.text = (data['supplier_gstin'] ?? '').toString();
     _invoiceNumberController.text = (data['invoice_number'] ?? '').toString();
     _invoiceDateController.text = (data['invoice_date'] ?? '').toString();
+
+    final matched = data['matched_supplier'];
+    if (matched is Map) {
+      final name = (matched['name'] ?? '').toString().trim();
+      final gstin = (matched['gstin'] ?? '').toString().trim();
+      if (name.isNotEmpty) _supplierController.text = name;
+      if (gstin.isNotEmpty) _gstinController.text = gstin;
+      final rawMargin = matched['default_margin_percent'];
+      final saved = rawMargin is num
+          ? rawMargin.toDouble()
+          : double.tryParse(rawMargin?.toString() ?? '') ?? 0;
+      if (saved > 0) {
+        _globalMarginController.text = saved == saved.roundToDouble()
+            ? saved.toStringAsFixed(0)
+            : saved.toStringAsFixed(2);
+      }
+    }
   }
 
   static String? _nullable(String value) {
@@ -382,12 +414,10 @@ class _ShopOwnerImportInvoiceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Import from invoice'),
-      ),
+      appBar: AppBar(title: const Text('Import from invoice')),
       body: _loadingMeta
           ? const Center(child: CircularProgressIndicator())
-            : ListView(
+          : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 if (_shops.isEmpty)
@@ -397,8 +427,8 @@ class _ShopOwnerImportInvoiceScreenState
                 Text(
                   'Upload a purchase invoice PDF. Matching sizes of the same item are grouped as one product with variants. Set selling prices, then create them together.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 if (_shops.length > 1)
@@ -439,13 +469,17 @@ class _ShopOwnerImportInvoiceScreenState
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.auto_awesome),
-                  label: Text(_extracting ? 'Reading invoice…' : 'Extract products'),
+                  label: Text(
+                    _extracting ? 'Reading invoice…' : 'Extract products',
+                  ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 if (_lines.isNotEmpty) ...[
@@ -515,8 +549,9 @@ class _ShopOwnerImportInvoiceScreenState
                       setState(() {
                         _parentCategoryId = v;
                         final children = _subcategories;
-                        _categoryId =
-                            children.isNotEmpty ? children.first.id : v;
+                        _categoryId = children.isNotEmpty
+                            ? children.first.id
+                            : v;
                       });
                     },
                   ),
@@ -551,9 +586,15 @@ class _ShopOwnerImportInvoiceScreenState
                       border: OutlineInputBorder(),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'published', child: Text('Published')),
+                      DropdownMenuItem(
+                        value: 'published',
+                        child: Text('Published'),
+                      ),
                       DropdownMenuItem(value: 'draft', child: Text('Draft')),
-                      DropdownMenuItem(value: 'archived', child: Text('Archived')),
+                      DropdownMenuItem(
+                        value: 'archived',
+                        child: Text('Archived'),
+                      ),
                     ],
                     onChanged: (v) {
                       if (v == null) return;
@@ -592,7 +633,7 @@ class _ShopOwnerImportInvoiceScreenState
                     decoration: const InputDecoration(
                       labelText: 'Margin % for all products',
                       helperText:
-                          'Selling price = net rate + this margin, rounded to the nearest rupee. You can still edit any row.',
+                          'Saved on each product and as this supplier’s default. Selling price = net rate + this margin, rounded to the nearest rupee. Change later per product, or for all products of this supplier.',
                       border: OutlineInputBorder(),
                       suffixText: '%',
                     ),
@@ -768,7 +809,10 @@ class _ShopOwnerImportInvoiceScreenState
                   isDense: true,
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'published', child: Text('Published')),
+                  DropdownMenuItem(
+                    value: 'published',
+                    child: Text('Published'),
+                  ),
                   DropdownMenuItem(value: 'draft', child: Text('Draft')),
                   DropdownMenuItem(value: 'archived', child: Text('Archived')),
                 ],
@@ -851,7 +895,8 @@ class _ShopOwnerImportInvoiceScreenState
                   controller: variant.itemCodeController,
                   decoration: const InputDecoration(
                     labelText: 'Item code',
-                    helperText: 'Used with the invoice description to skip duplicates.',
+                    helperText:
+                        'Used with the invoice description to skip duplicates.',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -1091,7 +1136,9 @@ class _InvoiceProduct {
       variants.add(_InvoiceVariant.fromJson(json, margin));
     }
     return _InvoiceProduct(
-      nameController: TextEditingController(text: (json['name'] ?? '').toString()),
+      nameController: TextEditingController(
+        text: (json['name'] ?? '').toString(),
+      ),
       hindiNameController: TextEditingController(
         text: (json['name_hi'] ?? '').toString(),
       ),
@@ -1120,7 +1167,7 @@ class _InvoiceProduct {
   List<_InvoiceVariant> get selectedVariants =>
       variants.where((v) => v.include).toList();
 
-  Map<String, dynamic> toPayload() {
+  Map<String, dynamic> toPayload({required double marginPercent}) {
     final selected = selectedVariants;
     String? hsn;
     for (final variant in selected) {
@@ -1138,6 +1185,7 @@ class _InvoiceProduct {
       'brand': brand,
       'status': status,
       'hsn_code': hsn,
+      'margin_percent': marginPercent,
       'skip_if_duplicate': duplicate,
       'variants': selected.map((v) => v.toPayload()).toList(),
     };
@@ -1214,7 +1262,9 @@ class _InvoiceVariant {
       listController: TextEditingController(
         text: (list > 0 ? list : cost).toStringAsFixed(2),
       ),
-      discountController: TextEditingController(text: discount.toStringAsFixed(2)),
+      discountController: TextEditingController(
+        text: discount.toStringAsFixed(2),
+      ),
       costController: TextEditingController(text: cost.toStringAsFixed(2)),
       priceController: TextEditingController(
         text: _sellingFrom(cost, margin).toStringAsFixed(0),
@@ -1230,7 +1280,9 @@ class _InvoiceVariant {
       ),
       sku: json['sku']?.toString(),
       unit: json['unit']?.toString(),
-      goodsDescription: _InvoiceProduct._nullableText(json['goods_description']),
+      goodsDescription: _InvoiceProduct._nullableText(
+        json['goods_description'],
+      ),
       attributes: attributes,
       costManual: false,
       isActive: true,
@@ -1266,9 +1318,12 @@ class _InvoiceVariant {
     if (list <= 0) return;
     final discount = double.tryParse(discountController.text.trim()) ?? 0;
     final beforeTax = list * (1 - discount / 100);
-    final taxPercent = igstPercent > 0 ? igstPercent : cgstPercent + sgstPercent;
-    costController.text =
-        (beforeTax * (1 + taxPercent / 100)).toStringAsFixed(2);
+    final taxPercent = igstPercent > 0
+        ? igstPercent
+        : cgstPercent + sgstPercent;
+    costController.text = (beforeTax * (1 + taxPercent / 100)).toStringAsFixed(
+      2,
+    );
   }
 
   void applyMargin(double margin) {
@@ -1289,14 +1344,16 @@ class _InvoiceVariant {
     if (igstPercent > 0) {
       cgstController.text = '0.00';
       sgstController.text = '0.00';
-      igstController.text =
-          (beforeTax * igstPercent / 100 * qty).toStringAsFixed(2);
+      igstController.text = (beforeTax * igstPercent / 100 * qty)
+          .toStringAsFixed(2);
       return;
     }
-    cgstController.text =
-        (beforeTax * cgstPercent / 100 * qty).toStringAsFixed(2);
-    sgstController.text =
-        (beforeTax * sgstPercent / 100 * qty).toStringAsFixed(2);
+    cgstController.text = (beforeTax * cgstPercent / 100 * qty).toStringAsFixed(
+      2,
+    );
+    sgstController.text = (beforeTax * sgstPercent / 100 * qty).toStringAsFixed(
+      2,
+    );
     igstController.text = '0.00';
   }
 
