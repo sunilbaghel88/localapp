@@ -42,7 +42,15 @@ class PartnerApiController extends Controller
         $user = $request->user();
 
         $grants = UserRewardGrant::query()
-            ->with(['order.shop', 'offlineBill.shop', 'grantedBy'])
+            ->with([
+                'order' => fn ($q) => $q->withCount('items')->with([
+                    'shop:id,name',
+                    'user:id,first_name,last_name',
+                ]),
+                'offlineBill.shop:id,name',
+                'offlineBill.customer:id,first_name,last_name',
+                'grantedBy:id,first_name,last_name',
+            ])
             ->where('user_id', $user->id)
             ->latest()
             ->paginate($perPage);
@@ -51,13 +59,35 @@ class PartnerApiController extends Controller
             ->where('user_id', $user->id)
             ->sum('points');
 
-        return response()->json(array_merge(
-            $grants->toArray(),
-            [
-                'current_points' => (int) ($user->reward_points ?? 0),
-                'total_granted_audit' => $totalGrantedAudit,
-            ]
-        ));
+        $payload = $grants->toArray();
+        $payload['data'] = $grants->getCollection()
+            ->map(fn (UserRewardGrant $grant) => $grant->toPartnerArray())
+            ->values()
+            ->all();
+        $payload['current_points'] = (int) ($user->reward_points ?? 0);
+        $payload['total_granted_audit'] = $totalGrantedAudit;
+
+        return response()->json($payload);
+    }
+
+    public function showRewardGrant(Request $request, UserRewardGrant $grant): JsonResponse
+    {
+        if ((int) $grant->user_id !== (int) $request->user()->id) {
+            abort(403);
+        }
+
+        $grant->load([
+            'order.shop:id,name',
+            'order.user:id,first_name,last_name',
+            'order.items.product:id,name_hi',
+            'offlineBill.shop:id,name',
+            'offlineBill.customer:id,first_name,last_name',
+            'grantedBy:id,first_name,last_name',
+        ]);
+
+        return response()->json([
+            'grant' => $grant->toPartnerArray(includeItems: true),
+        ]);
     }
 
     public function rewardRedemptions(Request $request): JsonResponse

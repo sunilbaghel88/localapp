@@ -151,6 +151,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('partner')->middleware('partner')->group(function () {
         Route::get('/shops', [PartnerApiController::class, 'shops']);
         Route::get('/reward-grants', [PartnerApiController::class, 'rewardGrants']);
+        Route::get('/reward-grants/{grant}', [PartnerApiController::class, 'showRewardGrant']);
         Route::get('/reward-redemptions', [PartnerApiController::class, 'rewardRedemptions']);
         Route::post('/reward-redemptions', [PartnerApiController::class, 'createRewardRedemption']);
         Route::get('/meetings', [PartnerApiController::class, 'meetings']);

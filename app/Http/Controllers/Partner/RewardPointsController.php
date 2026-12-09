@@ -22,7 +22,14 @@ class RewardPointsController extends Controller
             ->get([$shopTable.'.id', $shopTable.'.name']);
 
         $grants = UserRewardGrant::query()
-            ->with(['order.shop', 'offlineBill.shop', 'grantedBy'])
+            ->with([
+                'order.shop:id,name',
+                'order.user:id,first_name,last_name',
+                'order.items.product:id,name_hi',
+                'offlineBill.shop:id,name',
+                'offlineBill.customer:id,first_name,last_name',
+                'grantedBy:id,first_name,last_name',
+            ])
             ->where('user_id', $user->id)
             ->latest()
             ->paginate(20)

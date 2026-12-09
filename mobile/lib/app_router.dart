@@ -37,6 +37,7 @@ import 'screens/shop_owner_person_form_screen.dart';
 import 'screens/shop_owner_shops_screen.dart';
 import 'screens/shop_owner_shop_form_screen.dart';
 import 'screens/partner_rewards_screen.dart';
+import 'screens/partner_reward_grant_detail_screen.dart';
 import 'screens/partner_create_order_screen.dart';
 import 'screens/meetings_screen.dart';
 import 'screens/meeting_form_screen.dart';
@@ -321,6 +322,13 @@ GoRouter createRouter(BuildContext context) {
       GoRoute(
         path: '/partner/rewards',
         builder: (context, state) => const PartnerRewardsScreen(),
+      ),
+      GoRoute(
+        path: '/partner/rewards/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+          return PartnerRewardGrantDetailScreen(grantId: id);
+        },
       ),
       GoRoute(
         path: '/partner/meetings',

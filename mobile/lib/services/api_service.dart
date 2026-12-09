@@ -996,6 +996,12 @@ class ApiService {
     return r.data as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> getPartnerRewardGrant(int id) async {
+    final r = await _dio.get('/partner/reward-grants/$id');
+    return (r.data['grant'] as Map<String, dynamic>?) ??
+        (r.data as Map<String, dynamic>);
+  }
+
   Future<Map<String, dynamic>> getPartnerRewardRedemptions({
     int page = 1,
     int perPage = 20,

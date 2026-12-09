@@ -161,6 +161,8 @@
                     <tr>
                         <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                         <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source</th>
+                        <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                        <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
                         <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Shop</th>
                         <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
                         <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Granted by</th>
@@ -177,6 +179,26 @@
                                 {{ $grant->sourceLabel() }}
                             </td>
                             <td class="px-5 py-3 text-sm text-gray-700 whitespace-nowrap">
+                                {{ $grant->customerName() ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3 text-sm text-gray-700">
+                                @if ($grant->order?->items?->isNotEmpty())
+                                    <ul class="space-y-1">
+                                        @foreach ($grant->order->items as $item)
+                                            <li>
+                                                {{ $item->name }}
+                                                @if ($item->name_hi)
+                                                    <span class="block text-xs text-gray-500">{{ $item->name_hi }}</span>
+                                                @endif
+                                                <span class="text-gray-500">× {{ (int) $item->quantity }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td class="px-5 py-3 text-sm text-gray-700 whitespace-nowrap">
                                 {{ $grant->shopName() ?? '—' }}
                             </td>
                             <td class="px-5 py-3 text-sm font-semibold text-gray-900 whitespace-nowrap">
@@ -191,7 +213,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-10 text-sm text-gray-600 text-center">
+                            <td colspan="8" class="px-5 py-10 text-sm text-gray-600 text-center">
                                 No reward points granted yet.
                             </td>
                         </tr>
