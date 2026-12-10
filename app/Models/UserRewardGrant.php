@@ -57,11 +57,34 @@ class UserRewardGrant extends Model
         return $this->order?->shop?->name ?? $this->offlineBill?->shop?->name;
     }
 
+    public function customerUser(): ?User
+    {
+        return $this->order?->user ?? $this->offlineBill?->customer;
+    }
+
     public function customerName(): ?string
     {
-        $name = trim((string) ($this->order?->user?->name ?? $this->offlineBill?->customer?->name ?? ''));
+        $name = trim((string) ($this->customerUser()?->name ?? ''));
 
         return $name === '' ? null : $name;
+    }
+
+    /**
+     * @return array{id:int, name:string}|null
+     */
+    protected function customerPayload(): ?array
+    {
+        $customer = $this->customerUser();
+        if (! $customer) {
+            return null;
+        }
+
+        $name = trim((string) $customer->name);
+
+        return [
+            'id' => $customer->id,
+            'name' => $name === '' ? 'Customer' : $name,
+        ];
     }
 
     /**
@@ -72,7 +95,7 @@ class UserRewardGrant extends Model
     public function toPartnerArray(bool $includeItems = false): array
     {
         $shop = $this->order?->shop ?? $this->offlineBill?->shop;
-        $customerName = $this->customerName();
+        $customer = $this->customerPayload();
         $itemsCount = $this->order
             ? (int) ($this->order->items_count ?? ($this->relationLoaded('order') && $this->order->relationLoaded('items')
                 ? $this->order->items->count()
@@ -83,6 +106,8 @@ class UserRewardGrant extends Model
         if ($this->order) {
             $orderPayload = [
                 'id' => $this->order->id,
+                'shop_id' => $this->order->shop_id,
+                'address_id' => $this->order->address_id,
                 'items_count' => $itemsCount,
                 'shop' => $this->order->shop
                     ? [
@@ -90,17 +115,11 @@ class UserRewardGrant extends Model
                         'name' => $this->order->shop->name,
                     ]
                     : null,
-                'customer' => $customerName === null
-                    ? null
-                    : ['name' => $customerName],
+                'customer' => $customer,
             ];
             if ($includeItems) {
                 $orderPayload['items'] = $this->order->items
-                    ->map(fn (OrderItem $item) => [
-                        'name' => $item->name,
-                        'name_hi' => is_string($item->name_hi) ? $item->name_hi : null,
-                        'quantity' => (int) $item->quantity,
-                    ])
+                    ->map(fn (OrderItem $item) => $this->partnerOrderItem($item))
                     ->values()
                     ->all();
             }
@@ -120,9 +139,7 @@ class UserRewardGrant extends Model
                     'name' => $this->grantedBy->name,
                 ]
                 : null,
-            'customer' => $customerName === null
-                ? null
-                : ['name' => $customerName],
+            'customer' => $customer,
             'shop' => $shop
                 ? [
                     'id' => $shop->id,
@@ -139,11 +156,44 @@ class UserRewardGrant extends Model
                             'name' => $this->offlineBill->shop->name,
                         ]
                         : null,
-                    'customer' => $this->offlineBill->customer
-                        ? ['name' => $this->offlineBill->customer->name]
-                        : null,
+                    'customer' => $customer,
                 ]
                 : null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function partnerOrderItem(OrderItem $item): array
+    {
+        $product = $item->product;
+        $variants = collect();
+        if ($product && $product->relationLoaded('variants')) {
+            $variants = $product->variants;
+        }
+        if ($item->relationLoaded('variant') && $item->variant && ! $variants->contains('id', $item->variant->id)) {
+            $variants = $variants->push($item->variant);
+        }
+
+        $mappedVariants = $variants
+            ->unique('id')
+            ->values()
+            ->map(fn ($variant) => [
+                'id' => $variant->id,
+                'label' => $variant->name ?: $variant->sku ?: '#'.$variant->id,
+                'price' => (float) $variant->price,
+                'stock' => (int) $variant->stock,
+            ]);
+
+        return [
+            'name' => $item->name,
+            'name_hi' => is_string($item->name_hi) ? $item->name_hi : null,
+            'quantity' => (int) $item->quantity,
+            'product_id' => $item->product_id,
+            'product_variant_id' => $item->product_variant_id,
+            'brand' => $product?->brand?->name,
+            'variants' => $mappedVariants->all(),
         ];
     }
 }

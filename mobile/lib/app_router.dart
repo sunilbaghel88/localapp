@@ -347,7 +347,12 @@ GoRouter createRouter(BuildContext context) {
       ),
       GoRoute(
         path: '/partner/orders/create',
-        builder: (context, state) => const PartnerCreateOrderScreen(),
+        builder: (context, state) {
+          final extra = state.extra;
+          return PartnerCreateOrderScreen(
+            reorderFrom: extra is Map<String, dynamic> ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: '/electrician/rewards',

@@ -79,7 +79,9 @@ class PartnerApiController extends Controller
         $grant->load([
             'order.shop:id,name',
             'order.user:id,first_name,last_name',
-            'order.items.product:id,name_hi',
+            'order.items.variant',
+            'order.items.product.brand',
+            'order.items.product.variants' => fn ($q) => $q->orderBy('id'),
             'offlineBill.shop:id,name',
             'offlineBill.customer:id,first_name,last_name',
             'grantedBy:id,first_name,last_name',

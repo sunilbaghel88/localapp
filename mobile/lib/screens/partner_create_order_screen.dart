@@ -12,10 +12,13 @@ import '../widgets/voice_order_prompt.dart';
 /// Create an order on behalf of a customer — same flow as the partner web page
 /// (shop, customer search, address, product lines with search, AI prompt).
 class PartnerCreateOrderScreen extends StatefulWidget {
-  const PartnerCreateOrderScreen({super.key});
+  final Map<String, dynamic>? reorderFrom;
+
+  const PartnerCreateOrderScreen({super.key, this.reorderFrom});
 
   @override
-  State<PartnerCreateOrderScreen> createState() => _PartnerCreateOrderScreenState();
+  State<PartnerCreateOrderScreen> createState() =>
+      _PartnerCreateOrderScreenState();
 }
 
 class _OrderLineEditor {
@@ -40,6 +43,46 @@ class _OrderLineEditor {
       'variants': vars,
     };
     final vid = aiInt(item['variant_id']);
+    if (vid != null) {
+      line.variantId = vid;
+    } else if (vars.length == 1) {
+      line.variantId = aiInt(vars.first['id']);
+    }
+    return line;
+  }
+
+  factory _OrderLineEditor.fromReorder(Map<String, dynamic> item) {
+    final line = _OrderLineEditor();
+    line.productId = aiInt(item['product_id']);
+    final name = (item['name'] ?? item['product_name'] ?? '').toString();
+    final brand = item['brand'] as String?;
+    line.productSearchController.text =
+        brand != null && brand.isNotEmpty ? '$name ($brand)' : name;
+    line.qtyController.text = '${item['quantity'] ?? 1}';
+    final vars = (item['variants'] as List<dynamic>? ?? [])
+        .whereType<Map>()
+        .map((e) {
+          final map = Map<String, dynamic>.from(e);
+          map['id'] = aiInt(map['id']);
+          return map;
+        })
+        .toList();
+    final vid = aiInt(item['product_variant_id'] ?? item['variant_id']);
+    if (vid != null && !vars.any((v) => aiInt(v['id']) == vid)) {
+      vars.add({
+        'id': vid,
+        'label': 'Previous size',
+        'price': 0,
+        'stock': 0,
+      });
+    }
+    line.variants = vars;
+    line.selectedProduct = {
+      'id': line.productId,
+      'name': name,
+      'name_hi': item['name_hi'] ?? item['product_name_hi'],
+      'variants': vars,
+    };
     if (vid != null) {
       line.variantId = vid;
     } else if (vars.length == 1) {
@@ -94,11 +137,13 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
   bool _loadingShops = true;
   bool _submitting = false;
   bool _aiBusy = false;
+  bool _reordering = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _reordering = widget.reorderFrom != null;
     _lines.add(_OrderLineEditor());
     _loadShops();
   }
@@ -117,6 +162,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
         _shopId = sid;
         _loadingShops = false;
       });
+      await _applyReorderIfAny();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -136,6 +182,51 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       l.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _applyReorderIfAny() async {
+    final draft = widget.reorderFrom;
+    if (draft == null) return;
+
+    final shopId = aiInt(draft['shop_id']);
+    if (shopId != null && _shops.any((s) => s.id == shopId)) {
+      _shopId = shopId;
+    }
+
+    final rawItems = (draft['items'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    for (final line in _lines) {
+      line.dispose();
+    }
+    _lines
+      ..clear()
+      ..addAll(
+        rawItems.isEmpty
+            ? [_OrderLineEditor()]
+            : rawItems.map(_OrderLineEditor.fromReorder),
+      );
+
+    final customer = draft['customer'];
+    if (customer is Map) {
+      final id = aiInt(customer['id']);
+      final name = (customer['name'] ?? '').toString().trim();
+      if (id != null) {
+        await _selectCustomer({
+          'id': id,
+          'name': name,
+          'label': name.isEmpty ? 'Customer' : name,
+        });
+        final addressId = aiInt(draft['address_id']);
+        if (addressId != null &&
+            _addresses.any((a) => aiInt(a['id']) == addressId)) {
+          _addressId = addressId;
+        }
+      }
+    }
+
+    if (mounted) setState(() {});
   }
 
   void _onCustomerQueryChanged(String q) {
@@ -158,7 +249,8 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
   }
 
   Future<void> _selectCustomer(Map<String, dynamic> row) async {
-    final id = row['id'] as int;
+    final id = aiInt(row['id']);
+    if (id == null) return;
     setState(() {
       _customerId = id;
       _customerLabel = row['label'] as String? ?? '${row['name']}';
@@ -173,7 +265,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       setState(() {
         _addresses = addrs;
         if (addrs.isNotEmpty) {
-          _addressId = addrs.first['id'] as int;
+          _addressId = aiInt(addrs.first['id']);
         }
       });
     } catch (_) {
@@ -451,12 +543,22 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create order')),
+      appBar: AppBar(title: Text(_reordering ? 'Reorder' : 'Create order')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_reordering)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Loaded from the previous order. You can add, remove, or change products and quantities before placing it.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -704,7 +806,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Create order'),
+                  : Text(_reordering ? 'Place order' : 'Create order'),
             ),
           ],
         ),

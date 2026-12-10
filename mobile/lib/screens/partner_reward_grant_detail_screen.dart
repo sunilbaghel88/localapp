@@ -120,6 +120,49 @@ class _PartnerRewardGrantDetailScreenState
           : grant == null
           ? const Center(child: Text('Not found'))
           : _body(context, grant, order),
+      bottomNavigationBar: !_loading && grant != null && order != null
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: FilledButton.icon(
+                  onPressed: () => _startReorder(grant, order),
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Reorder'),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+
+  void _startReorder(
+    Map<String, dynamic> grant,
+    Map<String, dynamic> order,
+  ) {
+    final items = (order['items'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This order has no products to reorder.')),
+      );
+      return;
+    }
+
+    final shop = grant['shop'] as Map<String, dynamic>? ??
+        order['shop'] as Map<String, dynamic>?;
+    final customer = grant['customer'] as Map<String, dynamic>? ??
+        order['customer'] as Map<String, dynamic>?;
+
+    context.push(
+      '/partner/orders/create',
+      extra: <String, dynamic>{
+        'shop_id': shop?['id'] ?? order['shop_id'],
+        'address_id': order['address_id'],
+        'customer': customer,
+        'items': items,
+      },
     );
   }
 
@@ -143,7 +186,7 @@ class _PartnerRewardGrantDetailScreenState
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         itemCount: items.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {
