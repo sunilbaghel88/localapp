@@ -62,3 +62,20 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // shared_preferences_android 2.4.20 pulls DataStore 1.2.0, whose
+    // libdatastore_shared_counter.so is not 16 KB page-aligned.
+    // 1.2.1 rebuilds that native library for Android 15+ 16 KB devices.
+    implementation("androidx.datastore:datastore:1.2.1")
+    implementation("androidx.datastore:datastore-preferences:1.2.1")
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.datastore:datastore:1.2.1")
+        force("androidx.datastore:datastore-core:1.2.1")
+        force("androidx.datastore:datastore-preferences:1.2.1")
+        force("androidx.datastore:datastore-preferences-core:1.2.1")
+    }
+}
