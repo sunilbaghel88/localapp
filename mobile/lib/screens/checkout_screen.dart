@@ -238,12 +238,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total'),
                     Text(
-                      _cart!.allEshopPricesVisible
-                          ? currency.format(_grandTotal)
-                          : EshopPriceText.placeholder,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      'Grand total',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      currency.format(_grandTotal),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -253,20 +256,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             child: SafeArea(
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _placing || _addresses.isEmpty
-                      ? null
-                      : _placeOrder,
-                  child: _placing
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Place Order'),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Grand total'),
+                      Text(
+                        currency.format(_grandTotal),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _placing || _addresses.isEmpty
+                        ? null
+                        : _placeOrder,
+                    child: _placing
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Place Order'),
+                  ),
+                ],
               ),
             ),
           ),
