@@ -539,7 +539,7 @@ class _ActionGrid extends StatelessWidget {
           route: '/partner/rewards',
         ),
       _HomeAction(
-        label: 'EVENT',
+        label: 'MEETINGS',
         icon: Icons.event_outlined,
         route: canCreateOrder
             ? '/owner/meetings'

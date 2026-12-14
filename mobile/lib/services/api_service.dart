@@ -874,21 +874,11 @@ class ApiService {
   Future<Map<String, dynamic>> createShopOrderDeliveryAgent({
     required int shopId,
     required String name,
-    required String email,
-    String? phone,
-    required String password,
-    required String passwordConfirmation,
+    required String phone,
   }) async {
     final r = await _dio.post<Map<String, dynamic>>(
       '/shop/order-create/delivery-agents',
-      data: {
-        'shop_id': shopId,
-        'name': name,
-        'email': email.trim().toLowerCase(),
-        if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
-        'password': password,
-        'password_confirmation': passwordConfirmation,
-      },
+      data: {'shop_id': shopId, 'name': name, 'phone': phone.trim()},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
     if (row == null) throw StateError('Invalid create delivery agent response');

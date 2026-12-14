@@ -809,10 +809,7 @@ class _ShopOwnerCreateOrderScreenState extends State<ShopOwnerCreateOrderScreen>
       return;
     }
     final name = TextEditingController();
-    final email = TextEditingController();
     final phone = TextEditingController();
-    final password = TextEditingController();
-    final password2 = TextEditingController();
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
@@ -823,18 +820,16 @@ class _ShopOwnerCreateOrderScreenState extends State<ShopOwnerCreateOrderScreen>
             Future<void> save() async {
               if (saving) return;
               final n = name.text.trim();
-              final em = email.text.trim();
-              final pw = password.text;
-              final p2 = password2.text;
-              if (n.isEmpty || em.isEmpty || pw.isEmpty) {
+              final mobile = phone.text.trim();
+              if (n.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Name, email, and password are required.')),
+                  const SnackBar(content: Text('Name is required.')),
                 );
                 return;
               }
-              if (pw != p2) {
+              if (mobile.length < 10) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Passwords do not match.')),
+                  const SnackBar(content: Text('Enter a valid 10-digit mobile number.')),
                 );
                 return;
               }
@@ -843,10 +838,7 @@ class _ShopOwnerCreateOrderScreenState extends State<ShopOwnerCreateOrderScreen>
                 final row = await _api.createShopOrderDeliveryAgent(
                   shopId: shopId,
                   name: n,
-                  email: em,
-                  phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
-                  password: pw,
-                  passwordConfirmation: p2,
+                  phone: mobile,
                 );
                 final idVal = row['id'];
                 final newId = idVal is int ? idVal : (idVal as num).toInt();
@@ -900,31 +892,14 @@ class _ShopOwnerCreateOrderScreenState extends State<ShopOwnerCreateOrderScreen>
                       ),
                       const SizedBox(height: 12),
                       TextField(
-                        controller: email,
-                        enabled: !saving,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(labelText: 'Email *', border: OutlineInputBorder()),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
                         controller: phone,
                         enabled: !saving,
                         keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(labelText: 'Phone (optional)', border: OutlineInputBorder()),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: password,
-                        enabled: !saving,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Password *', border: OutlineInputBorder()),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: password2,
-                        enabled: !saving,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Confirm password *', border: OutlineInputBorder()),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                        ],
+                        decoration: const InputDecoration(labelText: 'Mobile *', border: OutlineInputBorder()),
                         onSubmitted: (_) => save(),
                       ),
                     ],
@@ -952,7 +927,7 @@ class _ShopOwnerCreateOrderScreenState extends State<ShopOwnerCreateOrderScreen>
         );
       },
     );
-    _disposeTextControllersNextFrame([name, email, phone, password, password2]);
+    _disposeTextControllersNextFrame([name, phone]);
   }
 
   Future<void> _showAddShippingAddressDialog() async {
