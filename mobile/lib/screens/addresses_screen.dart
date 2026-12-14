@@ -45,7 +45,10 @@ class _AddressesScreenState extends State<AddressesScreen> {
       await _api.setDefaultAddress(a.id);
       await _load();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -55,8 +58,14 @@ class _AddressesScreenState extends State<AddressesScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Delete address?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -65,19 +74,33 @@ class _AddressesScreenState extends State<AddressesScreen> {
       await _api.deleteAddress(a.id);
       await _load();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Scaffold(appBar: AppBar(title: const Text('Addresses')), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Addresses')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Addresses')),
-        body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(_error!), FilledButton(onPressed: _load, child: const Text('Retry'))])),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_error!),
+              FilledButton(onPressed: _load, child: const Text('Retry')),
+            ],
+          ),
+        ),
       );
     }
     return Scaffold(
@@ -87,7 +110,12 @@ class _AddressesScreenState extends State<AddressesScreen> {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () async {
-              final result = await Navigator.push<Address>(context, MaterialPageRoute(builder: (context) => _AddEditAddressScreen(null)));
+              final result = await Navigator.push<Address>(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => _AddEditAddressScreen(null),
+                ),
+              );
               if (result != null) await _load();
             },
           ),
@@ -101,7 +129,12 @@ class _AddressesScreenState extends State<AddressesScreen> {
                   const Text('No addresses saved'),
                   FilledButton(
                     onPressed: () async {
-                      final result = await Navigator.push<Address>(context, MaterialPageRoute(builder: (context) => _AddEditAddressScreen(null)));
+                      final result = await Navigator.push<Address>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => _AddEditAddressScreen(null),
+                        ),
+                      );
                       if (result != null) await _load();
                     },
                     child: const Text('Add address'),
@@ -127,10 +160,15 @@ class _AddressesScreenState extends State<AddressesScreen> {
                             onPressed: () => _setDefault(a),
                             child: const Text('Set default'),
                           ),
-                        IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(a)),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(a),
+                        ),
                       ],
                     ),
-                    leading: a.isDefault ? const Icon(Icons.star, color: Colors.amber) : null,
+                    leading: a.isDefault
+                        ? const Icon(Icons.star, color: Colors.amber)
+                        : null,
                   ),
                 );
               },
@@ -152,13 +190,7 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _line1 = TextEditingController();
-  final _line2 = TextEditingController();
-  final _city = TextEditingController();
-  final _state = TextEditingController();
-  final _country = TextEditingController();
-  final _postal = TextEditingController();
-  bool _isDefault = false;
+  final _address = TextEditingController();
   bool _saving = false;
 
   @override
@@ -168,13 +200,7 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
     if (a != null) {
       _name.text = a.name;
       _phone.text = a.phone ?? '';
-      _line1.text = a.addressLine1;
-      _line2.text = a.addressLine2 ?? '';
-      _city.text = a.city;
-      _state.text = a.state;
-      _country.text = a.country;
-      _postal.text = a.postalCode;
-      _isDefault = a.isDefault;
+      _address.text = a.fullAddress;
     }
   }
 
@@ -182,12 +208,7 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _line1.dispose();
-    _line2.dispose();
-    _city.dispose();
-    _state.dispose();
-    _country.dispose();
-    _postal.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -198,21 +219,29 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
       final api = ApiService();
       final data = {
         'name': _name.text.trim(),
-        'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-        'address_line1': _line1.text.trim(),
-        'address_line2': _line2.text.trim().isEmpty ? null : _line2.text.trim(),
-        'city': _city.text.trim(),
-        'state': _state.text.trim(),
-        'country': _country.text.trim(),
-        'postal_code': _postal.text.trim(),
-        'is_default': _isDefault,
+        'phone': _phone.text.trim(),
+        'address_line1': _address.text.trim(),
       };
       if (widget.address != null) {
         await api.updateAddress(widget.address!.id, data);
       } else {
         await api.createAddress(data);
       }
-      if (mounted) Navigator.pop(context, Address(id: 0, name: _name.text, addressLine1: _line1.text, city: _city.text, state: _state.text, country: _country.text, postalCode: _postal.text));
+      if (mounted) {
+        Navigator.pop(
+          context,
+          Address(
+            id: widget.address?.id ?? 0,
+            name: _name.text.trim(),
+            phone: _phone.text.trim(),
+            addressLine1: _address.text.trim(),
+            city: '',
+            state: '',
+            country: '',
+            postalCode: '',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -221,23 +250,48 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.address == null ? 'New address' : 'Edit address')),
+      appBar: AppBar(
+        title: Text(widget.address == null ? 'New address' : 'Edit address'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Full name'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone'), keyboardType: TextInputType.phone),
-            TextFormField(controller: _line1, decoration: const InputDecoration(labelText: 'Address line 1'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _line2, decoration: const InputDecoration(labelText: 'Address line 2')),
-            TextFormField(controller: _city, decoration: const InputDecoration(labelText: 'City'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _state, decoration: const InputDecoration(labelText: 'State'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _country, decoration: const InputDecoration(labelText: 'Country'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _postal, decoration: const InputDecoration(labelText: 'Postal code'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            SwitchListTile(title: const Text('Default address'), value: _isDefault, onChanged: (v) => setState(() => _isDefault = v)),
+            TextFormField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Name'),
+              textCapitalization: TextCapitalization.words,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
+            TextFormField(
+              controller: _phone,
+              decoration: const InputDecoration(labelText: 'Mobile'),
+              keyboardType: TextInputType.phone,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
+            TextFormField(
+              controller: _address,
+              decoration: const InputDecoration(labelText: 'Address'),
+              minLines: 3,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save')),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Save'),
+            ),
           ],
         ),
       ),

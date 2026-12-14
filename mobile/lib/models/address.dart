@@ -31,29 +31,38 @@ class Address {
       label: json['label'] as String?,
       name: json['name'] as String,
       phone: json['phone'] as String?,
-      addressLine1: json['address_line1'] as String,
+      addressLine1: (json['address_line1'] ?? '').toString(),
       addressLine2: json['address_line2'] as String?,
-      city: json['city'] as String,
-      state: json['state'] as String,
-      country: json['country'] as String,
-      postalCode: json['postal_code'] as String,
+      city: (json['city'] ?? '').toString(),
+      state: (json['state'] ?? '').toString(),
+      country: (json['country'] ?? '').toString(),
+      postalCode: (json['postal_code'] ?? '').toString(),
       isDefault: json['is_default'] == true,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'label': label,
-        'name': name,
-        'phone': phone,
-        'address_line1': addressLine1,
-        'address_line2': addressLine2,
-        'city': city,
-        'state': state,
-        'country': country,
-        'postal_code': postalCode,
-        'is_default': isDefault,
-      };
+    'label': label,
+    'name': name,
+    'phone': phone,
+    'address_line1': addressLine1,
+    'address_line2': addressLine2,
+    'city': city,
+    'state': state,
+    'country': country,
+    'postal_code': postalCode,
+    'is_default': isDefault,
+  };
 
-  String get fullAddress =>
-      '$addressLine1${addressLine2 != null ? ', $addressLine2' : ''}, $city, $state $postalCode, $country';
+  String get fullAddress {
+    final parts = [
+      addressLine1.trim(),
+      if ((addressLine2 ?? '').trim().isNotEmpty) addressLine2!.trim(),
+      if (city.trim().isNotEmpty) city.trim(),
+      if (state.trim().isNotEmpty) state.trim(),
+      if (postalCode.trim().isNotEmpty) postalCode.trim(),
+      if (country.trim().isNotEmpty) country.trim(),
+    ].where((p) => p.isNotEmpty);
+    return parts.join(', ');
+  }
 }

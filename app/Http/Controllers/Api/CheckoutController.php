@@ -86,16 +86,12 @@ class CheckoutController extends Controller
 
     public function storeAddress(Request $request): JsonResponse
     {
+        $line = trim((string) ($request->input('address') ?? $request->input('address_line1') ?? ''));
+        $request->merge(['address_line1' => $line]);
         $request->validate([
-            'label' => 'nullable|string|max:255',
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'address_line1' => 'required|string|max:255',
-            'address_line2' => 'nullable|string|max:255',
-            'city' => 'required|string|max:255',
-            'state' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
-            'postal_code' => 'required|string|max:20',
+            'phone' => 'required|string|max:20',
+            'address_line1' => 'required|string|max:2000',
             'is_default' => 'nullable|boolean',
         ]);
 
@@ -105,15 +101,9 @@ class CheckoutController extends Controller
 
         $address = Address::create([
             'user_id' => Auth::id(),
-            'label' => $request->label,
             'name' => $request->name,
             'phone' => $request->phone,
-            'address_line1' => $request->address_line1,
-            'address_line2' => $request->address_line2,
-            'city' => $request->city,
-            'state' => $request->state,
-            'country' => $request->country,
-            'postal_code' => $request->postal_code,
+            'address_line1' => $line,
             'is_default' => $request->is_default ?? false,
         ]);
 

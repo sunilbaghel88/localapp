@@ -49,15 +49,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return;
       }
       _cart = Cart.fromApiResponse(data);
-      _addresses = (data['addresses'] as List<dynamic>?)
+      _addresses =
+          (data['addresses'] as List<dynamic>?)
               ?.map((e) => Address.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [];
       _shopsWithPartnerSupport = ShopWithPartners.fromJsonList(
-          (data['shops_with_partner_support'] ?? data['shops_with_electrician_support']) as List<dynamic>?);
+        (data['shops_with_partner_support'] ??
+                data['shops_with_electrician_support'])
+            as List<dynamic>?,
+      );
       _grandTotal = (data['grand_total'] as num?)?.toDouble() ?? 0;
       final defaultAddr = _addresses.where((a) => a.isDefault).toList();
-      _selectedAddressId = (defaultAddr.isNotEmpty ? defaultAddr.first : _addresses.isNotEmpty ? _addresses.first : null)?.id;
+      _selectedAddressId =
+          (defaultAddr.isNotEmpty
+                  ? defaultAddr.first
+                  : _addresses.isNotEmpty
+                  ? _addresses.first
+                  : null)
+              ?.id;
       setState(() => _loading = false);
     } catch (e) {
       setState(() {
@@ -69,7 +79,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Future<void> _placeOrder() async {
     if (_selectedAddressId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select an address')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select an address')));
       return;
     }
     setState(() => _placing = true);
@@ -77,22 +89,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final partnerMap = _selectedPartners.isNotEmpty
           ? _selectedPartners
           : null;
-      await _api.placeOrder(_selectedAddressId!,
-          electrician: partnerMap);
+      await _api.placeOrder(_selectedAddressId!, electrician: partnerMap);
       if (mounted) {
         context.go('/orders');
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order placed successfully')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Order placed successfully')),
+        );
       }
     } catch (e) {
       setState(() => _placing = false);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
   Future<void> _addNewAddress() async {
-    final result = await Navigator.of(context).push<Address>(MaterialPageRoute(
-      builder: (context) => _AddAddressScreen(),
-    ));
+    final result = await Navigator.of(context).push<Address>(
+      MaterialPageRoute(builder: (context) => _AddAddressScreen()),
+    );
     if (result != null) {
       _addresses = await _api.getAddresses();
       setState(() {});
@@ -102,7 +118,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Scaffold(appBar: AppBar(title: const Text('Checkout')), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Checkout')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     if (_cart == null || _cart!.items.isEmpty) {
       return Scaffold(
@@ -112,7 +131,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text('Your cart is empty'),
-              FilledButton(onPressed: () => context.go('/cart'), child: const Text('View Cart')),
+              FilledButton(
+                onPressed: () => context.go('/cart'),
+                child: const Text('View Cart'),
+              ),
             ],
           ),
         ),
@@ -121,7 +143,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Checkout')),
-        body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(_error!), FilledButton(onPressed: _load, child: const Text('Retry'))])),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_error!),
+              FilledButton(onPressed: _load, child: const Text('Retry')),
+            ],
+          ),
+        ),
       );
     }
     final currency = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
@@ -133,7 +163,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text('Shipping address', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Shipping address',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (_addresses.isEmpty)
                   OutlinedButton.icon(
@@ -147,44 +180,60 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     onChanged: (v) => setState(() => _selectedAddressId = v),
                     child: Column(
                       children: _addresses
-                          .map((a) => RadioListTile<int>(
-                                title: Text(a.name),
-                                subtitle: Text(a.fullAddress),
-                                value: a.id,
-                              ))
+                          .map(
+                            (a) => RadioListTile<int>(
+                              title: Text(a.name),
+                              subtitle: Text(a.fullAddress),
+                              value: a.id,
+                            ),
+                          )
                           .toList(),
                     ),
                   ),
                 if (_addresses.isNotEmpty)
-                  TextButton.icon(icon: const Icon(Icons.add), label: const Text('Add new address'), onPressed: _addNewAddress),
+                  TextButton.icon(
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add new address'),
+                    onPressed: _addNewAddress,
+                  ),
                 if (_shopsWithPartnerSupport.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text('Partner (optional)', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Partner (optional)',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
-                  ..._shopsWithPartnerSupport.map((shop) => _PartnerSelector(
-                    shop: shop,
-                    selectedId: _selectedPartners[shop.id],
-                    onChanged: (id) => setState(() {
-                      _selectedPartners = {..._selectedPartners, shop.id: id};
-                    }),
-                  )),
+                  ..._shopsWithPartnerSupport.map(
+                    (shop) => _PartnerSelector(
+                      shop: shop,
+                      selectedId: _selectedPartners[shop.id],
+                      onChanged: (id) => setState(() {
+                        _selectedPartners = {..._selectedPartners, shop.id: id};
+                      }),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 24),
-                Text('Order summary', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Order summary',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
-                ..._cart!.items.map((item) => ListTile(
-                      leading: const Icon(Icons.shopping_bag_outlined),
-                      title: ProductNameText(
-                        item.product?.name ?? 'Item',
-                        hindi: item.product?.nameHi,
-                      ),
-                      trailing: Text(
-                        item.priceVisibleOnEshop
-                            ? currency.format(item.lineTotal)
-                            : EshopPriceText.placeholder,
-                      ),
-                      subtitle: Text('Qty: ${item.quantity}'),
-                    )),
+                ..._cart!.items.map(
+                  (item) => ListTile(
+                    leading: const Icon(Icons.shopping_bag_outlined),
+                    title: ProductNameText(
+                      item.product?.name ?? 'Item',
+                      hindi: item.product?.nameHi,
+                    ),
+                    trailing: Text(
+                      item.priceVisibleOnEshop
+                          ? currency.format(item.lineTotal)
+                          : EshopPriceText.placeholder,
+                    ),
+                    subtitle: Text('Qty: ${item.quantity}'),
+                  ),
+                ),
                 const Divider(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -207,8 +256,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _placing || _addresses.isEmpty ? null : _placeOrder,
-                  child: _placing ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Place Order'),
+                  onPressed: _placing || _addresses.isEmpty
+                      ? null
+                      : _placeOrder,
+                  child: _placing
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Place Order'),
                 ),
               ),
             ),
@@ -242,10 +299,10 @@ class _PartnerSelector extends StatelessWidget {
         ),
         items: [
           const DropdownMenuItem<int?>(value: null, child: Text('None')),
-          ...shop.partners.map((e) => DropdownMenuItem<int?>(
-                value: e.id,
-                child: Text(e.displayName),
-              )),
+          ...shop.partners.map(
+            (e) =>
+                DropdownMenuItem<int?>(value: e.id, child: Text(e.displayName)),
+          ),
         ],
         onChanged: onChanged,
       ),
@@ -262,25 +319,14 @@ class _AddAddressScreenState extends State<_AddAddressScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _line1 = TextEditingController();
-  final _line2 = TextEditingController();
-  final _city = TextEditingController();
-  final _state = TextEditingController();
-  final _country = TextEditingController();
-  final _postal = TextEditingController();
-  bool _isDefault = false;
+  final _address = TextEditingController();
   bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _line1.dispose();
-    _line2.dispose();
-    _city.dispose();
-    _state.dispose();
-    _country.dispose();
-    _postal.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -291,16 +337,23 @@ class _AddAddressScreenState extends State<_AddAddressScreen> {
       final api = ApiService();
       await api.createAddress({
         'name': _name.text.trim(),
-        'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-        'address_line1': _line1.text.trim(),
-        'address_line2': _line2.text.trim().isEmpty ? null : _line2.text.trim(),
-        'city': _city.text.trim(),
-        'state': _state.text.trim(),
-        'country': _country.text.trim(),
-        'postal_code': _postal.text.trim(),
-        'is_default': _isDefault,
+        'phone': _phone.text.trim(),
+        'address_line1': _address.text.trim(),
       });
-      if (mounted) Navigator.of(context).pop(Address(id: 0, name: _name.text, addressLine1: _line1.text, city: _city.text, state: _state.text, country: _country.text, postalCode: _postal.text));
+      if (mounted) {
+        Navigator.of(context).pop(
+          Address(
+            id: 0,
+            name: _name.text.trim(),
+            phone: _phone.text.trim(),
+            addressLine1: _address.text.trim(),
+            city: '',
+            state: '',
+            country: '',
+            postalCode: '',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -315,17 +368,40 @@ class _AddAddressScreenState extends State<_AddAddressScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Full name'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone'), keyboardType: TextInputType.phone),
-            TextFormField(controller: _line1, decoration: const InputDecoration(labelText: 'Address line 1'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _line2, decoration: const InputDecoration(labelText: 'Address line 2')),
-            TextFormField(controller: _city, decoration: const InputDecoration(labelText: 'City'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _state, decoration: const InputDecoration(labelText: 'State'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _country, decoration: const InputDecoration(labelText: 'Country'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            TextFormField(controller: _postal, decoration: const InputDecoration(labelText: 'Postal code'), validator: (v) => (v == null || v.isEmpty) ? 'Required' : null),
-            SwitchListTile(title: const Text('Default address'), value: _isDefault, onChanged: (v) => setState(() => _isDefault = v)),
+            TextFormField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Name'),
+              textCapitalization: TextCapitalization.words,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
+            TextFormField(
+              controller: _phone,
+              decoration: const InputDecoration(labelText: 'Mobile'),
+              keyboardType: TextInputType.phone,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
+            TextFormField(
+              controller: _address,
+              decoration: const InputDecoration(labelText: 'Address'),
+              minLines: 3,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+            ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _saving ? null : _save, child: _saving ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save')),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Save'),
+            ),
           ],
         ),
       ),

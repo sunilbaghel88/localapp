@@ -7,6 +7,7 @@ use App\Models\Address;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class AddressController extends Controller
 {
@@ -18,35 +19,15 @@ class AddressController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $request->validate([
-            'label' => 'nullable|string|max:255',
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'address_line1' => 'required|string|max:255',
-            'address_line2' => 'nullable|string|max:255',
-            'city' => 'required|string|max:255',
-            'state' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
-            'postal_code' => 'required|string|max:20',
-            'is_default' => 'nullable|boolean',
-        ]);
+        $data = $this->validatedAddress($request);
 
-        if ($request->is_default) {
+        if ($data['is_default'] ?? false) {
             Auth::user()->addresses()->update(['is_default' => false]);
         }
 
         $address = Address::create([
             'user_id' => Auth::id(),
-            'label' => $request->label,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'address_line1' => $request->address_line1,
-            'address_line2' => $request->address_line2,
-            'city' => $request->city,
-            'state' => $request->state,
-            'country' => $request->country,
-            'postal_code' => $request->postal_code,
-            'is_default' => $request->is_default ?? false,
+            ...$this->addressAttributes($data),
         ]);
 
         if (Auth::user()->addresses()->count() === 1) {
@@ -66,34 +47,15 @@ class AddressController extends Controller
             return response()->json(['message' => 'Unauthorized.'], 403);
         }
 
-        $request->validate([
-            'label' => 'nullable|string|max:255',
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'address_line1' => 'required|string|max:255',
-            'address_line2' => 'nullable|string|max:255',
-            'city' => 'required|string|max:255',
-            'state' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
-            'postal_code' => 'required|string|max:20',
-            'is_default' => 'nullable|boolean',
-        ]);
+        $data = $this->validatedAddress($request);
 
-        if ($request->is_default) {
+        if ($data['is_default'] ?? false) {
             Auth::user()->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
         }
 
         $address->update([
-            'label' => $request->label,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'address_line1' => $request->address_line1,
-            'address_line2' => $request->address_line2,
-            'city' => $request->city,
-            'state' => $request->state,
-            'country' => $request->country,
-            'postal_code' => $request->postal_code,
-            'is_default' => $request->is_default ?? $address->is_default,
+            ...$this->addressAttributes($data),
+            'is_default' => $data['is_default'] ?? $address->is_default,
         ]);
 
         return response()->json([
@@ -127,5 +89,55 @@ class AddressController extends Controller
             'address' => $address,
             'message' => 'Default address updated.',
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validatedAddress(Request $request): array
+    {
+        $data = $request->validate([
+            'label' => 'nullable|string|max:255',
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'nullable|string|max:2000',
+            'address_line1' => 'nullable|string|max:2000',
+            'address_line2' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'state' => 'nullable|string|max:255',
+            'country' => 'nullable|string|max:255',
+            'postal_code' => 'nullable|string|max:20',
+            'is_default' => 'nullable|boolean',
+        ]);
+
+        $line = trim((string) ($data['address'] ?? $data['address_line1'] ?? ''));
+        if ($line === '') {
+            throw ValidationException::withMessages([
+                'address' => __('Address is required.'),
+            ]);
+        }
+        $data['address_line1'] = $line;
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function addressAttributes(array $data): array
+    {
+        return [
+            'label' => $data['label'] ?? null,
+            'name' => $data['name'],
+            'phone' => $data['phone'] ?? null,
+            'address_line1' => $data['address_line1'],
+            'address_line2' => null,
+            'city' => $data['city'] ?? null,
+            'state' => $data['state'] ?? null,
+            'country' => $data['country'] ?? null,
+            'postal_code' => $data['postal_code'] ?? null,
+            'is_default' => $data['is_default'] ?? false,
+        ];
     }
 }
