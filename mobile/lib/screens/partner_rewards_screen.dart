@@ -254,8 +254,9 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
                         if (n == null || n <= 0) return 'Enter valid points';
-                        if (n > _currentPoints)
+                        if (n > _currentPoints) {
                           return 'Exceeds current balance';
+                        }
                         return null;
                       },
                     ),

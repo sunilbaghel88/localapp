@@ -325,8 +325,9 @@ class _ShopOwnerProductFormScreenState
                                   ) ??
                                   0,
                             });
-                            if (context.mounted)
+                            if (context.mounted) {
                               Navigator.of(context).pop(supplier);
+                            }
                           } catch (e) {
                             setDialogState(() {
                               saving = false;
@@ -890,8 +891,9 @@ class _ShopOwnerProductFormScreenState
                       setState(() {
                         v.dispose();
                         _variants.removeAt(idx);
-                        if (_variants.isEmpty)
+                        if (_variants.isEmpty) {
                           _variants.add(_VariantRow.empty());
+                        }
                       });
                     },
                   );

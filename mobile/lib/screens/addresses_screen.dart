@@ -45,10 +45,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
       await _api.setDefaultAddress(a.id);
       await _load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 
@@ -74,10 +75,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
       await _api.deleteAddress(a.id);
       await _load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 

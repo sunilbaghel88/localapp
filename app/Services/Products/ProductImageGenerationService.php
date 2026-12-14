@@ -29,7 +29,7 @@ class ProductImageGenerationService
 
         @set_time_limit(120);
 
-        $model = (string) config('services.openai.image_model', 'gpt-image-1.5');
+        $model = $this->resolvedModel();
         $payload = $this->requestPayload($model, $this->prompt($name, $brand));
 
         try {
@@ -199,6 +199,25 @@ PROMPT;
         }
 
         return 'png';
+    }
+
+    protected function resolvedModel(): string
+    {
+        $model = trim((string) config('services.openai.image_model', 'gpt-image-2.6-flare'));
+        if ($model === '') {
+            return 'gpt-image-2.6-flare';
+        }
+
+        return match ($model) {
+            'gpt-image-1',
+            'gpt-image-1.5',
+            'gpt-image-1.5-2025-12-16',
+            'gpt-image-1-mini',
+            'chatgpt-image-latest',
+            'dall-e-2',
+            'dall-e-3' => 'gpt-image-2.6-flare',
+            default => $model,
+        };
     }
 
     protected function isGptImageModel(string $model): bool
