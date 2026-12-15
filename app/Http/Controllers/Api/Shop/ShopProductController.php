@@ -83,7 +83,16 @@ class ShopProductController extends Controller
             });
         }
 
-        if ($request->filled('category') && $request->category !== 'featured') {
+        if ($request->filled('subcategory_id')) {
+            $query->where('category_id', (int) $request->subcategory_id);
+        } elseif ($request->filled('category_id')) {
+            $categoryId = (int) $request->category_id;
+            $childIds = Category::query()
+                ->where('is_active', true)
+                ->where('parent_id', $categoryId)
+                ->pluck('id');
+            $query->whereIn('category_id', $childIds->push($categoryId));
+        } elseif ($request->filled('category') && $request->category !== 'featured') {
             $categorySlug = (string) $request->category;
 
             $category = Category::query()
@@ -105,6 +114,24 @@ class ShopProductController extends Controller
             }
         }
 
+        if ($request->filled('brand_id')) {
+            $query->where('brand_id', (int) $request->brand_id);
+        }
+
+        $stockSum = '(select coalesce(sum(pv.stock), 0) from product_variants pv where pv.product_id = products.id)';
+        $stockFilter = (string) $request->get('stock', '');
+        if ($stockFilter === 'in') {
+            $query->whereRaw($stockSum.' > 0');
+        } elseif ($stockFilter === 'out') {
+            $query->whereRaw($stockSum.' <= 0');
+        } elseif ($stockFilter === 'low') {
+            $query->whereRaw($stockSum.' > 0')->whereRaw($stockSum.' <= 10');
+        }
+
+        if ($request->boolean('recent')) {
+            $query->where('products.created_at', '>=', now()->subDays(14));
+        }
+
         if ($request->filled('status')) {
             $query->where('status', (string) $request->status);
         }
@@ -112,14 +139,35 @@ class ShopProductController extends Controller
         $sort = $request->get('sort', 'latest');
         switch ($sort) {
             case 'price_low':
+            case 'sell_low':
                 $query->orderByRaw(
                     '(select min(pv.price) from product_variants pv where pv.product_id = products.id and pv.is_active = true) asc nulls last'
                 );
                 break;
             case 'price_high':
+            case 'sell_high':
                 $query->orderByRaw(
                     '(select max(pv.price) from product_variants pv where pv.product_id = products.id and pv.is_active = true) desc nulls last'
                 );
+                break;
+            case 'purchase_low':
+                $query->orderByRaw(
+                    '(select min(pv.cost_price) from product_variants pv where pv.product_id = products.id) asc nulls last'
+                );
+                break;
+            case 'purchase_high':
+                $query->orderByRaw(
+                    '(select max(pv.cost_price) from product_variants pv where pv.product_id = products.id) desc nulls last'
+                );
+                break;
+            case 'stock':
+                $query->orderByRaw($stockSum.' desc');
+                break;
+            case 'brand':
+                $query->orderByRaw('(select name from brands where brands.id = products.brand_id) asc nulls last');
+                break;
+            case 'category':
+                $query->orderByRaw('(select name from categories where categories.id = products.category_id) asc nulls last');
                 break;
             case 'name':
                 $query->orderBy('name', 'asc');
@@ -137,7 +185,7 @@ class ShopProductController extends Controller
             'variants' => function ($q) {
                 $q->orderBy('id');
             },
-            'category',
+            'category.parent',
             'shop',
             'brand',
             'supplier',

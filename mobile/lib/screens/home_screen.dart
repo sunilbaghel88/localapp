@@ -146,11 +146,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     final points = user?.rewardPoints ?? 0;
     final isPartner = user?.isPartner ?? false;
-    final canCreateOrder =
-        user?.permissions?.contains('create_order') ?? false;
+    final canCreateOrder = user?.permissions?.contains('create_order') ?? false;
     final canManageShops =
         user?.permissions?.contains('view_any_shop') == true ||
         user?.permissions?.contains('create_shop') == true;
+    final canManageProducts =
+        user?.permissions?.contains('view_any_product') == true;
 
     return MainScaffold(
       body: CustomScrollView(
@@ -181,6 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     isPartner: isPartner,
                     canCreateOrder: canCreateOrder,
                     canManageShops: canManageShops,
+                    canManageProducts: canManageProducts,
                   ),
                 ],
               ),
@@ -504,15 +506,23 @@ class _ActionGrid extends StatelessWidget {
     required this.isPartner,
     required this.canCreateOrder,
     required this.canManageShops,
+    required this.canManageProducts,
   });
 
   final bool isPartner;
   final bool canCreateOrder;
   final bool canManageShops;
+  final bool canManageProducts;
 
   @override
   Widget build(BuildContext context) {
     final items = <_HomeAction>[
+      if (canManageProducts)
+        const _HomeAction(
+          label: 'PRODUCTS SEARCH',
+          icon: Icons.search,
+          route: '/owner/products/search',
+        ),
       if (!canManageShops)
         _HomeAction(
           label: 'MY PURCHASE',
@@ -539,8 +549,8 @@ class _ActionGrid extends StatelessWidget {
         route: canCreateOrder
             ? '/owner/meetings'
             : isPartner
-                ? '/partner/meetings'
-                : null,
+            ? '/partner/meetings'
+            : null,
       ),
       const _HomeAction(label: 'CONTACT US', icon: Icons.phone_outlined),
       const _HomeAction(label: 'GALLERY', icon: Icons.badge_outlined),

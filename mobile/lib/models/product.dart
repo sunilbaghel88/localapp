@@ -103,6 +103,15 @@ class Product {
     );
   }
 
+  ProductVariant? get catalogueVariant {
+    for (final variant in variants) {
+      if (variant.isActive) return variant;
+    }
+    return variants.isNotEmpty ? variants.first : null;
+  }
+
+  int get totalStock => variants.fold(0, (sum, variant) => sum + variant.stock);
+
   ProductImage? get primaryImage {
     final primary = images.where((i) => i.isPrimary).toList();
     if (primary.isNotEmpty) return primary.first;

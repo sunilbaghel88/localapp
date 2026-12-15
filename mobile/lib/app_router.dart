@@ -16,6 +16,7 @@ import 'screens/order_detail_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/addresses_screen.dart';
 import 'screens/shop_owner_products_screen.dart';
+import 'screens/shop_owner_product_search_screen.dart';
 import 'screens/shop_owner_product_detail_screen.dart';
 import 'screens/shop_owner_product_form_screen.dart';
 import 'screens/shop_owner_import_invoice_screen.dart';
@@ -189,6 +190,10 @@ GoRouter createRouter(BuildContext context) {
       GoRoute(
         path: '/owner/products',
         builder: (context, state) => const ShopOwnerProductsScreen(),
+      ),
+      GoRoute(
+        path: '/owner/products/search',
+        builder: (context, state) => const ShopOwnerProductSearchScreen(),
       ),
       GoRoute(
         path: '/owner/suppliers',

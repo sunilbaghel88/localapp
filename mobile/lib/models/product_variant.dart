@@ -52,12 +52,29 @@ class ProductVariant {
       itemCode: json['item_code'] as String?,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
       price: _toDouble(json['price']),
-      costPrice: json['cost_price'] == null ? null : _toDouble(json['cost_price']),
-      compareAtPrice: json['compare_at_price'] == null ? null : _toDouble(json['compare_at_price']),
+      costPrice: json['cost_price'] == null
+          ? null
+          : _toDouble(json['cost_price']),
+      compareAtPrice: json['compare_at_price'] == null
+          ? null
+          : _toDouble(json['compare_at_price']),
       attributes: _toMap(json['attributes']),
       isActive: json['is_active'] != false,
     );
   }
 
-  bool get hasDiscount => compareAtPrice != null && compareAtPrice! > price && compareAtPrice! > 0;
+  bool get hasDiscount =>
+      compareAtPrice != null && compareAtPrice! > price && compareAtPrice! > 0;
+
+  String get unit {
+    final attrs = attributes;
+    if (attrs == null) return 'Pcs';
+    for (final key in const ['unit', 'Unit', 'uom', 'UOM', 'Uom']) {
+      final value = attrs[key];
+      if (value != null && value.toString().trim().isNotEmpty) {
+        return value.toString().trim();
+      }
+    }
+    return 'Pcs';
+  }
 }

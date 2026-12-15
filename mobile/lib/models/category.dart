@@ -6,6 +6,7 @@ class Category {
   final bool isActive;
   final int? productsCount;
   final int? productsTotalCount;
+  final Category? parent;
   final List<Category> children;
 
   Category({
@@ -16,6 +17,7 @@ class Category {
     this.isActive = true,
     this.productsCount,
     this.productsTotalCount,
+    this.parent,
     this.children = const [],
   });
 
@@ -28,7 +30,11 @@ class Category {
       isActive: json['is_active'] == true,
       productsCount: json['products_count'] as int?,
       productsTotalCount: json['products_total_count'] as int?,
-      children: (json['children'] as List<dynamic>?)
+      parent: json['parent'] is Map<String, dynamic>
+          ? Category.fromJson(json['parent'] as Map<String, dynamic>)
+          : null,
+      children:
+          (json['children'] as List<dynamic>?)
               ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],

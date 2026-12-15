@@ -561,6 +561,12 @@ class ApiService {
     int page = 1,
     int perPage = 12,
     String? search,
+    int? categoryId,
+    int? subcategoryId,
+    int? brandId,
+    String? stock,
+    bool recent = false,
+    String? sort,
   }) async {
     final query = search?.trim() ?? '';
     final r = await _dio.get(
@@ -569,6 +575,12 @@ class ApiService {
         'page': page,
         'per_page': perPage,
         if (query.isNotEmpty) 'search': query,
+        if (categoryId != null) 'category_id': categoryId,
+        if (subcategoryId != null) 'subcategory_id': subcategoryId,
+        if (brandId != null) 'brand_id': brandId,
+        if (stock != null && stock.isNotEmpty) 'stock': stock,
+        if (recent) 'recent': 1,
+        if (sort != null && sort.isNotEmpty) 'sort': sort,
       },
     );
     return r.data as Map<String, dynamic>;

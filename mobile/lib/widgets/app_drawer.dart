@@ -152,6 +152,14 @@ class AppDrawer extends StatelessWidget {
                   if (canManageProducts)
                     _item(
                       context,
+                      icon: Icons.search,
+                      label: 'Products Search',
+                      route: '/owner/products/search',
+                      currentPath: currentPath,
+                    ),
+                  if (canManageProducts)
+                    _item(
+                      context,
                       icon: Icons.inventory_2_outlined,
                       label: 'Manage Products',
                       route: '/owner/products',
