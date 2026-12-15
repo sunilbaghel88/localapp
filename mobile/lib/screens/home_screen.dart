@@ -513,16 +513,11 @@ class _ActionGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_HomeAction>[
-      _HomeAction(
-        label: 'MY PURCHASE',
-        icon: Icons.shopping_cart_outlined,
-        route: '/orders',
-      ),
-      if (canManageShops)
-        const _HomeAction(
-          label: 'MANAGE SHOPS',
-          icon: Icons.storefront_outlined,
-          route: '/owner/shops',
+      if (!canManageShops)
+        _HomeAction(
+          label: 'MY PURCHASE',
+          icon: Icons.shopping_cart_outlined,
+          route: '/orders',
         ),
       if (canCreateOrder || isPartner)
         _HomeAction(
