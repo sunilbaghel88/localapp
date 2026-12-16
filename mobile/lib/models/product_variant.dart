@@ -66,6 +66,14 @@ class ProductVariant {
   bool get hasDiscount =>
       compareAtPrice != null && compareAtPrice! > price && compareAtPrice! > 0;
 
+  String get displayName {
+    final n = (name ?? '').trim();
+    if (n.isNotEmpty) return n;
+    final skuVal = (sku ?? '').trim();
+    if (skuVal.isNotEmpty) return skuVal;
+    return '';
+  }
+
   String get unit {
     final attrs = attributes;
     if (attrs == null) return 'Pcs';

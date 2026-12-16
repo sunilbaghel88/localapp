@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../models/brand.dart';
 import '../models/category.dart';
 import '../models/product.dart';
+import '../models/product_variant.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 
@@ -50,7 +51,7 @@ class _ShopOwnerProductSearchScreenState
   String? _stock;
   bool _recent = false;
   String _sort = 'name';
-  bool _showPurchaseRate = true;
+  bool _showPurchaseRate = false;
   bool _showSellRate = true;
   Timer? _debounce;
 
@@ -613,12 +614,13 @@ class _ShopOwnerProductSearchScreenState
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          return _ProductRow(
-            product: _products[i],
+          final product = _products[i];
+          return _ProductGroup(
+            product: product,
             money: _money,
             showPurchase: _showPurchaseRate,
             showSell: _showSellRate,
-            onTap: () => context.push('/owner/products/${_products[i].id}'),
+            onTap: () => context.push('/owner/products/${product.id}'),
           );
         },
       ),
@@ -700,8 +702,8 @@ class _TableHeader extends StatelessWidget {
   }
 }
 
-class _ProductRow extends StatelessWidget {
-  const _ProductRow({
+class _ProductGroup extends StatelessWidget {
+  const _ProductGroup({
     required this.product,
     required this.money,
     required this.showPurchase,
@@ -717,110 +719,186 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final variant = product.catalogueVariant;
-    final unit = variant?.unit ?? 'Pcs';
     final brand = (product.brand ?? '').trim();
     final categoryName =
         product.category?.parent?.name ?? product.category?.name;
     final small = Theme.of(context).textTheme.bodySmall;
+    final variants = product.variants;
 
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              flex: 5,
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: product.imageUrl != null
-                        ? CachedNetworkImage(
-                            imageUrl: product.imageUrl!,
-                            width: 52,
-                            height: 52,
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) =>
-                                const _ImageFallback(),
-                          )
-                        : const _ImageFallback(),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProductNameText(
-                          product.name,
-                          hindi: product.nameHi,
-                          maxLines: 2,
-                        ),
-                        if (brand.isNotEmpty)
-                          Text('Brand: $brand', style: small),
-                        if ((categoryName ?? '').isNotEmpty)
-                          Text('Category: $categoryName', style: small),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 64,
-              child: Column(
-                children: [
-                  Text(
-                    '${product.totalStock}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  Text(unit, style: small),
-                ],
-              ),
-            ),
-            if (showPurchase)
-              SizedBox(
-                width: 86,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      variant?.costPrice == null
-                          ? '—'
-                          : money.format(variant!.costPrice),
-                      style: const TextStyle(
-                        color: _purchaseBlue,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                    Text('/$unit', style: small, textAlign: TextAlign.right),
-                  ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: product.imageUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: product.imageUrl!,
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) =>
+                              const _ImageFallback(),
+                        )
+                      : const _ImageFallback(),
                 ),
-              ),
-            if (showSell)
-              SizedBox(
-                width: 78,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      variant == null ? '—' : money.format(variant.price),
-                      style: const TextStyle(
-                        color: _sellGreen,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ProductNameText(
+                        product.name,
+                        hindi: product.nameHi,
+                        maxLines: 2,
                       ),
-                      textAlign: TextAlign.right,
-                    ),
-                    Text('/$unit', style: small, textAlign: TextAlign.right),
-                  ],
+                      if (brand.isNotEmpty) Text('Brand: $brand', style: small),
+                      if ((categoryName ?? '').isNotEmpty)
+                        Text('Category: $categoryName', style: small),
+                    ],
+                  ),
                 ),
-              ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (variants.isEmpty)
+              _VariantLine(
+                label: 'No variants',
+                qty: product.totalStock,
+                unit: 'Pcs',
+                cost: null,
+                sell: null,
+                money: money,
+                showPurchase: showPurchase,
+                showSell: showSell,
+                muted: true,
+              )
+            else
+              for (var i = 0; i < variants.length; i++) ...[
+                if (i > 0) const SizedBox(height: 6),
+                _VariantLine(
+                  label: _variantLabel(variants[i], variants.length > 1),
+                  qty: variants[i].stock,
+                  unit: variants[i].unit,
+                  cost: variants[i].costPrice,
+                  sell: variants[i].price,
+                  money: money,
+                  showPurchase: showPurchase,
+                  showSell: showSell,
+                  inactive: !variants[i].isActive,
+                ),
+              ],
           ],
         ),
       ),
+    );
+  }
+
+  static String _variantLabel(ProductVariant variant, bool multiple) {
+    final name = variant.displayName;
+    if (name.isNotEmpty) return name;
+    return multiple ? 'Variant' : 'Stock';
+  }
+}
+
+class _VariantLine extends StatelessWidget {
+  const _VariantLine({
+    required this.label,
+    required this.qty,
+    required this.unit,
+    required this.cost,
+    required this.sell,
+    required this.money,
+    required this.showPurchase,
+    required this.showSell,
+    this.inactive = false,
+    this.muted = false,
+  });
+
+  final String label;
+  final int qty;
+  final String unit;
+  final double? cost;
+  final double? sell;
+  final NumberFormat money;
+  final bool showPurchase;
+  final bool showSell;
+  final bool inactive;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final labelStyle = small?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: muted || inactive ? Theme.of(context).colorScheme.outline : null,
+    );
+    return Row(
+      children: [
+        Expanded(
+          flex: 5,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 60),
+            child: Text(
+              inactive ? '$label · Inactive' : label,
+              style: labelStyle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 64,
+          child: Column(
+            children: [
+              Text('$qty', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(unit, style: small),
+            ],
+          ),
+        ),
+        if (showPurchase)
+          SizedBox(
+            width: 86,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  cost == null ? '—' : money.format(cost),
+                  style: const TextStyle(
+                    color: _purchaseBlue,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+                Text('/$unit', style: small, textAlign: TextAlign.right),
+              ],
+            ),
+          ),
+        if (showSell)
+          SizedBox(
+            width: 78,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  sell == null ? '—' : money.format(sell),
+                  style: const TextStyle(
+                    color: _sellGreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+                Text('/$unit', style: small, textAlign: TextAlign.right),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

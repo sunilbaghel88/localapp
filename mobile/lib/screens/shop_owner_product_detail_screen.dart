@@ -66,7 +66,13 @@ class _ShopOwnerProductDetailScreenState
               ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/owner/products'),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/owner/products');
+            }
+          },
         ),
         actions: [
           if (product != null)
