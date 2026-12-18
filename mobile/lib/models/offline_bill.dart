@@ -72,7 +72,7 @@ class OfflineBill {
           : DateTime.tryParse(json['created_at'].toString()),
       canAssignRewards:
           json['can_assign_rewards'] == true ||
-          ((json['type'] as String? ?? 'debit') == 'debit' &&
+          ((json['type'] as String? ?? 'debit') == 'credit' &&
               (json['partner_id'] == null ||
                   ((json['reward_points'] as num?)?.toInt() ?? 0) < 1)),
     );
@@ -85,10 +85,7 @@ class OfflineBill {
     if (value.isNotEmpty) {
       return value;
     }
-    if (type == 'debit') {
-      return 'S$shopId-${id.toString().padLeft(4, '0')}';
-    }
-    return null;
+    return 'S$shopId-${id.toString().padLeft(4, '0')}';
   }
 
   String? get paymentModeLabel {

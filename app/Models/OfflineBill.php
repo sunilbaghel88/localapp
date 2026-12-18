@@ -56,16 +56,15 @@ class OfflineBill extends Model
         return $this->hasMany(UserRewardGrant::class);
     }
 
-    public static function formatDebitOrderNumber(int $shopId, int $sequence): string
+    public static function formatOrderNumber(int $shopId, int $sequence): string
     {
         return sprintf('S%d-%04d', $shopId, $sequence);
     }
 
-    public static function nextDebitBillNumber(int $shopId): string
+    public static function nextOrderNumber(int $shopId): string
     {
         $last = static::query()
             ->where('shop_id', $shopId)
-            ->where('type', 'debit')
             ->whereNotNull('bill_number')
             ->orderByDesc('id')
             ->value('bill_number');
@@ -75,7 +74,7 @@ class OfflineBill extends Model
             $seq = ((int) $matches[1]) + 1;
         }
 
-        return static::formatDebitOrderNumber($shopId, $seq);
+        return static::formatOrderNumber($shopId, $seq);
     }
 
     public function orderNumber(): ?string
@@ -90,13 +89,10 @@ class OfflineBill extends Model
     public function displayLabel(): string
     {
         $number = $this->orderNumber();
-        if ($number !== null) {
-            return 'Order #'.$number;
-        }
 
-        return $this->type === 'debit'
-            ? 'Order #'.static::formatDebitOrderNumber((int) $this->shop_id, (int) $this->id)
-            : 'Offline bill #'.$this->id;
+        return $number !== null
+            ? 'Order #'.$number
+            : 'Order #'.static::formatOrderNumber((int) $this->shop_id, (int) $this->id);
     }
 
     public function getImageUrlAttribute(): ?string

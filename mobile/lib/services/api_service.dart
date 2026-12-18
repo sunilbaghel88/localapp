@@ -1187,7 +1187,7 @@ class ApiService {
       'amount': amount,
       'partner_id': ?partnerId,
       'payment_mode': ?paymentMode,
-      if (type == 'debit') 'reward_points': rewardPoints,
+      if (type == 'credit') 'reward_points': rewardPoints,
       if (remarks != null && remarks.trim().isNotEmpty)
         'remarks': remarks.trim(),
     };

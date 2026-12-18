@@ -550,8 +550,8 @@ class _ShopOwnerOfflineBillFormScreenState
       );
       return;
     }
-    final points = isDebit ? (int.tryParse(_pointsController.text.trim()) ?? 0) : 0;
-    if (isDebit && points > 0 && _partnerId == null) {
+    final points = isDebit ? 0 : (int.tryParse(_pointsController.text.trim()) ?? 0);
+    if (!isDebit && points > 0 && _partnerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select a partner to grant reward points.')),
       );
@@ -646,9 +646,9 @@ class _ShopOwnerOfflineBillFormScreenState
                             if (_type == 'credit') {
                               _imageBytes = null;
                               _imageFilename = null;
-                              _pointsController.clear();
                             } else {
                               _paymentMode = null;
+                              _pointsController.clear();
                             }
                           });
                         },
@@ -817,7 +817,7 @@ class _ShopOwnerOfflineBillFormScreenState
                             ),
                           ),
                       ],
-                      if (_type == 'debit') ...[
+                      if (_type == 'credit') ...[
                         const SizedBox(height: 16),
                         TextField(
                           controller: _pointsController,

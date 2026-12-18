@@ -210,7 +210,7 @@ class _ShopOwnerOfflineBillDetailScreenState
                         if ((bill.customerPhone ?? '').isNotEmpty)
                           _row('Customer mobile', bill.customerPhone!),
                         _row('Partner', bill.partnerName ?? '—'),
-                        if (bill.type == 'debit')
+                        if (bill.type == 'credit')
                           _row('Reward points', '${bill.rewardPoints}'),
                         if (bill.canAssignRewards) ...[
                           const SizedBox(height: 4),
