@@ -551,13 +551,7 @@ class _ShopOwnerOfflineBillFormScreenState
       return;
     }
     final points = isDebit ? (int.tryParse(_pointsController.text.trim()) ?? 0) : 0;
-    if (isDebit && points < 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter reward points.')),
-      );
-      return;
-    }
-    if (isDebit && _partnerId == null) {
+    if (isDebit && points > 0 && _partnerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select a partner to grant reward points.')),
       );
@@ -765,7 +759,7 @@ class _ShopOwnerOfflineBillFormScreenState
                         children: [
                           Expanded(
                             child: Text(
-                              _type == 'debit' ? 'Partner *' : 'Partner',
+                              'Partner',
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -830,9 +824,9 @@ class _ShopOwnerOfflineBillFormScreenState
                           keyboardType: TextInputType.number,
                           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           decoration: const InputDecoration(
-                            labelText: 'Reward points *',
+                            labelText: 'Reward points',
                             border: OutlineInputBorder(),
-                            helperText: 'Granted to the selected partner',
+                            helperText: 'Optional. If entered, select a partner to grant them.',
                           ),
                         ),
                       ],

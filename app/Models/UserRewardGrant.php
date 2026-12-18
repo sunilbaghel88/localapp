@@ -46,7 +46,9 @@ class UserRewardGrant extends Model
         }
 
         if ($this->offline_bill_id) {
-            return 'Offline bill #'.$this->offline_bill_id;
+            $this->loadMissing('offlineBill');
+
+            return $this->offlineBill?->displayLabel() ?: 'Order #OB'.$this->offline_bill_id;
         }
 
         return '—';
@@ -150,6 +152,8 @@ class UserRewardGrant extends Model
             'offline_bill' => $this->offlineBill
                 ? [
                     'id' => $this->offlineBill->id,
+                    'bill_number' => $this->offlineBill->orderNumber(),
+                    'order_number' => $this->offlineBill->orderNumber(),
                     'shop' => $this->offlineBill->shop
                         ? [
                             'id' => $this->offlineBill->shop->id,

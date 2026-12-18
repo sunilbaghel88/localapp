@@ -1216,6 +1216,22 @@ class ApiService {
     return OfflineBill.fromJson(data['bill'] as Map<String, dynamic>);
   }
 
+  Future<OfflineBill> assignOfflineBillRewards({
+    required int billId,
+    required int partnerId,
+    required int rewardPoints,
+  }) async {
+    final r = await _dio.patch<Map<String, dynamic>>(
+      '/shop/offline-bills/$billId',
+      data: {'partner_id': partnerId, 'reward_points': rewardPoints},
+    );
+    final data = r.data;
+    if (data == null || data['bill'] == null) {
+      throw StateError('Invalid update offline bill response');
+    }
+    return OfflineBill.fromJson(data['bill'] as Map<String, dynamic>);
+  }
+
   Future<List<OfflineBillDue>> getOfflineBillDues({String q = ''}) async {
     final r = await _dio.get(
       '/shop/offline-bills/dues',

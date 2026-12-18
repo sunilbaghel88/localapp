@@ -54,6 +54,29 @@ class _PartnerRewardGrantDetailScreenState
     return int.tryParse(v.toString()) ?? 0;
   }
 
+  static String _offlineBillSourceLabel(
+    Map<String, dynamic>? grant,
+    Map<String, dynamic>? offlineBill,
+  ) {
+    final raw =
+        (offlineBill?['order_number'] ?? offlineBill?['bill_number'] ?? '')
+            .toString()
+            .trim()
+            .replaceFirst(RegExp(r'^BILL-'), '');
+    if (raw.isNotEmpty) {
+      return 'Order #$raw';
+    }
+    final id = grant?['offline_bill_id'] ?? offlineBill?['id'] ?? '—';
+    return 'Order #OB$id';
+  }
+
+  static bool _isSourceNote(String notes) {
+    return RegExp(
+      r'^(offline bill\s*#\s*\d+|order\s*#.+)$',
+      caseSensitive: false,
+    ).hasMatch(notes);
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -89,7 +112,7 @@ class _PartnerRewardGrantDetailScreenState
     final title = order != null
         ? 'Order #${grant?['order_id'] ?? order['id'] ?? '—'}'
         : (offlineBill != null || grant?['offline_bill_id'] != null)
-        ? 'Offline bill #${grant?['offline_bill_id'] ?? offlineBill?['id'] ?? '—'}'
+        ? _offlineBillSourceLabel(grant, offlineBill)
         : 'Reward grant';
 
     return Scaffold(
@@ -135,10 +158,7 @@ class _PartnerRewardGrantDetailScreenState
     );
   }
 
-  void _startReorder(
-    Map<String, dynamic> grant,
-    Map<String, dynamic> order,
-  ) {
+  void _startReorder(Map<String, dynamic> grant, Map<String, dynamic> order) {
     final items = (order['items'] as List<dynamic>? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -150,9 +170,11 @@ class _PartnerRewardGrantDetailScreenState
       return;
     }
 
-    final shop = grant['shop'] as Map<String, dynamic>? ??
+    final shop =
+        grant['shop'] as Map<String, dynamic>? ??
         order['shop'] as Map<String, dynamic>?;
-    final customer = grant['customer'] as Map<String, dynamic>? ??
+    final customer =
+        grant['customer'] as Map<String, dynamic>? ??
         order['customer'] as Map<String, dynamic>?;
 
     context.push(
@@ -180,8 +202,11 @@ class _PartnerRewardGrantDetailScreenState
     final customer = grant['customer'] as Map<String, dynamic>?;
     final customerName = (customer?['name'] ?? '').toString().trim();
     final notes = (grant['notes'] ?? '').toString().trim();
+    final showNotes = notes.isNotEmpty && !_isSourceNote(notes);
     final when = _formatDate(grant['created_at']);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final isOfflineBill = order == null &&
+        (grant['offline_bill'] != null || grant['offline_bill_id'] != null);
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -224,32 +249,31 @@ class _PartnerRewardGrantDetailScreenState
                             context,
                           ).textTheme.bodySmall?.copyWith(color: muted),
                         ),
-                        if (notes.isNotEmpty) ...[
+                        if (showNotes) ...[
                           const SizedBox(height: 8),
-                          Text(notes, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            notes,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  items.isEmpty
-                      ? 'Items'
-                      : 'Items (${items.length})',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (items.isEmpty)
-                  Card(
-                    child: ListTile(
-                      title: Text(
-                        order == null
-                            ? 'No products on this grant.'
-                            : 'No products on this order.',
+                if (!isOfflineBill) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    items.isEmpty ? 'Items' : 'Items (${items.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  if (items.isEmpty)
+                    const Card(
+                      child: ListTile(
+                        title: Text('No products on this order.'),
                       ),
                     ),
-                  ),
+                ],
               ],
             );
           }

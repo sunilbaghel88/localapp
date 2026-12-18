@@ -5,6 +5,7 @@ class OfflineBill {
   final int shopId;
   final String? shopName;
   final String type;
+  final String? billNumber;
   final String? paymentMode;
   final int customerId;
   final String? customerName;
@@ -18,12 +19,14 @@ class OfflineBill {
   final String? imagePath;
   final String? imageUrl;
   final DateTime? createdAt;
+  final bool canAssignRewards;
 
   OfflineBill({
     required this.id,
     required this.shopId,
     this.shopName,
     this.type = 'debit',
+    this.billNumber,
     this.paymentMode,
     required this.customerId,
     this.customerName,
@@ -37,6 +40,7 @@ class OfflineBill {
     this.imagePath,
     this.imageUrl,
     this.createdAt,
+    this.canAssignRewards = false,
   });
 
   factory OfflineBill.fromJson(Map<String, dynamic> json) {
@@ -48,6 +52,7 @@ class OfflineBill {
       shopId: json['shop_id'] as int,
       shopName: shop is Map ? shop['name'] as String? : null,
       type: json['type'] as String? ?? 'debit',
+      billNumber: (json['order_number'] ?? json['bill_number']) as String?,
       paymentMode: json['payment_mode'] as String?,
       customerId: json['customer_id'] as int,
       customerName: customer is Map ? customer['name'] as String? : null,
@@ -65,10 +70,26 @@ class OfflineBill {
       createdAt: json['created_at'] == null
           ? null
           : DateTime.tryParse(json['created_at'].toString()),
+      canAssignRewards:
+          json['can_assign_rewards'] == true ||
+          ((json['type'] as String? ?? 'debit') == 'debit' &&
+              (json['partner_id'] == null ||
+                  ((json['reward_points'] as num?)?.toInt() ?? 0) < 1)),
     );
   }
 
   String get typeLabel => type == 'credit' ? 'Credit' : 'Debit';
+
+  String? get orderNumberLabel {
+    final value = (billNumber ?? '').trim().replaceFirst(RegExp(r'^BILL-'), '');
+    if (value.isNotEmpty) {
+      return value;
+    }
+    if (type == 'debit') {
+      return 'S$shopId-${id.toString().padLeft(4, '0')}';
+    }
+    return null;
+  }
 
   String? get paymentModeLabel {
     return switch (paymentMode) {

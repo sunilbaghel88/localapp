@@ -131,7 +131,7 @@ class SmsSetting extends Model
 
     public static function defaultOfflineBillDebitTemplate(): string
     {
-        return 'Hi {{customer}}, a debit of Rs {{amount}} was added at {{shop}}. Closing balance Rs {{balance}}.';
+        return 'Hi {{customer}}, order #{{order_number}} debit of Rs {{amount}} was added at {{shop}}. Closing balance Rs {{balance}}.';
     }
 
     public static function defaultOfflineBillCreditTemplate(): string

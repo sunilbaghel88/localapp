@@ -12,6 +12,7 @@ class OfflineBill extends Model
         'shop_id',
         'created_by',
         'type',
+        'bill_number',
         'payment_mode',
         'customer_id',
         'partner_id',
@@ -53,6 +54,49 @@ class OfflineBill extends Model
     public function rewardGrants(): HasMany
     {
         return $this->hasMany(UserRewardGrant::class);
+    }
+
+    public static function formatDebitOrderNumber(int $shopId, int $sequence): string
+    {
+        return sprintf('S%d-%04d', $shopId, $sequence);
+    }
+
+    public static function nextDebitBillNumber(int $shopId): string
+    {
+        $last = static::query()
+            ->where('shop_id', $shopId)
+            ->where('type', 'debit')
+            ->whereNotNull('bill_number')
+            ->orderByDesc('id')
+            ->value('bill_number');
+
+        $seq = 1;
+        if (is_string($last) && preg_match('/(\d+)\s*$/', $last, $matches) === 1) {
+            $seq = ((int) $matches[1]) + 1;
+        }
+
+        return static::formatDebitOrderNumber($shopId, $seq);
+    }
+
+    public function orderNumber(): ?string
+    {
+        if (! filled($this->bill_number)) {
+            return null;
+        }
+
+        return (string) $this->bill_number;
+    }
+
+    public function displayLabel(): string
+    {
+        $number = $this->orderNumber();
+        if ($number !== null) {
+            return 'Order #'.$number;
+        }
+
+        return $this->type === 'debit'
+            ? 'Order #'.static::formatDebitOrderNumber((int) $this->shop_id, (int) $this->id)
+            : 'Offline bill #'.$this->id;
     }
 
     public function getImageUrlAttribute(): ?string

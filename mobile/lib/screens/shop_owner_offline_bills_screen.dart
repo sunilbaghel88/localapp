@@ -17,7 +17,8 @@ class ShopOwnerOfflineBillsScreen extends StatefulWidget {
       _ShopOwnerOfflineBillsScreenState();
 }
 
-class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScreen> {
+class _ShopOwnerOfflineBillsScreenState
+    extends State<ShopOwnerOfflineBillsScreen> {
   final ApiService _api = ApiService();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -150,14 +151,16 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
 
                   final bill = _bills[i];
                   final remarks = (bill.remarks ?? '').trim();
-                  final name = bill.customerName ?? 'Customer #${bill.customerId}';
+                  final name =
+                      bill.customerName ?? 'Customer #${bill.customerId}';
                   final title = bill.closingBalance == null
                       ? name
                       : '$name (${money.format(bill.closingBalance)})';
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
-                      onTap: () => context.push('/owner/offline-bills/${bill.id}'),
+                      onTap: () =>
+                          context.push('/owner/offline-bills/${bill.id}'),
                       borderRadius: BorderRadius.circular(12),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -166,9 +169,14 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
                           children: [
                             Text(
                               title,
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
                             ),
                             const SizedBox(height: 10),
+                            if (bill.orderNumberLabel != null)
+                              _line('Order number', bill.orderNumberLabel!),
                             _line('Type', bill.typeLabel),
                             _line('Amount', money.format(bill.amount)),
                             _line('Remarks', remarks.isEmpty ? '—' : remarks),
@@ -176,7 +184,9 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
                               'Date',
                               bill.createdAt == null
                                   ? '—'
-                                  : dateFormat.format(bill.createdAt!.toLocal()),
+                                  : dateFormat.format(
+                                      bill.createdAt!.toLocal(),
+                                    ),
                             ),
                           ],
                         ),
@@ -188,7 +198,11 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
       );
     }
 
-    final canCreate = context.watch<AuthProvider>().user?.permissions?.contains('create_order') ?? false;
+    final canCreate =
+        context.watch<AuthProvider>().user?.permissions?.contains(
+          'create_order',
+        ) ??
+        false;
 
     return Scaffold(
       appBar: AppBar(
@@ -214,7 +228,7 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
               },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search by customer name or phone',
+                hintText: 'Search by customer, phone, or order number',
                 prefixIcon: const Icon(Icons.search),
                 border: const OutlineInputBorder(),
                 isDense: true,
@@ -238,7 +252,9 @@ class _ShopOwnerOfflineBillsScreenState extends State<ShopOwnerOfflineBillsScree
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               onPressed: () async {
-                final created = await context.push<bool>('/owner/offline-bills/create');
+                final created = await context.push<bool>(
+                  '/owner/offline-bills/create',
+                );
                 if (created == true && mounted) _load();
               },
               icon: const Icon(Icons.add),

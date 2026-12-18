@@ -217,7 +217,7 @@ class SmsSettings extends Page implements HasForms
                             ->default(SmsSetting::defaultPartnerCreatedTemplate()),
                     ]),
                 Forms\Components\Section::make('Offline bill ledger SMS')
-                    ->description('Customer is notified on debit and credit entries. Partner grant SMS is sent from Reward points SMS. Dues reminders are sent only when the shop owner taps Send. Placeholders: {{bill_id}}, {{shop}}, {{customer}}, {{partner}}, {{amount}}, {{balance}}, {{type}}, {{points}}, {{payment_mode}}, {{remarks}}, {{mobile}}.')
+                    ->description('Customer is notified on debit and credit entries. Partner grant SMS is sent from Reward points SMS. Dues reminders are sent only when the shop owner taps Send. Placeholders: {{bill_id}}, {{bill_number}}, {{order_number}}, {{shop}}, {{customer}}, {{partner}}, {{amount}}, {{balance}}, {{type}}, {{points}}, {{payment_mode}}, {{remarks}}, {{mobile}}.')
                     ->schema([
                         Forms\Components\Toggle::make('offline_bill_sms_enabled')
                             ->label('Send SMS for offline bill ledger entries')

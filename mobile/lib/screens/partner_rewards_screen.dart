@@ -102,6 +102,22 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
     return int.tryParse(v.toString()) ?? 0;
   }
 
+  static String _offlineBillSourceLabel(
+    Map<String, dynamic> grant,
+    Map<String, dynamic>? offlineBill,
+  ) {
+    final raw =
+        (offlineBill?['order_number'] ?? offlineBill?['bill_number'] ?? '')
+            .toString()
+            .trim()
+            .replaceFirst(RegExp(r'^BILL-'), '');
+    if (raw.isNotEmpty) {
+      return 'Order #$raw';
+    }
+    final id = grant['offline_bill_id'] ?? offlineBill?['id'] ?? '—';
+    return 'Order #OB$id';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -457,7 +473,8 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
         (offlineBill != null ? offlineBill['shop'] : null)
             as Map<String, dynamic>?;
     final grantedBy = r['granted_by'] as Map<String, dynamic>?;
-    final customer = r['customer'] as Map<String, dynamic>? ??
+    final customer =
+        r['customer'] as Map<String, dynamic>? ??
         (order != null ? order['customer'] : null) as Map<String, dynamic>? ??
         (offlineBill != null ? offlineBill['customer'] : null)
             as Map<String, dynamic>?;
@@ -467,7 +484,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
     final source = order != null
         ? 'Order #${r['order_id'] ?? order['id'] ?? '—'}'
         : (offlineBill != null || r['offline_bill_id'] != null)
-        ? 'Offline bill #${r['offline_bill_id'] ?? offlineBill?['id'] ?? '—'}'
+        ? _offlineBillSourceLabel(r, offlineBill)
         : 'Reward grant';
     final itemCount = _parseInt(r['items_count'] ?? order?['items_count']);
     final grantId = _parseInt(r['id']);

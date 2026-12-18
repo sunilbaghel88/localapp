@@ -606,6 +606,8 @@ class SmsSender
 
         return [
             '{{bill_id}}' => (string) $bill->id,
+            '{{bill_number}}' => $bill->orderNumber() ?: (string) $bill->id,
+            '{{order_number}}' => $bill->orderNumber() ?: (string) $bill->id,
             '{{shop}}' => $bill->shop?->name ?: 'shop',
             '{{customer}}' => $customerName,
             '{{partner}}' => $partnerName,

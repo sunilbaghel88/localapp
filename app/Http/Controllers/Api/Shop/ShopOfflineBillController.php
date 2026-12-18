@@ -29,12 +29,18 @@ class ShopOfflineBillController extends Controller
         $q = trim((string) $request->query('q', ''));
         if ($q !== '') {
             $needle = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
-            $query->whereHas('customer', function ($customer) use ($needle) {
-                $customer->where(function ($inner) use ($needle) {
-                    $inner->whereNameLike($needle)
-                        ->orWhere('email', 'like', $needle)
-                        ->orWhere('phone', 'like', $needle);
-                });
+            $query->where(function ($outer) use ($needle, $q) {
+                $outer->where('bill_number', 'like', $needle)
+                    ->orWhereHas('customer', function ($customer) use ($needle) {
+                        $customer->where(function ($inner) use ($needle) {
+                            $inner->whereNameLike($needle)
+                                ->orWhere('email', 'like', $needle)
+                                ->orWhere('phone', 'like', $needle);
+                        });
+                    });
+                if (ctype_digit($q)) {
+                    $outer->orWhere('id', (int) $q);
+                }
             });
         }
 
@@ -171,10 +177,9 @@ class ShopOfflineBillController extends Controller
                 'exists:users,id',
             ],
             'reward_points' => [
-                Rule::requiredIf(fn () => $request->input('type') === 'debit'),
                 'nullable',
                 'integer',
-                'min:1',
+                'min:0',
             ],
             'amount' => ['required', 'numeric', 'min:0'],
             'remarks' => ['nullable', 'string', 'max:5000'],
@@ -221,10 +226,14 @@ class ShopOfflineBillController extends Controller
         }
 
         $bill = DB::transaction(function () use ($data, $user, $shop, $partnerId, $points, $imagePath, $paymentMode, $isDebit) {
+            Shop::query()->where('id', $shop->id)->lockForUpdate()->first();
+            $billNumber = $isDebit ? OfflineBill::nextDebitBillNumber($shop->id) : null;
+
             $bill = OfflineBill::create([
                 'shop_id' => $shop->id,
                 'created_by' => $user->id,
                 'type' => $data['type'],
+                'bill_number' => $billNumber,
                 'payment_mode' => $paymentMode,
                 'customer_id' => (int) $data['customer_id'],
                 'partner_id' => $partnerId,
@@ -242,7 +251,7 @@ class ShopOfflineBillController extends Controller
                     'offline_bill_id' => $bill->id,
                     'points' => $points,
                     'granted_by' => $user->id,
-                    'notes' => 'Offline bill #'.$bill->id,
+                    'notes' => null,
                 ]);
                 $partner->increment('reward_points', $points);
             }
@@ -262,7 +271,7 @@ class ShopOfflineBillController extends Controller
                 $points,
                 (int) ($partner->reward_points ?? 0),
                 [
-                    'source' => 'Offline bill #'.$bill->id,
+                    'source' => $bill->displayLabel(),
                     'customer' => trim((string) ($bill->customer?->name ?: '-')),
                     'amount' => number_format((float) $bill->amount, 2, '.', ''),
                 ],
@@ -272,6 +281,127 @@ class ShopOfflineBillController extends Controller
         return response()->json([
             'bill' => $this->serialize($bill, $closingBalance),
         ], 201);
+    }
+
+    public function update(Request $request, OfflineBill $offlineBill): JsonResponse
+    {
+        $this->authorize('create', \App\Models\Order::class);
+        $this->ensureOwned($offlineBill);
+
+        if ($offlineBill->type !== 'debit') {
+            throw ValidationException::withMessages([
+                'type' => [__('Partner and reward points can only be added on debit bills.')],
+            ]);
+        }
+
+        $existingPartnerId = $offlineBill->partner_id ? (int) $offlineBill->partner_id : null;
+        $existingPoints = (int) $offlineBill->reward_points;
+
+        if ($existingPartnerId !== null && $existingPoints > 0) {
+            throw ValidationException::withMessages([
+                'partner_id' => [__('Partner and reward points are already set for this bill.')],
+            ]);
+        }
+
+        $data = $request->validate([
+            'partner_id' => [
+                Rule::requiredIf(fn () => $existingPartnerId === null),
+                'nullable',
+                'integer',
+                'exists:users,id',
+            ],
+            'reward_points' => [
+                Rule::requiredIf(fn () => $existingPoints < 1),
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+        ]);
+
+        $partnerId = isset($data['partner_id']) ? (int) $data['partner_id'] : $existingPartnerId;
+        $points = array_key_exists('reward_points', $data)
+            ? (int) $data['reward_points']
+            : $existingPoints;
+
+        if ($partnerId === null) {
+            throw ValidationException::withMessages([
+                'partner_id' => [__('Select a partner to grant reward points.')],
+            ]);
+        }
+
+        if ($points < 1) {
+            throw ValidationException::withMessages([
+                'reward_points' => [__('Enter reward points.')],
+            ]);
+        }
+
+        if ($existingPartnerId !== null && $partnerId !== $existingPartnerId) {
+            throw ValidationException::withMessages([
+                'partner_id' => [__('Partner is already set for this bill.')],
+            ]);
+        }
+
+        if ($existingPoints > 0 && $points !== $existingPoints) {
+            throw ValidationException::withMessages([
+                'reward_points' => [__('Reward points are already set for this bill.')],
+            ]);
+        }
+
+        $user = $request->user();
+        $shop = Shop::query()
+            ->where('user_id', $user->id)
+            ->where('id', $offlineBill->shop_id)
+            ->firstOrFail();
+
+        $this->assertValidPartner($shop, $partnerId);
+
+        $alreadyGranted = $offlineBill->rewardGrants()->exists();
+
+        $bill = DB::transaction(function () use ($offlineBill, $user, $partnerId, $points, $alreadyGranted) {
+            $offlineBill->update([
+                'partner_id' => $partnerId,
+                'reward_points' => $points,
+            ]);
+
+            if (! $alreadyGranted && $points > 0) {
+                $partner = User::query()->findOrFail($partnerId);
+                UserRewardGrant::create([
+                    'user_id' => $partner->id,
+                    'order_id' => null,
+                    'offline_bill_id' => $offlineBill->id,
+                    'points' => $points,
+                    'granted_by' => $user->id,
+                    'notes' => null,
+                ]);
+                $partner->increment('reward_points', $points);
+            }
+
+            return $offlineBill->fresh([
+                'shop:id,name,user_id',
+                'customer:id,first_name,last_name,email,phone',
+                'partner:id,first_name,last_name,email,phone',
+            ]);
+        });
+
+        $closingBalance = $this->customerClosingBalanceFor($bill);
+        if (! $alreadyGranted && $points > 0 && $bill->partner) {
+            $partner = $bill->partner->fresh();
+            app(SmsSender::class)->notifyRewardPointsGranted(
+                $partner,
+                $shop,
+                $points,
+                (int) ($partner->reward_points ?? 0),
+                [
+                    'source' => $bill->displayLabel(),
+                    'customer' => trim((string) ($bill->customer?->name ?: '-')),
+                    'amount' => number_format((float) $bill->amount, 2, '.', ''),
+                ],
+            );
+        }
+
+        return response()->json([
+            'bill' => $this->serialize($bill, $closingBalance),
+        ]);
     }
 
     protected function ensureOwned(OfflineBill $bill): void
@@ -474,6 +604,8 @@ class ShopOfflineBillController extends Controller
             'shop_id' => $bill->shop_id,
             'shop' => $bill->shop ? ['id' => $bill->shop->id, 'name' => $bill->shop->name] : null,
             'type' => $bill->type,
+            'bill_number' => $bill->orderNumber(),
+            'order_number' => $bill->orderNumber(),
             'payment_mode' => $bill->payment_mode,
             'customer_id' => $bill->customer_id,
             'customer' => $this->serializeUser($bill->customer),
@@ -486,6 +618,8 @@ class ShopOfflineBillController extends Controller
             'image_path' => $bill->image_path,
             'image_url' => $bill->image_url,
             'created_at' => $bill->created_at?->toIso8601String(),
+            'can_assign_rewards' => $bill->type === 'debit'
+                && ($bill->partner_id === null || (int) $bill->reward_points < 1),
         ];
     }
 }

@@ -144,6 +144,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/offline-bills/dues', [ShopOfflineBillController::class, 'dues']);
         Route::post('/offline-bills/dues/remind', [ShopOfflineBillController::class, 'remindDues']);
         Route::get('/offline-bills/{offlineBill}', [ShopOfflineBillController::class, 'show']);
+        Route::patch('/offline-bills/{offlineBill}', [ShopOfflineBillController::class, 'update']);
 
         Route::get('/meetings', [ShopMeetingController::class, 'index']);
         Route::post('/meetings', [ShopMeetingController::class, 'store']);
