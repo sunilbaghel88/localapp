@@ -28,8 +28,18 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
   final Map<String, bool> _hasMore = {'customer': true, 'partner': true};
   final Map<String, int> _page = {'customer': 1, 'partner': 1};
   final Map<String, String?> _error = {'customer': null, 'partner': null};
+  final Map<String, Set<int>> _selected = {
+    'customer': <int>{},
+    'partner': <int>{},
+  };
+
+  List<Map<String, dynamic>> _partnerTypes = [];
+  int? _partnerTypeId;
+  bool _sending = false;
 
   String get _kind => _tabs.index == 1 ? 'partner' : 'customer';
+
+  Set<int> get _selectedNow => _selected[_kind]!;
 
   @override
   void initState() {
@@ -42,6 +52,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
       }
       setState(() {});
     });
+    _loadMeta();
     _load();
   }
 
@@ -51,6 +62,20 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
     _searchController.dispose();
     _tabs.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadMeta() async {
+    try {
+      final meta = await _api.getShopPeopleMeta();
+      final types = meta['partner_types'] as List<dynamic>? ?? [];
+      if (!mounted) return;
+      setState(() {
+        _partnerTypes = types
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      });
+    } catch (_) {}
   }
 
   Future<void> _load({bool append = false, String? kind}) async {
@@ -75,12 +100,15 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
       final data = await _api.getShopPeople(
         kind: selected,
         q: _searchController.text,
+        userTypeId: selected == 'partner' ? _partnerTypeId : null,
         page: _page[selected]!,
         perPage: 20,
       );
       final paginator = data['users'] as Map<String, dynamic>?;
       final list = (paginator?['data'] ?? data['users']) as List<dynamic>?;
-      final mapped = (list ?? []).map((e) => e as Map<String, dynamic>).toList();
+      final mapped = (list ?? [])
+          .map((e) => e as Map<String, dynamic>)
+          .toList();
       final currentPage = (paginator?['current_page'] ?? 1) as int;
       final lastPage = (paginator?['last_page'] ?? 1) as int;
 
@@ -121,6 +149,144 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
     }
   }
 
+  void _toggleSelected(int id) {
+    setState(() {
+      final set = _selectedNow;
+      if (set.contains(id)) {
+        set.remove(id);
+      } else {
+        set.add(id);
+      }
+    });
+  }
+
+  void _selectAllLoaded() {
+    setState(() {
+      for (final user in _users[_kind]!) {
+        final id = user['id'];
+        if (id is int) _selectedNow.add(id);
+      }
+    });
+  }
+
+  void _unselectAll() {
+    setState(() => _selectedNow.clear());
+  }
+
+  Future<void> _sendBulkSms() async {
+    final ids = _selectedNow.toList();
+    if (ids.isEmpty) return;
+    List<Map<String, dynamic>> templates = [];
+    try {
+      templates = await _api.getShopSmsTemplates(audience: _kind);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      return;
+    }
+    if (!mounted) return;
+    if (templates.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No custom SMS templates. Ask admin to add one.'),
+        ),
+      );
+      return;
+    }
+
+    int? templateId = templates.first['id'] as int?;
+    final sent = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (ctx, setDlg) {
+            Map<String, dynamic>? selected;
+            for (final t in templates) {
+              if (t['id'] == templateId) selected = t;
+            }
+            return AlertDialog(
+              title: Text(
+                'Send SMS to ${ids.length} ${_kind == 'partner' ? 'partners' : 'customers'}',
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownButtonFormField<int>(
+                      initialValue: templateId,
+                      decoration: const InputDecoration(
+                        labelText: 'SMS template',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        for (final t in templates)
+                          DropdownMenuItem(
+                            value: t['id'] as int,
+                            child: Text((t['name'] ?? '').toString()),
+                          ),
+                      ],
+                      onChanged: (v) => setDlg(() => templateId = v),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      (selected?['body'] ?? '').toString(),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: templateId == null
+                      ? null
+                      : () => Navigator.pop(dialogContext, true),
+                  child: const Text('Send'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (sent != true || templateId == null || !mounted) return;
+
+    setState(() => _sending = true);
+    try {
+      final result = await _api.sendShopBulkSms(
+        kind: _kind,
+        templateId: templateId!,
+        userIds: ids,
+        userTypeId: _kind == 'partner' ? _partnerTypeId : null,
+      );
+      if (!mounted) return;
+      _unselectAll();
+      final batch = result['batch'] as Map<String, dynamic>?;
+      final sentCount = batch?['sent_count'] ?? 0;
+      final failed = batch?['failed_count'] ?? 0;
+      final skipped = batch?['skipped_count'] ?? 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Sent $sentCount. Failed $failed. Skipped $skipped.'),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   String _typeLabel(Map<String, dynamic> user) {
     final types = user['user_types'];
     if (types is! List || types.isEmpty) return 'Customer';
@@ -143,6 +309,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
 
   @override
   Widget build(BuildContext context) {
+    final selectedCount = _selectedNow.length;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Customers & Partners'),
@@ -150,6 +317,13 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/home'),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Bulk SMS history',
+            icon: const Icon(Icons.history),
+            onPressed: () => context.push('/owner/people/sms-history'),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabs,
           tabs: const [
@@ -178,15 +352,85 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
               ),
             ),
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
+          if (_kind == 'partner')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: DropdownButtonFormField<int?>(
+                key: ValueKey(_partnerTypeId),
+                initialValue: _partnerTypeId,
+                decoration: const InputDecoration(
+                  labelText: 'Type',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('All types'),
+                  ),
+                  ..._partnerTypes.map(
+                    (t) => DropdownMenuItem<int?>(
+                      value: t['id'] as int?,
+                      child: Text((t['name'] ?? '').toString()),
+                    ),
+                  ),
+                ],
+                onChanged: (v) {
+                  setState(() {
+                    _partnerTypeId = v;
+                    _selected['partner'] = <int>{};
+                  });
+                  _load(kind: 'partner');
+                },
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+            child: Row(
               children: [
-                _list('customer'),
-                _list('partner'),
+                TextButton(
+                  onPressed: _selectAllLoaded,
+                  child: const Text('Select all'),
+                ),
+                TextButton(
+                  onPressed: selectedCount == 0 ? null : _unselectAll,
+                  child: const Text('Unselect all'),
+                ),
+                const Spacer(),
+                Text(
+                  '$selectedCount selected',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabs,
+              children: [_list('customer'), _list('partner')],
+            ),
+          ),
+          if (selectedCount > 0)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _sending ? null : _sendBulkSms,
+                    icon: _sending
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.sms_outlined),
+                    label: Text('Send SMS ($selectedCount)'),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -232,8 +476,9 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
           return false;
         },
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-          itemCount: _users[kind]!.length + (_loadingMore[kind] == true ? 1 : 0),
+          padding: const EdgeInsets.fromLTRB(8, 0, 16, 88),
+          itemCount:
+              _users[kind]!.length + (_loadingMore[kind] == true ? 1 : 0),
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, index) {
             if (index >= _users[kind]!.length) {
@@ -243,17 +488,16 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
               );
             }
             final user = _users[kind]![index];
+            final id = user['id'] as int;
             final phone = (user['phone'] ?? '').toString();
             final shops = _shopLabel(user);
             final active = user['is_active'] != false;
+            final checked = _selected[kind]!.contains(id);
             return ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                child: Text(
-                  ((user['name'] ?? '?') as String).isNotEmpty
-                      ? (user['name'] as String)[0].toUpperCase()
-                      : '?',
-                ),
+              leading: Checkbox(
+                value: checked,
+                onChanged: (_) => _toggleSelected(id),
               ),
               title: Text((user['name'] ?? '').toString()),
               subtitle: Text(
@@ -265,7 +509,8 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
                 ].join(' • '),
               ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _openForm(id: user['id'] as int),
+              onTap: () => _openForm(id: id),
+              onLongPress: () => _toggleSelected(id),
             );
           },
         ),

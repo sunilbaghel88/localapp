@@ -19,7 +19,7 @@ class ShopOwnerPeopleService
         abort_unless($actor->canAssignUserTypes(), 403);
     }
 
-    public function peopleQuery(User $actor, string $kind, ?string $search = null): Builder
+    public function peopleQuery(User $actor, string $kind, ?string $search = null, ?int $userTypeId = null): Builder
     {
         $this->authorizeActor($actor);
 
@@ -30,6 +30,12 @@ class ShopOwnerPeopleService
 
         if ($kind === 'partner') {
             $query->partners();
+            if ($userTypeId) {
+                $query->whereHas(
+                    'userTypes',
+                    fn (Builder $builder) => $builder->where('user_types.id', $userTypeId)
+                );
+            }
         } else {
             $query->customers();
         }

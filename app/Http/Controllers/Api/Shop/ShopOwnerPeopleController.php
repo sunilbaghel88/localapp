@@ -31,12 +31,18 @@ class ShopOwnerPeopleController extends Controller
         $data = $request->validate([
             'kind' => ['required', Rule::in(['customer', 'partner'])],
             'q' => ['nullable', 'string', 'max:255'],
+            'user_type_id' => ['nullable', 'integer', 'exists:user_types,id'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
         $paginator = $this->people
-            ->peopleQuery($actor, $data['kind'], $data['q'] ?? null)
+            ->peopleQuery(
+                $actor,
+                $data['kind'],
+                $data['q'] ?? null,
+                $data['kind'] === 'partner' ? ($data['user_type_id'] ?? null) : null,
+            )
             ->paginate((int) ($data['per_page'] ?? 20));
 
         $paginator->getCollection()->transform(

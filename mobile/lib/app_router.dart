@@ -34,6 +34,7 @@ import 'screens/shop_owner_offline_bill_dues_screen.dart';
 import 'screens/shop_owner_reward_redemptions_screen.dart';
 import 'screens/shop_owner_user_types_screen.dart';
 import 'screens/shop_owner_people_screen.dart';
+import 'screens/shop_owner_bulk_sms_history_screen.dart';
 import 'screens/shop_owner_person_form_screen.dart';
 import 'screens/shop_owner_shops_screen.dart';
 import 'screens/shop_owner_shop_form_screen.dart';
@@ -264,6 +265,17 @@ GoRouter createRouter(BuildContext context) {
       GoRoute(
         path: '/owner/people',
         builder: (context, state) => const ShopOwnerPeopleScreen(),
+      ),
+      GoRoute(
+        path: '/owner/people/sms-history',
+        builder: (context, state) => const ShopOwnerBulkSmsHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/owner/people/sms-history/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+          return ShopOwnerBulkSmsBatchScreen(batchId: id);
+        },
       ),
       GoRoute(
         path: '/owner/people/create',

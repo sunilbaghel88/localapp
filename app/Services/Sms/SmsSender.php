@@ -15,6 +15,26 @@ use RuntimeException;
 
 class SmsSender
 {
+    public function sendCustom(string $mobile, string $message): void
+    {
+        $settings = SmsSetting::current();
+        if (! $settings->is_enabled) {
+            throw new RuntimeException('SMS sending is disabled. Enable it in admin SMS settings.');
+        }
+
+        $normalized = $this->normalizeMobile($mobile);
+        if ($normalized === null) {
+            throw new RuntimeException('Invalid mobile number.');
+        }
+
+        $body = trim($message);
+        if ($body === '') {
+            throw new RuntimeException('SMS message is empty.');
+        }
+
+        $this->dispatch($settings, $normalized, $body);
+    }
+
     public function sendOtp(string $mobile, string $otp): void
     {
         $settings = SmsSetting::current();

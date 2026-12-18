@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\UserTypeController;
 use App\Http\Controllers\Api\Shop\ShopMetaController;
 use App\Http\Controllers\Api\Shop\ShopOwnerPeopleController;
+use App\Http\Controllers\Api\Shop\ShopBulkSmsController;
 use App\Http\Controllers\Api\Shop\ShopOwnerShopController;
 use App\Http\Controllers\Api\Shop\ShopProductController;
 use App\Http\Controllers\Api\Shop\ShopProductImageController;
@@ -131,6 +132,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/people', [ShopOwnerPeopleController::class, 'index']);
         Route::post('/people/customers', [ShopOwnerPeopleController::class, 'storeCustomer']);
         Route::post('/people/partners', [ShopOwnerPeopleController::class, 'storePartner']);
+        Route::post('/people/bulk-sms', [ShopBulkSmsController::class, 'store']);
+        Route::get('/sms-templates', [ShopBulkSmsController::class, 'templates']);
+        Route::get('/bulk-sms', [ShopBulkSmsController::class, 'index']);
+        Route::get('/bulk-sms/{batch}', [ShopBulkSmsController::class, 'show']);
         Route::get('/people/{user}', [ShopOwnerPeopleController::class, 'show']);
         Route::patch('/people/{user}', [ShopOwnerPeopleController::class, 'update']);
 

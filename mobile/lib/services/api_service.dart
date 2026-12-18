@@ -148,6 +148,7 @@ class ApiService {
   Future<Map<String, dynamic>> getShopPeople({
     required String kind,
     String? q,
+    int? userTypeId,
     int page = 1,
     int perPage = 20,
   }) async {
@@ -156,11 +157,57 @@ class ApiService {
       queryParameters: {
         'kind': kind,
         if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+        'user_type_id': ?userTypeId,
         'page': page,
         'per_page': perPage,
       },
     );
     return r.data as Map<String, dynamic>;
+  }
+
+  Future<List<Map<String, dynamic>>> getShopSmsTemplates({
+    required String audience,
+  }) async {
+    final r = await _dio.get(
+      '/shop/sms-templates',
+      queryParameters: {'audience': audience},
+    );
+    final list = r.data['templates'] as List<dynamic>? ?? [];
+    return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<Map<String, dynamic>> sendShopBulkSms({
+    required String kind,
+    required int templateId,
+    required List<int> userIds,
+    int? userTypeId,
+  }) async {
+    final r = await _dio.post(
+      '/shop/people/bulk-sms',
+      data: {
+        'kind': kind,
+        'sms_template_id': templateId,
+        'user_ids': userIds,
+        'user_type_id': ?userTypeId,
+      },
+    );
+    return r.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getShopBulkSmsHistory({
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    final r = await _dio.get(
+      '/shop/bulk-sms',
+      queryParameters: {'page': page, 'per_page': perPage},
+    );
+    return r.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getShopBulkSmsBatch(int id) async {
+    final r = await _dio.get('/shop/bulk-sms/$id');
+    return r.data['batch'] as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> getShopPerson(int id) async {
