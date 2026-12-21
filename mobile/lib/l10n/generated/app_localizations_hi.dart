@@ -18,7 +18,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageHindi => 'हिन्दी';
+  String get languageHindi => 'हिंदी';
 
   @override
   String get cancel => 'रद्द करें';
@@ -342,7 +342,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get menu => 'मेनू';
 
   @override
-  String get notifications => 'सूचनाएं';
+  String get notifications => 'सूचनाएँ';
 
   @override
   String get loggedOutSuccessfully => 'सफलतापूर्वक लॉग आउट हो गए';
@@ -351,7 +351,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enterYourName => 'अपना नाम दर्ज करें';
 
   @override
-  String get enterValidEmail => 'मान्य ईमेल दर्ज करें';
+  String get enterValidEmail => 'मान्य ईमेल पता दर्ज करें';
 
   @override
   String get enterValidMobile => 'मान्य 10 अंकों का मोबाइल नंबर दर्ज करें';
@@ -411,7 +411,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enterMarginZeroOrMore => '0 या उससे अधिक मार्जिन दर्ज करें';
 
   @override
-  String get enterValidNumberMin1 => 'मान्य संख्या दर्ज करें (>= 1)';
+  String get enterValidNumberMin1 => 'मान्य संख्या दर्ज करें (1 या अधिक)';
 
   @override
   String get welcome => 'स्वागत है';
@@ -435,10 +435,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get verifyAndLogin => 'सत्यापित करें और लॉगिन';
 
   @override
-  String get registerYourself => 'स्वयं रजिस्टर करें';
+  String get registerYourself => 'रजिस्टर करें';
 
   @override
-  String get createAccount => 'खाता बनाएं';
+  String get createAccount => 'खाता बनाएँ';
 
   @override
   String get alreadyRegisteredLogin => 'पहले से रजिस्टर हैं? लॉगिन करें';
@@ -477,28 +477,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get eShop => 'ई-शॉप';
 
   @override
-  String get createOrder => 'ऑर्डर बनाएं';
+  String get createOrder => 'ऑर्डर बनाएँ';
 
   @override
-  String get createOrderTitle => 'ऑर्डर बनाएं';
+  String get createOrderTitle => 'ऑर्डर बनाएँ';
 
   @override
   String get manageOrders => 'ऑर्डर प्रबंधन';
 
   @override
-  String get offlineBillsLedger => 'ऑफलाइन बिल खाता';
+  String get offlineBillsLedger => 'ऑफलाइन बिल बही-खाता';
 
   @override
   String get myOrders => 'मेरे ऑर्डर';
 
   @override
-  String get rewardRedemption => 'रिवॉर्ड रिडेम्प्शन';
+  String get rewardRedemption => 'रिवॉर्ड रिडीम करें';
 
   @override
   String get rewardRedemptions => 'रिवॉर्ड रिडेम्प्शन';
 
   @override
-  String get uploadPurchaseInvoice => 'खरीद बिल अपलोड';
+  String get uploadPurchaseInvoice => 'खरीद का बिल अपलोड करें';
 
   @override
   String get purchaseHistory => 'खरीद इतिहास';
@@ -507,7 +507,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get manageShops => 'दुकान प्रबंधन';
 
   @override
-  String get productsSearch => 'उत्पाद खोज';
+  String get productsSearch => 'उत्पाद खोजें';
 
   @override
   String get manageProducts => 'उत्पाद प्रबंधन';
@@ -519,10 +519,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get customersAndPartners => 'ग्राहक और पार्टनर';
 
   @override
-  String get assignUserTypes => 'यूज़र टाइप तय करें';
+  String get assignUserTypes => 'यूज़र के प्रकार तय करें';
 
   @override
-  String get assignUserTypesTitle => 'यूज़र टाइप तय करें';
+  String get assignUserTypesTitle => 'यूज़र के प्रकार तय करें';
 
   @override
   String get meetings => 'बैठकें';
@@ -549,7 +549,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rewardPointsRequired => 'रिवॉर्ड पॉइंट्स *';
 
   @override
-  String get productsSearchCaps => 'उत्पाद खोज';
+  String get productsSearchCaps => 'उत्पाद खोजें';
 
   @override
   String get myPurchaseCaps => 'मेरी खरीद';
@@ -582,7 +582,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get featuredCaps => 'विशेष';
 
   @override
-  String get earnExclusiveRewards => 'हर खरीद पर खास रिवॉर्ड कमाएं';
+  String get earnExclusiveRewards => 'हर खरीदारी पर खास रिवॉर्ड पाएँ';
 
   @override
   String get shopFromTrustedSellers => 'भरोसेमंद स्थानीय विक्रेताओं से खरीदें';
@@ -655,13 +655,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productNotFound => 'उत्पाद नहीं मिला';
 
   @override
-  String get noFeaturedProducts => 'अभी कोई विशेष उत्पाद नहीं है।';
+  String get noFeaturedProducts => 'अभी कोई विशेष उत्पाद उपलब्ध नहीं है।';
 
   @override
   String get noProductsFound => 'कोई उत्पाद नहीं मिला';
 
   @override
-  String get noProductsMatchSearch => 'आपकी खोज से कोई उत्पाद मेल नहीं खाता';
+  String get noProductsMatchSearch =>
+      'आपकी खोज से मेल खाने वाला कोई उत्पाद नहीं मिला।';
 
   @override
   String get noProductsYet => 'अभी कोई उत्पाद नहीं';
@@ -901,13 +902,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noPartnersYet => 'अभी कोई पार्टनर नहीं।';
 
   @override
-  String get searchNameOrMobile => 'नाम या मोबाइल खोजें';
+  String get searchNameOrMobile => 'नाम या मोबाइल नंबर खोजें';
 
   @override
-  String get searchNameEmailPhone => 'नाम, ईमेल या फ़ोन खोजें';
+  String get searchNameEmailPhone => 'नाम, ईमेल या फ़ोन नंबर खोजें';
 
   @override
-  String get searchNamePhoneEmail => 'नाम, फ़ोन या ईमेल खोजें';
+  String get searchNamePhoneEmail => 'नाम, फ़ोन नंबर या ईमेल खोजें';
 
   @override
   String get allTypes => 'सभी प्रकार';
@@ -925,11 +926,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bulkSmsHistoryTitle => 'बल्क एसएमएस इतिहास';
 
   @override
-  String get noBulkSmsYet => 'अभी कोई बल्क एसएमएस नहीं भेजा गया।';
+  String get noBulkSmsYet => 'अभी तक कोई बल्क एसएमएस नहीं भेजा गया है।';
 
   @override
   String get noCustomSmsTemplates =>
-      'कोई कस्टम एसएमएस टेम्पलेट नहीं। एडमिन से जोड़ने को कहें।';
+      'कोई कस्टम एसएमएस टेम्पलेट उपलब्ध नहीं है। एडमिन से टेम्पलेट जोड़ने के लिए कहें।';
 
   @override
   String get sendSms => 'एसएमएस भेजें';
@@ -950,11 +951,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get partnerTypes => 'पार्टनर प्रकार';
 
   @override
-  String get leaveEmptyKeepCustomer => 'ग्राहक बनाए रखने के लिए खाली छोड़ें।';
+  String get leaveEmptyKeepCustomer =>
+      'ग्राहक के रूप में रखने के लिए खाली छोड़ें।';
 
   @override
   String get leaveEmptyTreatAsCustomer =>
-      'इस यूज़र को ग्राहक मानने के लिए खाली छोड़ें। एक से अधिक प्रकार चुन सकते हैं।';
+      'इस यूज़र को ग्राहक के रूप में रखने के लिए खाली छोड़ें। एक से अधिक प्रकार चुन सकते हैं।';
 
   @override
   String get noUsersFound => 'कोई यूज़र नहीं मिला।';
@@ -964,12 +966,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String couldNotLoadUserTypes(String error) {
-    return 'यूज़र टाइप लोड नहीं हो सके: $error';
+    return 'यूज़र के प्रकार लोड नहीं हो सके: $error';
   }
 
   @override
   String couldNotSaveTypes(String error) {
-    return 'प्रकार सहेजे नहीं जा सके: $error';
+    return 'यूज़र के प्रकार सहेजे नहीं जा सके: $error';
   }
 
   @override
@@ -989,7 +991,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String sentFailedSkipped(int sent, int failed, int skipped) {
-    return 'भेजे $sent। विफल $failed। छोड़े $skipped।';
+    return 'भेजे गए: $sent। विफल: $failed। छोड़े गए: $skipped।';
   }
 
   @override
@@ -1010,25 +1012,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveBill => 'बिल सहेजें';
 
   @override
-  String get offlineBillSaved => 'ऑफलाइन बिल सहेजा गया।';
+  String get offlineBillSaved => 'ऑफलाइन बिल सहेज लिया गया।';
 
   @override
   String get noOfflineBillsYet => 'अभी कोई ऑफलाइन बिल नहीं';
 
   @override
-  String get noCustomersMatchSearch => 'आपकी खोज से कोई ग्राहक मेल नहीं खाता';
+  String get noCustomersMatchSearch =>
+      'आपकी खोज से मेल खाने वाला कोई ग्राहक नहीं मिला।';
 
   @override
-  String get searchCustomerPhoneOrder => 'ग्राहक, फ़ोन या ऑर्डर नंबर से खोजें';
+  String get searchCustomerPhoneOrder =>
+      'ग्राहक के नाम, फ़ोन नंबर या ऑर्डर नंबर से खोजें';
 
   @override
-  String get billCopyImageRequired => 'बिल कॉपी छवि *';
+  String get billCopyImageRequired => 'बिल की कॉपी (फ़ोटो) *';
 
   @override
-  String get uploadOfflineBillCopy => 'ऑफलाइन बिल कॉपी अपलोड करें';
+  String get uploadOfflineBillCopy => 'ऑफलाइन बिल की कॉपी अपलोड करें';
 
   @override
-  String get uploadTheOfflineBillCopy => 'ऑफलाइन बिल कॉपी अपलोड करें।';
+  String get uploadTheOfflineBillCopy => 'ऑफलाइन बिल की कॉपी अपलोड करें।';
 
   @override
   String get selectShop => 'एक दुकान चुनें।';
@@ -1037,7 +1041,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get selectOrAddCustomer => 'ग्राहक चुनें या जोड़ें।';
 
   @override
-  String get selectPaymentMode => 'भुगतान मोड चुनें।';
+  String get selectPaymentMode => 'भुगतान का माध्यम चुनें।';
 
   @override
   String get selectPartnerToGrant =>
@@ -1057,27 +1061,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get customerMobile => 'ग्राहक मोबाइल';
 
   @override
-  String get closingBalance => 'अंतिम शेष';
+  String get closingBalance => 'बाकी राशि';
 
   @override
-  String get assignPartner => 'पार्टनर असाइन करें';
+  String get assignPartner => 'पार्टनर जोड़ें';
 
   @override
-  String get assignPartnerAndPoints => 'पार्टनर और पॉइंट्स असाइन करें';
+  String get assignPartnerAndPoints => 'पार्टनर और पॉइंट्स जोड़ें';
 
   @override
   String get assignPartnerAndRewardPoints =>
-      'पार्टनर और रिवॉर्ड पॉइंट्स असाइन करें';
+      'पार्टनर और रिवॉर्ड पॉइंट्स जोड़ें';
 
   @override
   String get assignRewardPoints => 'रिवॉर्ड पॉइंट्स असाइन करें';
 
   @override
-  String get partnerAndPointsSaved => 'पार्टनर और रिवॉर्ड पॉइंट्स सहेजे गए।';
+  String get partnerAndPointsSaved => 'पार्टनर और रिवॉर्ड पॉइंट्स सहेज लिए गए।';
 
   @override
   String get couldNotLoadPartnersRetry =>
-      'पार्टनर लोड नहीं हो सके। फिर कोशिश करें';
+      'पार्टनर लोड नहीं हो सके। कृपया फिर कोशिश करें।';
 
   @override
   String get searchPartnerHint => 'पार्टनर का नाम या फ़ोन खोजें…';
@@ -1097,14 +1101,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pendingDues => 'लंबित बकाया';
 
   @override
-  String get noCustomersPendingDues => 'बकाया वाले कोई ग्राहक नहीं';
+  String get noCustomersPendingDues => 'किसी ग्राहक का भुगतान बकाया नहीं है।';
 
   @override
-  String get noMatchingDuesCustomers => 'बकाया वाले मेल खाते ग्राहक नहीं';
+  String get noMatchingDuesCustomers =>
+      'आपकी खोज से मेल खाने वाला कोई बकाया ग्राहक नहीं मिला।';
 
   @override
   String get noCustomersWithMobileToRemind =>
-      'रिमाइंड करने के लिए मोबाइल वाले ग्राहक नहीं।';
+      'रिमाइंडर भेजने के लिए मोबाइल नंबर वाला कोई ग्राहक नहीं है।';
 
   @override
   String get sendDuesReminder => 'बकाया रिमाइंडर भेजें';
@@ -1122,13 +1127,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendAllReminderSmsQ => 'सभी को रिमाइंडर एसएमएस भेजें?';
 
   @override
-  String get reminderSmsSent => 'रिमाइंडर एसएमएस भेजा गया।';
+  String get reminderSmsSent => 'रिमाइंडर एसएमएस भेज दिया गया।';
 
   @override
   String get noMobile => 'मोबाइल नहीं';
 
   @override
-  String get noMobileNumber => 'मोबाइल नंबर नहीं';
+  String get noMobileNumber => 'मोबाइल नंबर उपलब्ध नहीं है';
 
   @override
   String sendDuesReminderTo(String name, String amount) {
@@ -1176,19 +1181,19 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get rewardGrant => 'रिवॉर्ड ग्रांट';
+  String get rewardGrant => 'रिवॉर्ड पॉइंट्स देना';
 
   @override
-  String get rewardGrantsHistory => 'रिवॉर्ड ग्रांट इतिहास';
+  String get rewardGrantsHistory => 'रिवॉर्ड पॉइंट्स देने का इतिहास';
 
   @override
-  String get noRewardPointsYet => 'अभी कोई रिवॉर्ड पॉइंट्स नहीं।';
+  String get noRewardPointsYet => 'अभी तक कोई रिवॉर्ड पॉइंट्स नहीं हैं।';
 
   @override
   String get redemptionRequests => 'रिडेम्प्शन अनुरोध';
 
   @override
-  String get noRedemptionRequestsYet => 'अभी कोई रिडेम्प्शन अनुरोध नहीं।';
+  String get noRedemptionRequestsYet => 'अभी तक कोई रिडेम्प्शन अनुरोध नहीं है।';
 
   @override
   String get noRequestsFound => 'कोई अनुरोध नहीं मिला।';
@@ -1200,41 +1205,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get redeemPoints => 'पॉइंट्स रिडीम करें';
 
   @override
-  String get redemptionRequestSubmitted => 'रिडेम्प्शन अनुरोध जमा हो गया।';
+  String get redemptionRequestSubmitted => 'रिडेम्प्शन अनुरोध भेज दिया गया है।';
 
   @override
   String get sendRequestCashOrGift =>
-      'नकद या गिफ्ट के लिए दुकान मालिक को अनुरोध भेजें।';
+      'नकद या उपहार पाने के लिए दुकान के मालिक को अनुरोध भेजें।';
 
   @override
   String get availablePoints => 'उपलब्ध पॉइंट्स';
 
   @override
-  String get totalPointsEarned => 'कुल कमाए गए पॉइंट्स';
+  String get totalPointsEarned => 'अब तक कमाए गए कुल पॉइंट्स';
 
   @override
-  String get exceedsCurrentBalance => 'वर्तमान बैलेंस से अधिक';
+  String get exceedsCurrentBalance => 'मौजूदा बैलेंस से अधिक';
 
   @override
   String get grantRewardPoints => 'रिवॉर्ड पॉइंट्स दें';
 
   @override
-  String get pointsToGrant => 'देने वाले पॉइंट्स';
+  String get pointsToGrant => 'देने के लिए पॉइंट्स';
 
   @override
   String get grant => 'दें';
 
   @override
-  String get granting => 'दिए जा रहे हैं...';
+  String get granting => 'दिए जा रहे हैं…';
 
   @override
   String grantedRewardPoints(int points) {
-    return '$points रिवॉर्ड पॉइंट्स दिए गए';
+    return '$points रिवॉर्ड पॉइंट्स दे दिए गए';
   }
 
   @override
   String grantRewardFailed(String error) {
-    return 'रिवॉर्ड देना विफल: $error';
+    return 'रिवॉर्ड पॉइंट्स देने में त्रुटि: $error';
   }
 
   @override
@@ -1259,7 +1264,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reason => 'कारण';
 
   @override
-  String get gift => 'गिफ्ट';
+  String get gift => 'उपहार';
 
   @override
   String get reorder => 'फिर से ऑर्डर करें';
@@ -1291,7 +1296,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loadedFromPreviousOrder =>
-      'पिछले ऑर्डर से लोड किया गया। देने से पहले उत्पाद और मात्रा बदल सकते हैं।';
+      'पिछले ऑर्डर से जानकारी ली गई है। ऑर्डर देने से पहले उत्पाद और मात्रा बदल सकते हैं।';
 
   @override
   String get selectCustomerFirst => 'पहले ग्राहक चुनें।';
@@ -1303,11 +1308,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get selectShopFirst => 'पहले दुकान चुनें।';
 
   @override
-  String get addAtLeastOneProductLine => 'कम से कम एक उत्पाद पंक्ति जोड़ें।';
+  String get addAtLeastOneProductLine => 'कम से कम एक उत्पाद जोड़ें।';
 
   @override
   String get eachLineNeedsProduct =>
-      'हर पंक्ति में उत्पाद, वेरिएंट और मात्रा होनी चाहिए।';
+      'हर पंक्ति में उत्पाद, वेरिएंट और मात्रा होना ज़रूरी है।';
 
   @override
   String get addLine => 'पंक्ति जोड़ें';
@@ -1319,34 +1324,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchProductHint => 'उत्पाद खोजें…';
 
   @override
-  String get couldNotSearchProducts => 'उत्पाद खोज नहीं हो सकी।';
+  String get couldNotSearchProducts => 'उत्पादों की खोज नहीं हो सकी।';
 
   @override
   String get noProductsMatchedRequest =>
-      'आपके अनुरोध से कोई उत्पाद मेल नहीं खाया।';
+      'आपकी खोज से मेल खाने वाला कोई उत्पाद नहीं मिला।';
 
   @override
-  String get whichOneDidYouMean => 'आपका मतलब कौन सा था?';
+  String get whichOneDidYouMean => 'आप किस उत्पाद की बात कर रहे हैं?';
 
   @override
-  String get speakToAddProducts => 'उत्पाद जोड़ने के लिए बोलें';
+  String get speakToAddProducts => 'बोलकर उत्पाद जोड़ें';
 
   @override
-  String get searchAndAddAi => 'एआई से उत्पाद खोजें और जोड़ें';
+  String get searchAndAddAi => 'AI की मदद से उत्पाद खोजें और जोड़ें';
 
   @override
   String get typeOrSpeakExample =>
-      'जोड़ने के लिए लिखें या बोलें। उदाहरण: दो 32 एम्पियर एमसीबी हैवेल्स';
+      'जोड़ने के लिए लिखें या बोलें। उदाहरण: हैवेल्स के दो 32 एम्पियर एमसीबी';
 
   @override
-  String get typeOrSpeakWant => 'जो जोड़ना है वह लिखें या बोलें';
+  String get typeOrSpeakWant => 'जो उत्पाद जोड़ना है, उसका नाम लिखें या बोलें';
 
   @override
-  String get typeWhatYouWant => 'जो जोड़ना है वह लिखें।';
+  String get typeWhatYouWant => 'जिस उत्पाद को जोड़ना है, उसका नाम लिखें।';
 
   @override
   String get listeningTapMic =>
-      'सुन रहा है… पूरा होने पर माइक टैप करें, फिर खोजें और जोड़ें।';
+      'सुन रहा है… बोलना पूरा होने पर माइक टैप करें, फिर खोजें और जोड़ें।';
 
   @override
   String get stopListening => 'सुनना बंद करें';
@@ -1355,7 +1360,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get voiceNotAvailable => 'इस डिवाइस पर वॉइस इनपुट उपलब्ध नहीं है।';
 
   @override
-  String get couldNotProcessAi => 'एआई इनपुट प्रोसेस नहीं हो सका।';
+  String get couldNotProcessAi => 'AI इनपुट प्रोसेस नहीं हो सका।';
 
   @override
   String aiRequestFailed(String error) {
@@ -1375,38 +1380,38 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get productsLimitedToShop =>
-      'उत्पाद आपकी चुनी हुई दुकान तक सीमित हैं।';
+      'उत्पाद केवल आपकी चुनी हुई दुकान के होंगे।';
 
   @override
   String get productSearchUsesShop =>
-      'उत्पाद खोज ऑर्डर विवरण में चुनी दुकान का उपयोग करती है। दुकान बदलने पर पंक्तियाँ साफ़ हो जाती हैं।';
+      'उत्पाद खोज ऑर्डर विवरण में चुनी गई दुकान के आधार पर होगी। दुकान बदलने पर उत्पादों की पंक्तियाँ हट जाएँगी।';
 
   @override
   String get linkedPartnersHelp =>
-      'इस दुकान प्रकार के जुड़े पार्टनर (इलेक्ट्रीशियन, प्लंबर आदि)।';
+      'इस दुकान से जुड़े पार्टनर (इलेक्ट्रीशियन, प्लंबर आदि)।';
 
   @override
   String get createsPartnerAccount =>
-      'इस दुकान के लिए रिवॉर्ड योग्य प्रकार का खाता बनाता है और जोड़ता है।';
+      'इस दुकान के लिए रिवॉर्ड पाने योग्य पार्टनर का खाता बनाकर उसे दुकान से जोड़ता है।';
 
   @override
   String get createsDeliveryAgent =>
-      'डिलीवरी एजेंट खाता बनाता है और इस दुकान से जोड़ता है।';
+      'डिलीवरी एजेंट का खाता बनाकर उसे इस दुकान से जोड़ता है।';
 
   @override
   String get partnerAddedLinked =>
-      'पार्टनर जोड़ा गया और इस दुकान से जोड़ा गया।';
+      'पार्टनर जोड़ दिया गया और इस दुकान से लिंक कर दिया गया।';
 
   @override
   String get selectShopForPartner => 'इस पार्टनर के लिए दुकान चुनें।';
 
   @override
   String get noShopCreateFirst =>
-      'इस खाते के लिए कोई दुकान नहीं मिली। पहले दुकान बनाएं।';
+      'इस खाते से कोई दुकान जुड़ी नहीं है। पहले दुकान बनाएँ।';
 
   @override
   String get noShopCreateAdmin =>
-      'इस खाते के लिए कोई दुकान नहीं मिली। पहले एडमिन में दुकान बनाएं।';
+      'इस खाते से कोई दुकान जुड़ी नहीं है। पहले एडमिन पैनल में दुकान बनाएँ।';
 
   @override
   String get noLinkedShop => 'कोई जुड़ी दुकान नहीं मिली';
@@ -1427,19 +1432,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productSaved => 'उत्पाद सफलतापूर्वक सहेजा गया';
 
   @override
-  String get productName => 'उत्पाद नाम';
+  String get productName => 'उत्पाद का नाम';
 
   @override
-  String get productNameRequired => 'उत्पाद नाम आवश्यक है';
+  String get productNameRequired => 'उत्पाद का नाम आवश्यक है';
 
   @override
-  String get hindiName => 'हिन्दी नाम';
+  String get hindiName => 'हिंदी नाम';
 
   @override
-  String get getHindiName => 'हिन्दी नाम लें';
+  String get getHindiName => 'हिंदी नाम प्राप्त करें';
 
   @override
-  String get couldNotGetHindiName => 'हिन्दी नाम नहीं मिल सका। फिर कोशिश करें।';
+  String get couldNotGetHindiName =>
+      'हिंदी नाम नहीं मिल सका। कृपया फिर कोशिश करें।';
 
   @override
   String get description => 'विवरण';
@@ -1457,7 +1463,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get subcategory => 'उप-श्रेणी';
 
   @override
-  String get parentCategory => 'मूल श्रेणी';
+  String get parentCategory => 'मुख्य श्रेणी';
 
   @override
   String get categoryRequired => 'श्रेणी आवश्यक है';
@@ -1472,11 +1478,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brandOptional => 'ब्रांड (वैकल्पिक)';
 
   @override
-  String get brandNameIfNotSelected => 'ब्रांड नाम (अगर चयनित न हो)';
+  String get brandNameIfNotSelected =>
+      'ब्रांड का नाम (यदि सूची में से नहीं चुना है)';
 
   @override
   String get leaveEmptyIfBrandChosen =>
-      'ड्रॉपडाउन से ब्रांड चुना हो तो खाली छोड़ें';
+      'यदि ड्रॉपडाउन से ब्रांड चुना है, तो खाली छोड़ें';
 
   @override
   String get hsn => 'एचएसएन';
@@ -1527,7 +1534,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get variantNameOptional => 'वेरिएंट नाम (वैकल्पिक)';
 
   @override
-  String get variantOrSize => 'वेरिएंट / साइज़';
+  String get variantOrSize => 'वेरिएंट / आकार';
 
   @override
   String get noVariants => 'कोई वेरिएंट नहीं';
@@ -1549,7 +1556,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addAttribute => 'विशेषता जोड़ें';
 
   @override
-  String get noAttributesAddBelow => 'कोई विशेषता नहीं। नीचे जोड़ें।';
+  String get noAttributesAddBelow => 'अभी कोई विशेषता नहीं है। नीचे जोड़ें।';
 
   @override
   String get labelOptional => 'लेबल (वैकल्पिक)';
@@ -1591,14 +1598,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get generateImage => 'छवि बनाएं';
 
   @override
-  String get generating => 'बनाया जा रहा है...';
+  String get generating => 'बनाई जा रही है…';
 
   @override
   String get couldNotGenerateImage => 'छवि नहीं बन सकी। फिर कोशिश करें।';
 
   @override
   String get generateImageHelp =>
-      'जनरेट उत्पाद नाम और ब्रांड का उपयोग करता है। बाद में असली फ़ोटो लगा सकते हैं।';
+      'AI उत्पाद के नाम और ब्रांड के आधार पर छवि बनाता है। बाद में असली फ़ोटो जोड़ सकते हैं।';
 
   @override
   String get noImagesYet => 'अभी कोई छवि नहीं।';
@@ -1624,26 +1631,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get publishedProductsHelp =>
-      'प्रकाशित उत्पाद स्टोर में दिखते हैं। नीचे किसी भी उत्पाद को बदल सकते हैं।';
+      'प्रकाशित उत्पाद ई-शॉप में दिखाई देते हैं। नीचे किसी भी उत्पाद की स्थिति बदल सकते हैं।';
 
   @override
-  String get priceVisibleOnEshop => 'ई-शॉप पर कीमत दिखे';
+  String get priceVisibleOnEshop => 'ई-शॉप पर कीमत दिखाएँ';
 
   @override
   String get priceVisibleHelp =>
-      'बंद होने पर ग्राहक कीमत की जगह “ऑर्डर के समय” देखते हैं।';
+      'बंद करने पर ग्राहकों को कीमत की जगह “ऑर्डर करते समय कीमत बताएँगे” दिखाई देगा।';
 
   @override
-  String get eshopPriceHidden => 'ई-शॉप कीमत: छिपी (ऑर्डर के समय)';
+  String get eshopPriceHidden =>
+      'ई-शॉप पर कीमत: छिपी हुई (ऑर्डर करते समय बताएँगे)';
 
   @override
-  String get eshopPriceVisible => 'ई-शॉप कीमत: दिखती है';
+  String get eshopPriceVisible => 'ई-शॉप पर कीमत: दिखाई दे रही है';
 
   @override
   String get compareAtOptional => 'तुलना कीमत (वैकल्पिक)';
 
   @override
-  String get sellingPrice => 'बिक्री कीमत';
+  String get sellingPrice => 'बिक्री मूल्य';
 
   @override
   String get sellRate => 'बिक्री दर';
@@ -1658,10 +1666,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lastPurchaseRate => 'अंतिम खरीद दर';
 
   @override
-  String get netRate => 'नेट दर';
+  String get netRate => 'शुद्ध दर';
 
   @override
-  String get listPrice => 'सूची कीमत';
+  String get listPrice => 'सूची मूल्य';
 
   @override
   String get discountPercent => 'छूट %';
@@ -1725,16 +1733,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sellHigh => 'बिक्री ↓';
 
   @override
-  String get lowestPurchase => 'सबसे कम खरीद';
+  String get lowestPurchase => 'सबसे कम खरीद दर';
 
   @override
-  String get highestPurchase => 'सबसे अधिक खरीद';
+  String get highestPurchase => 'सबसे अधिक खरीद दर';
 
   @override
-  String get lowestSell => 'सबसे कम बिक्री';
+  String get lowestSell => 'सबसे कम बिक्री दर';
 
   @override
-  String get highestSell => 'सबसे अधिक बिक्री';
+  String get highestSell => 'सबसे अधिक बिक्री दर';
 
   @override
   String get clearSearch => 'खोज साफ़ करें';
@@ -1747,7 +1755,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String totalProducts(int count) {
-    return 'कुल उत्पाद : $count';
+    return 'कुल उत्पाद: $count';
   }
 
   @override
@@ -1756,15 +1764,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get addShopToListProducts => 'उत्पाद सूची के लिए दुकान जोड़ें।';
+  String get addShopToListProducts =>
+      'उत्पादों की सूची देखने के लिए दुकान जोड़ें।';
 
   @override
   String get onlyOnShopsVisible =>
-      'केवल चालू दुकानों के उत्पाद डैशबोर्ड पर दिखते हैं।';
+      'डैशबोर्ड पर केवल सक्रिय दुकानों के उत्पाद दिखाई देते हैं।';
 
   @override
   String get usedOnSalesInvoices =>
-      'बिक्री बिल पर उपयोग। इस उत्पाद के सभी साइज़ के लिए एक ही कोड।';
+      'बिक्री बिलों में उपयोग होता है। इस उत्पाद के सभी आकारों के लिए एक ही कोड होगा।';
 
   @override
   String get savedWithProductShown => 'उत्पाद के साथ सहेजा जाता है।';
@@ -1786,7 +1795,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uploadInvoiceHelp =>
-      'खरीद बिल पीडीएफ अपलोड करें। एक ही आइटम के साइज़ एक उत्पाद और वेरिएंट में जुड़ते हैं। बिक्री कीमत सेट करें, फिर एक साथ बनाएं।';
+      'खरीद बिल की PDF अपलोड करें। एक ही आइटम के अलग-अलग आकार एक उत्पाद और उसके वेरिएंट के रूप में जोड़े जाएँगे। बिक्री मूल्य सेट करें, फिर सभी उत्पाद एक साथ बनाएँ।';
 
   @override
   String get extractProducts => 'उत्पाद निकालें';
@@ -1796,10 +1805,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get couldNotReadPdf =>
-      'वह पीडीएफ नहीं पढ़ा जा सका। दूसरी फ़ाइल आज़माएँ।';
+      'PDF पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल आज़माएँ।';
 
   @override
-  String get noProductsOnInvoice => 'इस बिल पर कोई उत्पाद नहीं मिला।';
+  String get noProductsOnInvoice => 'इस बिल में कोई उत्पाद नहीं मिला।';
 
   @override
   String get invoiceDetails => 'बिल विवरण';
@@ -1808,10 +1817,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoice => 'बिल';
 
   @override
-  String get invoiceNo => 'बिल नं.';
+  String get invoiceNo => 'बिल नंबर';
 
   @override
-  String get invoiceDate => 'बिल तारीख';
+  String get invoiceDate => 'बिल की तारीख';
 
   @override
   String get invoiceDescription => 'बिल विवरण';
@@ -1821,10 +1830,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get correctAiMisread =>
-      'एआई की गलती सुधारें। ये खरीद रिकॉर्ड पर रहेंगे, स्टोर उत्पाद पर नहीं।';
+      'AI से पढ़ने में हुई गलती सुधारें। ये बदलाव खरीद रिकॉर्ड में रहेंगे, ई-शॉप के उत्पाद में नहीं।';
 
   @override
-  String get supplierName => 'आपूर्तिकर्ता नाम';
+  String get supplierName => 'आपूर्तिकर्ता का नाम';
 
   @override
   String get supplierGstin => 'आपूर्तिकर्ता जीएसटीआईएन';
@@ -1850,22 +1859,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String alreadyImported(String name) {
-    return 'पहले से आयातित: $name';
+    return 'पहले ही आयात किया जा चुका है: $name';
   }
 
   @override
   String alreadyImportedItemCode(String name) {
-    return 'पहले से आयातित (आइटम कोड): $name';
+    return 'पहले ही आयात किया जा चुका है (आइटम कोड): $name';
   }
 
   @override
   String alreadyInCatalog(String name) {
-    return 'कैटलॉग में पहले से: $name';
+    return 'कैटलॉग में पहले से मौजूद है: $name';
   }
 
   @override
   String looksSimilarTo(String name) {
-    return 'इससे मिलता-जुलता: $name';
+    return 'इससे मिलता-जुलता उत्पाद: $name';
   }
 
   @override
@@ -1875,7 +1884,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String createdSkipped(int created, int skipped) {
-    return '$created उत्पाद बनाए। $skipped डुप्लिकेट छोड़े।';
+    return '$created उत्पाद बनाए गए। $skipped डुप्लिकेट उत्पाद छोड़ दिए गए।';
   }
 
   @override
@@ -1885,7 +1894,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String invoiceRowsGrouped(int rows, int products) {
-    return '$rows बिल पंक्तियाँ, $products उत्पादों में समूहित';
+    return 'बिल की $rows पंक्तियों को $products उत्पादों में समूहित किया गया';
   }
 
   @override
@@ -1958,11 +1967,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get suppliersHelp =>
-      'बिल आयात पर आपूर्तिकर्ता अपने आप बनते हैं। यहाँ भी जोड़ सकते हैं और उनके सभी उत्पादों के लिए डिफ़ॉल्ट मार्जिन सेट कर सकते हैं।';
+      'बिल आयात करते समय आपूर्तिकर्ता अपने-आप जुड़ जाते हैं। आप यहाँ भी आपूर्तिकर्ता जोड़ सकते हैं और उसके सभी उत्पादों के लिए डिफ़ॉल्ट मार्जिन सेट कर सकते हैं।';
 
   @override
   String get usedToMatchSupplier =>
-      'अगले बिल अपलोड पर इस आपूर्तिकर्ता को मिलाने के लिए।';
+      'अगली बार बिल अपलोड करने पर इस आपूर्तिकर्ता की पहचान करने के लिए।';
 
   @override
   String get defaultMarginPercent => 'डिफ़ॉल्ट मार्जिन %';
@@ -1987,15 +1996,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get savedForSupplierHelp =>
-      'इस आपूर्तिकर्ता के लिए सहेजा गया। नीचे उनके सभी उत्पादों पर लागू करें, या उत्पाद प्रबंधन में एक-एक करके बदलें।';
+      'इस आपूर्तिकर्ता के लिए सहेजा गया। इसे नीचे उसके सभी उत्पादों पर लागू करें या उत्पाद प्रबंधन में अलग-अलग उत्पादों के लिए बदलें।';
 
   @override
   String get savedOnProductHelp =>
-      'इस उत्पाद पर सहेजा गया। अंतिम खरीद दर से बिक्री कीमतों पर लागू करें, या आपूर्तिकर्ता व मार्जिन से इस आपूर्तिकर्ता के सभी उत्पाद बदलें।';
+      'इस उत्पाद के लिए सहेजा गया। इसे अंतिम खरीद दर के आधार पर बिक्री मूल्य पर लागू करें या आपूर्तिकर्ता और मार्जिन विकल्प से इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदलें।';
 
   @override
   String supplierHasNoProducts(String margin) {
-    return 'इस आपूर्तिकर्ता के अभी कोई उत्पाद नहीं। भविष्य के उत्पादों के लिए $margin% डिफ़ॉल्ट सहेजें?';
+    return 'इस आपूर्तिकर्ता का अभी कोई उत्पाद नहीं है। भविष्य में जोड़े जाने वाले उत्पादों के लिए $margin% डिफ़ॉल्ट मार्जिन सहेजें?';
   }
 
   @override
@@ -2031,37 +2040,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editShop => 'दुकान संपादित करें';
 
   @override
-  String get shopCreated => 'दुकान बन गई';
+  String get shopCreated => 'दुकान बना दी गई';
 
   @override
-  String get shopUpdated => 'दुकान अपडेट हो गई';
+  String get shopUpdated => 'दुकान अपडेट कर दी गई';
 
   @override
-  String get noShopsYet => 'अभी कोई दुकान नहीं';
+  String get noShopsYet => 'अभी तक कोई दुकान नहीं है';
 
   @override
-  String get youHaveNoShops => 'आपकी अभी कोई दुकान नहीं है।';
+  String get youHaveNoShops => 'आपकी अभी तक कोई दुकान नहीं है।';
 
   @override
   String get shopName => 'दुकान का नाम';
 
   @override
-  String get shopType => 'दुकान प्रकार';
+  String get shopType => 'दुकान का प्रकार';
 
   @override
   String get pleaseSelectShopType => 'कृपया दुकान प्रकार चुनें।';
 
   @override
   String get shopTypeCannotChange =>
-      'दुकान प्रकार सेट होने के बाद नहीं बदला जा सकता।';
+      'दुकान का प्रकार सेट हो जाने के बाद बदला नहीं जा सकता।';
 
   @override
   String get onceShopTypeSelected =>
-      'एक बार दुकान प्रकार चुनने के बाद उसे बदला नहीं जा सकता।';
+      'दुकान का प्रकार एक बार चुनने के बाद बदला नहीं जा सकता।';
 
   @override
   String get noShopTypesAskAdmin =>
-      'कोई दुकान प्रकार उपलब्ध नहीं। पहले एडमिन से जोड़ने को कहें।';
+      'दुकान के कोई प्रकार उपलब्ध नहीं हैं। एडमिन से पहले प्रकार जोड़ने के लिए कहें।';
 
   @override
   String get shopIsRequired => 'दुकान आवश्यक है';
@@ -2089,7 +2098,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uploadShopDocsHelp =>
-      'सामने की फ़ोटो, मालिक की फ़ोटो और दुकान दस्तावेज़ अपलोड करें। प्रमाणपत्र के लिए छवि या पीडीएफ मान्य हैं।';
+      'दुकान के सामने की फ़ोटो, मालिक की फ़ोटो और दुकान के दस्तावेज़ अपलोड करें। प्रमाणपत्र के लिए फ़ोटो या PDF मान्य हैं।';
 
   @override
   String get aadharCard => 'आधार कार्ड';
@@ -2125,7 +2134,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detachPartner => 'पार्टनर हटाएँ';
 
   @override
-  String get attachedShops => 'जुड़ी दुकानें';
+  String get attachedShops => 'जिन दुकानों से जुड़े हैं';
 
   @override
   String get noPartnersAttached => 'अभी कोई पार्टनर नहीं जुड़ा।';
@@ -2135,11 +2144,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get partnersAttachHelp =>
-      'यहाँ जुड़े पार्टनर ऑर्डर पर चुने जा सकते हैं और रिवॉर्ड पॉइंट्स कमाते हैं।';
+      'यहाँ जोड़े गए पार्टनर को ऑर्डर में चुना जा सकता है और वे रिवॉर्ड पॉइंट्स कमा सकते हैं।';
 
   @override
   String get saveShopFirstPartners =>
-      'पहले दुकान सहेजें, फिर इलेक्ट्रीशियन, प्लंबर या अन्य रिवॉर्ड योग्य पार्टनर जोड़ सकते हैं।';
+      'पहले दुकान सहेजें। इसके बाद इलेक्ट्रीशियन, प्लंबर या अन्य रिवॉर्ड पाने योग्य पार्टनर जोड़ सकते हैं।';
 
   @override
   String removePartnerFromShop(String name) {
@@ -2167,10 +2176,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveMeeting => 'बैठक सहेजें';
 
   @override
-  String get meetingSavedSms => 'बैठक सहेजी गई। पार्टनर को एसएमएस भेजा गया।';
+  String get meetingSavedSms =>
+      'बैठक सहेज ली गई है और पार्टनर को एसएमएस भेज दिया गया है।';
 
   @override
-  String get noMeetingsYet => 'अभी कोई बैठक नहीं';
+  String get noMeetingsYet => 'अभी तक कोई बैठक नहीं है';
 
   @override
   String get titleRequired => 'शीर्षक *';
@@ -2194,7 +2204,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noPhotosYet => 'अभी कोई फ़ोटो नहीं।';
 
   @override
-  String get photosUploaded => 'फ़ोटो अपलोड हो गईं।';
+  String get photosUploaded => 'फ़ोटो अपलोड कर दी गई हैं।';
 
   @override
   String locationColon(String location) {
@@ -2222,13 +2232,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notPrimary => 'प्राथमिक नहीं';
 
   @override
-  String get lastUpdated => 'अंतिम अपडेट';
+  String get lastUpdated => 'आखिरी बार अपडेट किया गया';
 
   @override
-  String get previousSize => 'पिछला साइज़';
+  String get previousSize => 'पिछला आकार';
 
   @override
-  String get filtered => 'फ़िल्टर किया गया';
+  String get filtered => 'फ़िल्टर किए गए';
 
   @override
   String get sms => 'एसएमएस';
@@ -2296,7 +2306,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lastPurchaseColon(String amount) {
-    return 'अंतिम खरीद $amount';
+    return 'अंतिम खरीद: $amount';
   }
 
   @override
@@ -2331,7 +2341,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String qtyStock(String qty) {
-    return 'मात्रा $qty';
+    return 'मात्रा: $qty';
   }
 
   @override
@@ -2344,17 +2354,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String saveFailedError(String error) {
-    return 'सहेजना विफल: $error';
+    return 'सहेजने में विफलता: $error';
   }
 
   @override
   String updateFailed(String error) {
-    return 'अपडेट विफल: $error';
+    return 'अपडेट करने में विफलता: $error';
   }
 
   @override
   String uploadFailedError(String error) {
-    return 'अपलोड विफल: $error';
+    return 'अपलोड करने में विफलता: $error';
   }
 
   @override
@@ -2385,13 +2395,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get localappCaps => 'लोकलऐप';
 
   @override
-  String get enterValid10DigitNumber => 'मान्य 10 अंकों का नंबर दर्ज करें';
+  String get enterValid10DigitNumber =>
+      'मान्य 10 अंकों का मोबाइल नंबर दर्ज करें';
 
   @override
-  String get enter10DigitMobileShort => '10 अंकों का मोबाइल दर्ज करें';
+  String get enter10DigitMobileShort => '10 अंकों का मोबाइल नंबर दर्ज करें';
 
   @override
-  String get searchCustomerNameOrPhone => 'ग्राहक का नाम या फ़ोन खोजें';
+  String get searchCustomerNameOrPhone => 'ग्राहक का नाम या फ़ोन नंबर खोजें';
 
   @override
   String saleAmount(String amount) {
@@ -2415,7 +2426,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String notFoundList(String names) {
-    return ' नहीं मिले: $names';
+    return 'नहीं मिले: $names';
   }
 
   @override
@@ -2480,11 +2491,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get marginInvoiceHelp =>
-      'हर उत्पाद पर और इस आपूर्तिकर्ता के डिफ़ॉल्ट के रूप में सहेजा जाता है। बिक्री कीमत = नेट दर + यह मार्जिन, निकटतम रुपये पर। बाद में प्रति उत्पाद, या इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदलें।';
+      'यह मार्जिन हर उत्पाद के लिए और इस आपूर्तिकर्ता के डिफ़ॉल्ट मार्जिन के रूप में सहेजा जाएगा। बिक्री मूल्य = नेट दर + यह मार्जिन (निकटतम रुपये तक पूर्णांकित)। बाद में इसे किसी एक उत्पाद के लिए या इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदला जा सकता है।';
 
   @override
   String get netRateInvoiceHelp =>
-      'नेट दर छूट के बाद लिस्ट कीमत से शुरू होती है। सीजीएसटी और एसजीएसटी ऊपर जोड़े जाते हैं। अगर आईजीएसटी भरा है, तो केवल आईजीएसटी जुड़ता है। हर पंक्ति का कर उस दर को मात्रा से गुणा करने पर आता है।';
+      'नेट दर की गणना छूट के बाद सूची मूल्य से शुरू होती है। इसमें सीजीएसटी और एसजीएसटी जोड़े जाते हैं। यदि आईजीएसटी भरा गया है, तो केवल आईजीएसटी जोड़ा जाता है। प्रत्येक पंक्ति का कर, प्रति इकाई दर को मात्रा से गुणा करके निकाला जाता है।';
 
   @override
   String get existingProduct => 'मौजूदा उत्पाद';
@@ -2536,7 +2547,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get noHindiNameReturned => 'हिन्दी नाम नहीं मिला';
+  String get noHindiNameReturned => 'हिंदी नाम नहीं मिला';
 
   @override
   String get invalidUploadResponse => 'अपलोड प्रतिक्रिया अमान्य है';
@@ -2573,10 +2584,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऑफलाइन बिल अपडेट करने की प्रतिक्रिया अमान्य है';
 
   @override
-  String get invalidCreateMeetingResponse =>
-      'मीटिंग बनाने की प्रतिक्रिया अमान्य है';
+  String get invalidCreateMeetingResponse => 'मीटिंग बनाने का जवाब अमान्य है';
 
   @override
   String get invalidUploadMeetingPhotosResponse =>
-      'मीटिंग फ़ोटो अपलोड करने की प्रतिक्रिया अमान्य है';
+      'मीटिंग की फ़ोटो अपलोड करने का जवाब अमान्य है';
 }

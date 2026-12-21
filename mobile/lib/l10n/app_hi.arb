@@ -12,7 +12,7 @@
   "@languageEnglish": {
     "description": "English"
   },
-  "languageHindi": "हिन्दी",
+  "languageHindi": "हिंदी",
   "@languageHindi": {
     "description": "हिन्दी"
   },
@@ -444,7 +444,7 @@
   "@menu": {
     "description": "Menu"
   },
-  "notifications": "सूचनाएं",
+  "notifications": "सूचनाएँ",
   "@notifications": {
     "description": "Notifications"
   },
@@ -456,7 +456,7 @@
   "@enterYourName": {
     "description": "Enter your name"
   },
-  "enterValidEmail": "मान्य ईमेल दर्ज करें",
+  "enterValidEmail": "मान्य ईमेल पता दर्ज करें",
   "@enterValidEmail": {
     "description": "Enter a valid email"
   },
@@ -536,7 +536,7 @@
   "@enterMarginZeroOrMore": {
     "description": "Enter a margin of 0 or more"
   },
-  "enterValidNumberMin1": "मान्य संख्या दर्ज करें (>= 1)",
+  "enterValidNumberMin1": "मान्य संख्या दर्ज करें (1 या अधिक)",
   "@enterValidNumberMin1": {
     "description": "Enter a valid number (>= 1)"
   },
@@ -568,11 +568,11 @@
   "@verifyAndLogin": {
     "description": "VERIFY & LOGIN"
   },
-  "registerYourself": "स्वयं रजिस्टर करें",
+  "registerYourself": "रजिस्टर करें",
   "@registerYourself": {
     "description": "REGISTER YOURSELF"
   },
-  "createAccount": "खाता बनाएं",
+  "createAccount": "खाता बनाएँ",
   "@createAccount": {
     "description": "CREATE ACCOUNT"
   },
@@ -624,11 +624,11 @@
   "@eShop": {
     "description": "E-Shop"
   },
-  "createOrder": "ऑर्डर बनाएं",
+  "createOrder": "ऑर्डर बनाएँ",
   "@createOrder": {
     "description": "Create Order"
   },
-  "createOrderTitle": "ऑर्डर बनाएं",
+  "createOrderTitle": "ऑर्डर बनाएँ",
   "@createOrderTitle": {
     "description": "Create order"
   },
@@ -636,7 +636,7 @@
   "@manageOrders": {
     "description": "Manage Orders"
   },
-  "offlineBillsLedger": "ऑफलाइन बिल खाता",
+  "offlineBillsLedger": "ऑफलाइन बिल बही-खाता",
   "@offlineBillsLedger": {
     "description": "Offline bills ledger"
   },
@@ -644,7 +644,7 @@
   "@myOrders": {
     "description": "My Orders"
   },
-  "rewardRedemption": "रिवॉर्ड रिडेम्प्शन",
+  "rewardRedemption": "रिवॉर्ड रिडीम करें",
   "@rewardRedemption": {
     "description": "Reward Redemption"
   },
@@ -652,7 +652,7 @@
   "@rewardRedemptions": {
     "description": "Reward Redemptions"
   },
-  "uploadPurchaseInvoice": "खरीद बिल अपलोड",
+  "uploadPurchaseInvoice": "खरीद का बिल अपलोड करें",
   "@uploadPurchaseInvoice": {
     "description": "Upload Purchase Invoice"
   },
@@ -664,7 +664,7 @@
   "@manageShops": {
     "description": "Manage Shops"
   },
-  "productsSearch": "उत्पाद खोज",
+  "productsSearch": "उत्पाद खोजें",
   "@productsSearch": {
     "description": "Products Search"
   },
@@ -680,11 +680,11 @@
   "@customersAndPartners": {
     "description": "Customers & Partners"
   },
-  "assignUserTypes": "यूज़र टाइप तय करें",
+  "assignUserTypes": "यूज़र के प्रकार तय करें",
   "@assignUserTypes": {
     "description": "Assign user types"
   },
-  "assignUserTypesTitle": "यूज़र टाइप तय करें",
+  "assignUserTypesTitle": "यूज़र के प्रकार तय करें",
   "@assignUserTypesTitle": {
     "description": "Assign User Types"
   },
@@ -720,7 +720,7 @@
   "@rewardPointsRequired": {
     "description": "Reward points *"
   },
-  "productsSearchCaps": "उत्पाद खोज",
+  "productsSearchCaps": "उत्पाद खोजें",
   "@productsSearchCaps": {
     "description": "PRODUCTS SEARCH"
   },
@@ -764,7 +764,7 @@
   "@featuredCaps": {
     "description": "FEATURED"
   },
-  "earnExclusiveRewards": "हर खरीद पर खास रिवॉर्ड कमाएं",
+  "earnExclusiveRewards": "हर खरीदारी पर खास रिवॉर्ड पाएँ",
   "@earnExclusiveRewards": {
     "description": "Earn exclusive rewards on every purchase"
   },
@@ -860,7 +860,7 @@
   "@productNotFound": {
     "description": "Product not found"
   },
-  "noFeaturedProducts": "अभी कोई विशेष उत्पाद नहीं है।",
+  "noFeaturedProducts": "अभी कोई विशेष उत्पाद उपलब्ध नहीं है।",
   "@noFeaturedProducts": {
     "description": "No featured products yet."
   },
@@ -868,7 +868,7 @@
   "@noProductsFound": {
     "description": "No products found"
   },
-  "noProductsMatchSearch": "आपकी खोज से कोई उत्पाद मेल नहीं खाता",
+  "noProductsMatchSearch": "आपकी खोज से मेल खाने वाला कोई उत्पाद नहीं मिला।",
   "@noProductsMatchSearch": {
     "description": "No products match your search"
   },
@@ -1180,15 +1180,15 @@
   "@noPartnersYet": {
     "description": "No partners yet."
   },
-  "searchNameOrMobile": "नाम या मोबाइल खोजें",
+  "searchNameOrMobile": "नाम या मोबाइल नंबर खोजें",
   "@searchNameOrMobile": {
     "description": "Search name or mobile"
   },
-  "searchNameEmailPhone": "नाम, ईमेल या फ़ोन खोजें",
+  "searchNameEmailPhone": "नाम, ईमेल या फ़ोन नंबर खोजें",
   "@searchNameEmailPhone": {
     "description": "Search name, email or phone"
   },
-  "searchNamePhoneEmail": "नाम, फ़ोन या ईमेल खोजें",
+  "searchNamePhoneEmail": "नाम, फ़ोन नंबर या ईमेल खोजें",
   "@searchNamePhoneEmail": {
     "description": "Search name, phone, or email"
   },
@@ -1212,11 +1212,11 @@
   "@bulkSmsHistoryTitle": {
     "description": "Bulk SMS History"
   },
-  "noBulkSmsYet": "अभी कोई बल्क एसएमएस नहीं भेजा गया।",
+  "noBulkSmsYet": "अभी तक कोई बल्क एसएमएस नहीं भेजा गया है।",
   "@noBulkSmsYet": {
     "description": "No bulk SMS sent yet."
   },
-  "noCustomSmsTemplates": "कोई कस्टम एसएमएस टेम्पलेट नहीं। एडमिन से जोड़ने को कहें।",
+  "noCustomSmsTemplates": "कोई कस्टम एसएमएस टेम्पलेट उपलब्ध नहीं है। एडमिन से टेम्पलेट जोड़ने के लिए कहें।",
   "@noCustomSmsTemplates": {
     "description": "No custom SMS templates. Ask admin to add one."
   },
@@ -1244,11 +1244,11 @@
   "@partnerTypes": {
     "description": "Partner types"
   },
-  "leaveEmptyKeepCustomer": "ग्राहक बनाए रखने के लिए खाली छोड़ें।",
+  "leaveEmptyKeepCustomer": "ग्राहक के रूप में रखने के लिए खाली छोड़ें।",
   "@leaveEmptyKeepCustomer": {
     "description": "Leave empty to keep them as a customer."
   },
-  "leaveEmptyTreatAsCustomer": "इस यूज़र को ग्राहक मानने के लिए खाली छोड़ें। एक से अधिक प्रकार चुन सकते हैं।",
+  "leaveEmptyTreatAsCustomer": "इस यूज़र को ग्राहक के रूप में रखने के लिए खाली छोड़ें। एक से अधिक प्रकार चुन सकते हैं।",
   "@leaveEmptyTreatAsCustomer": {
     "description": "Leave empty to treat this user as a Customer. Multiple types are allowed."
   },
@@ -1260,11 +1260,11 @@
   "@saveTypes": {
     "description": "Save types"
   },
-  "couldNotLoadUserTypes": "यूज़र टाइप लोड नहीं हो सके: {error}",
+  "couldNotLoadUserTypes": "यूज़र के प्रकार लोड नहीं हो सके: {error}",
   "@couldNotLoadUserTypes": {
     "description": "Could not load user types: {error}"
   },
-  "couldNotSaveTypes": "प्रकार सहेजे नहीं जा सके: {error}",
+  "couldNotSaveTypes": "यूज़र के प्रकार सहेजे नहीं जा सके: {error}",
   "@couldNotSaveTypes": {
     "description": "Could not save types: {error}"
   },
@@ -1280,7 +1280,7 @@
   "@sendSmsToKind": {
     "description": "Send SMS to {count} {kind}"
   },
-  "sentFailedSkipped": "भेजे {sent}। विफल {failed}। छोड़े {skipped}।",
+  "sentFailedSkipped": "भेजे गए: {sent}। विफल: {failed}। छोड़े गए: {skipped}।",
   "@sentFailedSkipped": {
     "description": "Sent {sent}. Failed {failed}. Skipped {skipped}."
   },
@@ -1304,7 +1304,7 @@
   "@saveBill": {
     "description": "Save bill"
   },
-  "offlineBillSaved": "ऑफलाइन बिल सहेजा गया।",
+  "offlineBillSaved": "ऑफलाइन बिल सहेज लिया गया।",
   "@offlineBillSaved": {
     "description": "Offline bill saved."
   },
@@ -1312,23 +1312,23 @@
   "@noOfflineBillsYet": {
     "description": "No offline bills yet"
   },
-  "noCustomersMatchSearch": "आपकी खोज से कोई ग्राहक मेल नहीं खाता",
+  "noCustomersMatchSearch": "आपकी खोज से मेल खाने वाला कोई ग्राहक नहीं मिला।",
   "@noCustomersMatchSearch": {
     "description": "No customers match your search"
   },
-  "searchCustomerPhoneOrder": "ग्राहक, फ़ोन या ऑर्डर नंबर से खोजें",
+  "searchCustomerPhoneOrder": "ग्राहक के नाम, फ़ोन नंबर या ऑर्डर नंबर से खोजें",
   "@searchCustomerPhoneOrder": {
     "description": "Search by customer, phone, or order number"
   },
-  "billCopyImageRequired": "बिल कॉपी छवि *",
+  "billCopyImageRequired": "बिल की कॉपी (फ़ोटो) *",
   "@billCopyImageRequired": {
     "description": "Bill copy image *"
   },
-  "uploadOfflineBillCopy": "ऑफलाइन बिल कॉपी अपलोड करें",
+  "uploadOfflineBillCopy": "ऑफलाइन बिल की कॉपी अपलोड करें",
   "@uploadOfflineBillCopy": {
     "description": "Upload offline bill copy"
   },
-  "uploadTheOfflineBillCopy": "ऑफलाइन बिल कॉपी अपलोड करें।",
+  "uploadTheOfflineBillCopy": "ऑफलाइन बिल की कॉपी अपलोड करें।",
   "@uploadTheOfflineBillCopy": {
     "description": "Upload the offline bill copy."
   },
@@ -1340,7 +1340,7 @@
   "@selectOrAddCustomer": {
     "description": "Select or add a customer."
   },
-  "selectPaymentMode": "भुगतान मोड चुनें।",
+  "selectPaymentMode": "भुगतान का माध्यम चुनें।",
   "@selectPaymentMode": {
     "description": "Select a payment mode."
   },
@@ -1364,19 +1364,19 @@
   "@customerMobile": {
     "description": "Customer mobile"
   },
-  "closingBalance": "अंतिम शेष",
+  "closingBalance": "बाकी राशि",
   "@closingBalance": {
     "description": "Closing balance"
   },
-  "assignPartner": "पार्टनर असाइन करें",
+  "assignPartner": "पार्टनर जोड़ें",
   "@assignPartner": {
     "description": "Assign partner"
   },
-  "assignPartnerAndPoints": "पार्टनर और पॉइंट्स असाइन करें",
+  "assignPartnerAndPoints": "पार्टनर और पॉइंट्स जोड़ें",
   "@assignPartnerAndPoints": {
     "description": "Assign partner & points"
   },
-  "assignPartnerAndRewardPoints": "पार्टनर और रिवॉर्ड पॉइंट्स असाइन करें",
+  "assignPartnerAndRewardPoints": "पार्टनर और रिवॉर्ड पॉइंट्स जोड़ें",
   "@assignPartnerAndRewardPoints": {
     "description": "Assign partner & reward points"
   },
@@ -1384,11 +1384,11 @@
   "@assignRewardPoints": {
     "description": "Assign reward points"
   },
-  "partnerAndPointsSaved": "पार्टनर और रिवॉर्ड पॉइंट्स सहेजे गए।",
+  "partnerAndPointsSaved": "पार्टनर और रिवॉर्ड पॉइंट्स सहेज लिए गए।",
   "@partnerAndPointsSaved": {
     "description": "Partner and reward points saved."
   },
-  "couldNotLoadPartnersRetry": "पार्टनर लोड नहीं हो सके। फिर कोशिश करें",
+  "couldNotLoadPartnersRetry": "पार्टनर लोड नहीं हो सके। कृपया फिर कोशिश करें।",
   "@couldNotLoadPartnersRetry": {
     "description": "Could not load partners. Retry"
   },
@@ -1412,15 +1412,15 @@
   "@pendingDues": {
     "description": "Pending dues"
   },
-  "noCustomersPendingDues": "बकाया वाले कोई ग्राहक नहीं",
+  "noCustomersPendingDues": "किसी ग्राहक का भुगतान बकाया नहीं है।",
   "@noCustomersPendingDues": {
     "description": "No customers with pending dues"
   },
-  "noMatchingDuesCustomers": "बकाया वाले मेल खाते ग्राहक नहीं",
+  "noMatchingDuesCustomers": "आपकी खोज से मेल खाने वाला कोई बकाया ग्राहक नहीं मिला।",
   "@noMatchingDuesCustomers": {
     "description": "No matching customers with pending dues"
   },
-  "noCustomersWithMobileToRemind": "रिमाइंड करने के लिए मोबाइल वाले ग्राहक नहीं।",
+  "noCustomersWithMobileToRemind": "रिमाइंडर भेजने के लिए मोबाइल नंबर वाला कोई ग्राहक नहीं है।",
   "@noCustomersWithMobileToRemind": {
     "description": "No customers with a mobile number to remind."
   },
@@ -1444,7 +1444,7 @@
   "@sendAllReminderSmsQ": {
     "description": "Send all reminder SMS?"
   },
-  "reminderSmsSent": "रिमाइंडर एसएमएस भेजा गया।",
+  "reminderSmsSent": "रिमाइंडर एसएमएस भेज दिया गया।",
   "@reminderSmsSent": {
     "description": "Reminder SMS sent."
   },
@@ -1452,7 +1452,7 @@
   "@noMobile": {
     "description": "No mobile"
   },
-  "noMobileNumber": "मोबाइल नंबर नहीं",
+  "noMobileNumber": "मोबाइल नंबर उपलब्ध नहीं है",
   "@noMobileNumber": {
     "description": "No mobile number"
   },
@@ -1492,15 +1492,15 @@
   "@qtyTimes": {
     "description": "× {qty}"
   },
-  "rewardGrant": "रिवॉर्ड ग्रांट",
+  "rewardGrant": "रिवॉर्ड पॉइंट्स देना",
   "@rewardGrant": {
     "description": "Reward grant"
   },
-  "rewardGrantsHistory": "रिवॉर्ड ग्रांट इतिहास",
+  "rewardGrantsHistory": "रिवॉर्ड पॉइंट्स देने का इतिहास",
   "@rewardGrantsHistory": {
     "description": "Reward grants history"
   },
-  "noRewardPointsYet": "अभी कोई रिवॉर्ड पॉइंट्स नहीं।",
+  "noRewardPointsYet": "अभी तक कोई रिवॉर्ड पॉइंट्स नहीं हैं।",
   "@noRewardPointsYet": {
     "description": "No reward points yet."
   },
@@ -1508,7 +1508,7 @@
   "@redemptionRequests": {
     "description": "Redemption requests"
   },
-  "noRedemptionRequestsYet": "अभी कोई रिडेम्प्शन अनुरोध नहीं।",
+  "noRedemptionRequestsYet": "अभी तक कोई रिडेम्प्शन अनुरोध नहीं है।",
   "@noRedemptionRequestsYet": {
     "description": "No redemption requests yet."
   },
@@ -1524,11 +1524,11 @@
   "@redeemPoints": {
     "description": "Redeem points"
   },
-  "redemptionRequestSubmitted": "रिडेम्प्शन अनुरोध जमा हो गया।",
+  "redemptionRequestSubmitted": "रिडेम्प्शन अनुरोध भेज दिया गया है।",
   "@redemptionRequestSubmitted": {
     "description": "Redemption request submitted."
   },
-  "sendRequestCashOrGift": "नकद या गिफ्ट के लिए दुकान मालिक को अनुरोध भेजें।",
+  "sendRequestCashOrGift": "नकद या उपहार पाने के लिए दुकान के मालिक को अनुरोध भेजें।",
   "@sendRequestCashOrGift": {
     "description": "Send request to shop owner for cash or gift."
   },
@@ -1536,11 +1536,11 @@
   "@availablePoints": {
     "description": "Available points"
   },
-  "totalPointsEarned": "कुल कमाए गए पॉइंट्स",
+  "totalPointsEarned": "अब तक कमाए गए कुल पॉइंट्स",
   "@totalPointsEarned": {
     "description": "Total points Earned"
   },
-  "exceedsCurrentBalance": "वर्तमान बैलेंस से अधिक",
+  "exceedsCurrentBalance": "मौजूदा बैलेंस से अधिक",
   "@exceedsCurrentBalance": {
     "description": "Exceeds current balance"
   },
@@ -1548,7 +1548,7 @@
   "@grantRewardPoints": {
     "description": "Grant Reward Points"
   },
-  "pointsToGrant": "देने वाले पॉइंट्स",
+  "pointsToGrant": "देने के लिए पॉइंट्स",
   "@pointsToGrant": {
     "description": "Points to grant"
   },
@@ -1556,15 +1556,15 @@
   "@grant": {
     "description": "Grant"
   },
-  "granting": "दिए जा रहे हैं...",
+  "granting": "दिए जा रहे हैं…",
   "@granting": {
     "description": "Granting..."
   },
-  "grantedRewardPoints": "{points} रिवॉर्ड पॉइंट्स दिए गए",
+  "grantedRewardPoints": "{points} रिवॉर्ड पॉइंट्स दे दिए गए",
   "@grantedRewardPoints": {
     "description": "Granted {points} reward points"
   },
-  "grantRewardFailed": "रिवॉर्ड देना विफल: {error}",
+  "grantRewardFailed": "रिवॉर्ड पॉइंट्स देने में त्रुटि: {error}",
   "@grantRewardFailed": {
     "description": "Grant reward failed: {error}"
   },
@@ -1596,7 +1596,7 @@
   "@reason": {
     "description": "Reason"
   },
-  "gift": "गिफ्ट",
+  "gift": "उपहार",
   "@gift": {
     "description": "Gift"
   },
@@ -1628,7 +1628,7 @@
   "@byName": {
     "description": "By {name}"
   },
-  "loadedFromPreviousOrder": "पिछले ऑर्डर से लोड किया गया। देने से पहले उत्पाद और मात्रा बदल सकते हैं।",
+  "loadedFromPreviousOrder": "पिछले ऑर्डर से जानकारी ली गई है। ऑर्डर देने से पहले उत्पाद और मात्रा बदल सकते हैं।",
   "@loadedFromPreviousOrder": {
     "description": "Loaded from the previous order. You can add, remove, or change products and quantities before placing it."
   },
@@ -1644,11 +1644,11 @@
   "@selectShopFirst": {
     "description": "Select a shop first."
   },
-  "addAtLeastOneProductLine": "कम से कम एक उत्पाद पंक्ति जोड़ें।",
+  "addAtLeastOneProductLine": "कम से कम एक उत्पाद जोड़ें।",
   "@addAtLeastOneProductLine": {
     "description": "Add at least one product line."
   },
-  "eachLineNeedsProduct": "हर पंक्ति में उत्पाद, वेरिएंट और मात्रा होनी चाहिए।",
+  "eachLineNeedsProduct": "हर पंक्ति में उत्पाद, वेरिएंट और मात्रा होना ज़रूरी है।",
   "@eachLineNeedsProduct": {
     "description": "Each line needs a product, variant, and quantity."
   },
@@ -1664,39 +1664,39 @@
   "@searchProductHint": {
     "description": "Search product…"
   },
-  "couldNotSearchProducts": "उत्पाद खोज नहीं हो सकी।",
+  "couldNotSearchProducts": "उत्पादों की खोज नहीं हो सकी।",
   "@couldNotSearchProducts": {
     "description": "Could not search products."
   },
-  "noProductsMatchedRequest": "आपके अनुरोध से कोई उत्पाद मेल नहीं खाया।",
+  "noProductsMatchedRequest": "आपकी खोज से मेल खाने वाला कोई उत्पाद नहीं मिला।",
   "@noProductsMatchedRequest": {
     "description": "No products matched your request."
   },
-  "whichOneDidYouMean": "आपका मतलब कौन सा था?",
+  "whichOneDidYouMean": "आप किस उत्पाद की बात कर रहे हैं?",
   "@whichOneDidYouMean": {
     "description": "Which one did you mean?"
   },
-  "speakToAddProducts": "उत्पाद जोड़ने के लिए बोलें",
+  "speakToAddProducts": "बोलकर उत्पाद जोड़ें",
   "@speakToAddProducts": {
     "description": "Speak to add products"
   },
-  "searchAndAddAi": "एआई से उत्पाद खोजें और जोड़ें",
+  "searchAndAddAi": "AI की मदद से उत्पाद खोजें और जोड़ें",
   "@searchAndAddAi": {
     "description": "Search & add products using AI"
   },
-  "typeOrSpeakExample": "जोड़ने के लिए लिखें या बोलें। उदाहरण: दो 32 एम्पियर एमसीबी हैवेल्स",
+  "typeOrSpeakExample": "जोड़ने के लिए लिखें या बोलें। उदाहरण: हैवेल्स के दो 32 एम्पियर एमसीबी",
   "@typeOrSpeakExample": {
     "description": "Type or speak what to add. Example: two 32 ampere MCB Havells"
   },
-  "typeOrSpeakWant": "जो जोड़ना है वह लिखें या बोलें",
+  "typeOrSpeakWant": "जो उत्पाद जोड़ना है, उसका नाम लिखें या बोलें",
   "@typeOrSpeakWant": {
     "description": "Type or speak what you want to add"
   },
-  "typeWhatYouWant": "जो जोड़ना है वह लिखें।",
+  "typeWhatYouWant": "जिस उत्पाद को जोड़ना है, उसका नाम लिखें।",
   "@typeWhatYouWant": {
     "description": "Type what you want to add."
   },
-  "listeningTapMic": "सुन रहा है… पूरा होने पर माइक टैप करें, फिर खोजें और जोड़ें।",
+  "listeningTapMic": "सुन रहा है… बोलना पूरा होने पर माइक टैप करें, फिर खोजें और जोड़ें।",
   "@listeningTapMic": {
     "description": "Listening… tap the mic when you are done, then Search & add."
   },
@@ -1708,7 +1708,7 @@
   "@voiceNotAvailable": {
     "description": "Voice input is not available on this device."
   },
-  "couldNotProcessAi": "एआई इनपुट प्रोसेस नहीं हो सका।",
+  "couldNotProcessAi": "AI इनपुट प्रोसेस नहीं हो सका।",
   "@couldNotProcessAi": {
     "description": "Could not process AI input."
   },
@@ -1728,27 +1728,27 @@
   "@noAddressOptional": {
     "description": "No address (optional)"
   },
-  "productsLimitedToShop": "उत्पाद आपकी चुनी हुई दुकान तक सीमित हैं।",
+  "productsLimitedToShop": "उत्पाद केवल आपकी चुनी हुई दुकान के होंगे।",
   "@productsLimitedToShop": {
     "description": "Products are limited to the shop you selected."
   },
-  "productSearchUsesShop": "उत्पाद खोज ऑर्डर विवरण में चुनी दुकान का उपयोग करती है। दुकान बदलने पर पंक्तियाँ साफ़ हो जाती हैं।",
+  "productSearchUsesShop": "उत्पाद खोज ऑर्डर विवरण में चुनी गई दुकान के आधार पर होगी। दुकान बदलने पर उत्पादों की पंक्तियाँ हट जाएँगी।",
   "@productSearchUsesShop": {
     "description": "Product search uses the shop you choose under Order details. Changing shop clears lines."
   },
-  "linkedPartnersHelp": "इस दुकान प्रकार के जुड़े पार्टनर (इलेक्ट्रीशियन, प्लंबर आदि)।",
+  "linkedPartnersHelp": "इस दुकान से जुड़े पार्टनर (इलेक्ट्रीशियन, प्लंबर आदि)।",
   "@linkedPartnersHelp": {
     "description": "Linked partners for this shop type (electrician, plumber, etc.)."
   },
-  "createsPartnerAccount": "इस दुकान के लिए रिवॉर्ड योग्य प्रकार का खाता बनाता है और जोड़ता है।",
+  "createsPartnerAccount": "इस दुकान के लिए रिवॉर्ड पाने योग्य पार्टनर का खाता बनाकर उसे दुकान से जोड़ता है।",
   "@createsPartnerAccount": {
     "description": "Creates an account with a reward-eligible type for this shop and attaches them."
   },
-  "createsDeliveryAgent": "डिलीवरी एजेंट खाता बनाता है और इस दुकान से जोड़ता है।",
+  "createsDeliveryAgent": "डिलीवरी एजेंट का खाता बनाकर उसे इस दुकान से जोड़ता है।",
   "@createsDeliveryAgent": {
     "description": "Creates a delivery agent account and attaches it to this shop."
   },
-  "partnerAddedLinked": "पार्टनर जोड़ा गया और इस दुकान से जोड़ा गया।",
+  "partnerAddedLinked": "पार्टनर जोड़ दिया गया और इस दुकान से लिंक कर दिया गया।",
   "@partnerAddedLinked": {
     "description": "Partner added and linked to this shop."
   },
@@ -1756,11 +1756,11 @@
   "@selectShopForPartner": {
     "description": "Select a shop for this partner."
   },
-  "noShopCreateFirst": "इस खाते के लिए कोई दुकान नहीं मिली। पहले दुकान बनाएं।",
+  "noShopCreateFirst": "इस खाते से कोई दुकान जुड़ी नहीं है। पहले दुकान बनाएँ।",
   "@noShopCreateFirst": {
     "description": "No shop found for this account. Create a shop first."
   },
-  "noShopCreateAdmin": "इस खाते के लिए कोई दुकान नहीं मिली। पहले एडमिन में दुकान बनाएं।",
+  "noShopCreateAdmin": "इस खाते से कोई दुकान जुड़ी नहीं है। पहले एडमिन पैनल में दुकान बनाएँ।",
   "@noShopCreateAdmin": {
     "description": "No shop found for this account. Create a shop in admin first."
   },
@@ -1788,23 +1788,23 @@
   "@productSaved": {
     "description": "Product saved successfully"
   },
-  "productName": "उत्पाद नाम",
+  "productName": "उत्पाद का नाम",
   "@productName": {
     "description": "Product name"
   },
-  "productNameRequired": "उत्पाद नाम आवश्यक है",
+  "productNameRequired": "उत्पाद का नाम आवश्यक है",
   "@productNameRequired": {
     "description": "Product name is required"
   },
-  "hindiName": "हिन्दी नाम",
+  "hindiName": "हिंदी नाम",
   "@hindiName": {
     "description": "Hindi name"
   },
-  "getHindiName": "हिन्दी नाम लें",
+  "getHindiName": "हिंदी नाम प्राप्त करें",
   "@getHindiName": {
     "description": "Get Hindi name"
   },
-  "couldNotGetHindiName": "हिन्दी नाम नहीं मिल सका। फिर कोशिश करें।",
+  "couldNotGetHindiName": "हिंदी नाम नहीं मिल सका। कृपया फिर कोशिश करें।",
   "@couldNotGetHindiName": {
     "description": "Could not get a Hindi name. Try again."
   },
@@ -1828,7 +1828,7 @@
   "@subcategory": {
     "description": "Subcategory"
   },
-  "parentCategory": "मूल श्रेणी",
+  "parentCategory": "मुख्य श्रेणी",
   "@parentCategory": {
     "description": "Parent category"
   },
@@ -1848,11 +1848,11 @@
   "@brandOptional": {
     "description": "Brand (optional)"
   },
-  "brandNameIfNotSelected": "ब्रांड नाम (अगर चयनित न हो)",
+  "brandNameIfNotSelected": "ब्रांड का नाम (यदि सूची में से नहीं चुना है)",
   "@brandNameIfNotSelected": {
     "description": "Brand name (used if not selected)"
   },
-  "leaveEmptyIfBrandChosen": "ड्रॉपडाउन से ब्रांड चुना हो तो खाली छोड़ें",
+  "leaveEmptyIfBrandChosen": "यदि ड्रॉपडाउन से ब्रांड चुना है, तो खाली छोड़ें",
   "@leaveEmptyIfBrandChosen": {
     "description": "Leave empty if you chose a brand from dropdown"
   },
@@ -1920,7 +1920,7 @@
   "@variantNameOptional": {
     "description": "Variant name (optional)"
   },
-  "variantOrSize": "वेरिएंट / साइज़",
+  "variantOrSize": "वेरिएंट / आकार",
   "@variantOrSize": {
     "description": "Variant / size"
   },
@@ -1948,7 +1948,7 @@
   "@addAttribute": {
     "description": "Add attribute"
   },
-  "noAttributesAddBelow": "कोई विशेषता नहीं। नीचे जोड़ें।",
+  "noAttributesAddBelow": "अभी कोई विशेषता नहीं है। नीचे जोड़ें।",
   "@noAttributesAddBelow": {
     "description": "No attributes. Add one below."
   },
@@ -2004,7 +2004,7 @@
   "@generateImage": {
     "description": "Generate image"
   },
-  "generating": "बनाया जा रहा है...",
+  "generating": "बनाई जा रही है…",
   "@generating": {
     "description": "Generating..."
   },
@@ -2012,7 +2012,7 @@
   "@couldNotGenerateImage": {
     "description": "Could not generate an image. Try again."
   },
-  "generateImageHelp": "जनरेट उत्पाद नाम और ब्रांड का उपयोग करता है। बाद में असली फ़ोटो लगा सकते हैं।",
+  "generateImageHelp": "AI उत्पाद के नाम और ब्रांड के आधार पर छवि बनाता है। बाद में असली फ़ोटो जोड़ सकते हैं।",
   "@generateImageHelp": {
     "description": "Generate uses the product name and brand. You can replace it with a real photo later."
   },
@@ -2044,23 +2044,23 @@
   "@productStatusForAll": {
     "description": "Product status for all"
   },
-  "publishedProductsHelp": "प्रकाशित उत्पाद स्टोर में दिखते हैं। नीचे किसी भी उत्पाद को बदल सकते हैं।",
+  "publishedProductsHelp": "प्रकाशित उत्पाद ई-शॉप में दिखाई देते हैं। नीचे किसी भी उत्पाद की स्थिति बदल सकते हैं।",
   "@publishedProductsHelp": {
     "description": "Published products appear in the store. You can change any product below."
   },
-  "priceVisibleOnEshop": "ई-शॉप पर कीमत दिखे",
+  "priceVisibleOnEshop": "ई-शॉप पर कीमत दिखाएँ",
   "@priceVisibleOnEshop": {
     "description": "Price visible at e-shop"
   },
-  "priceVisibleHelp": "बंद होने पर ग्राहक कीमत की जगह “ऑर्डर के समय” देखते हैं।",
+  "priceVisibleHelp": "बंद करने पर ग्राहकों को कीमत की जगह “ऑर्डर करते समय कीमत बताएँगे” दिखाई देगा।",
   "@priceVisibleHelp": {
     "description": "When off, customers see “At the time of order” instead of the price."
   },
-  "eshopPriceHidden": "ई-शॉप कीमत: छिपी (ऑर्डर के समय)",
+  "eshopPriceHidden": "ई-शॉप पर कीमत: छिपी हुई (ऑर्डर करते समय बताएँगे)",
   "@eshopPriceHidden": {
     "description": "E-shop price: hidden (At the time of order)"
   },
-  "eshopPriceVisible": "ई-शॉप कीमत: दिखती है",
+  "eshopPriceVisible": "ई-शॉप पर कीमत: दिखाई दे रही है",
   "@eshopPriceVisible": {
     "description": "E-shop price: visible"
   },
@@ -2068,7 +2068,7 @@
   "@compareAtOptional": {
     "description": "Compare at (optional)"
   },
-  "sellingPrice": "बिक्री कीमत",
+  "sellingPrice": "बिक्री मूल्य",
   "@sellingPrice": {
     "description": "Selling price"
   },
@@ -2088,11 +2088,11 @@
   "@lastPurchaseRate": {
     "description": "Last purchase rate"
   },
-  "netRate": "नेट दर",
+  "netRate": "शुद्ध दर",
   "@netRate": {
     "description": "Net rate"
   },
-  "listPrice": "सूची कीमत",
+  "listPrice": "सूची मूल्य",
   "@listPrice": {
     "description": "List price"
   },
@@ -2176,19 +2176,19 @@
   "@sellHigh": {
     "description": "Sell ↓"
   },
-  "lowestPurchase": "सबसे कम खरीद",
+  "lowestPurchase": "सबसे कम खरीद दर",
   "@lowestPurchase": {
     "description": "Lowest purchase"
   },
-  "highestPurchase": "सबसे अधिक खरीद",
+  "highestPurchase": "सबसे अधिक खरीद दर",
   "@highestPurchase": {
     "description": "Highest purchase"
   },
-  "lowestSell": "सबसे कम बिक्री",
+  "lowestSell": "सबसे कम बिक्री दर",
   "@lowestSell": {
     "description": "Lowest sell"
   },
-  "highestSell": "सबसे अधिक बिक्री",
+  "highestSell": "सबसे अधिक बिक्री दर",
   "@highestSell": {
     "description": "Highest sell"
   },
@@ -2204,7 +2204,7 @@
   "@openProduct": {
     "description": "Open product"
   },
-  "totalProducts": "कुल उत्पाद : {count}",
+  "totalProducts": "कुल उत्पाद: {count}",
   "@totalProducts": {
     "description": "Total Products : {count}"
   },
@@ -2212,15 +2212,15 @@
   "@sortBy": {
     "description": "Sort By: {label}"
   },
-  "addShopToListProducts": "उत्पाद सूची के लिए दुकान जोड़ें।",
+  "addShopToListProducts": "उत्पादों की सूची देखने के लिए दुकान जोड़ें।",
   "@addShopToListProducts": {
     "description": "Add a shop to start listing products."
   },
-  "onlyOnShopsVisible": "केवल चालू दुकानों के उत्पाद डैशबोर्ड पर दिखते हैं।",
+  "onlyOnShopsVisible": "डैशबोर्ड पर केवल सक्रिय दुकानों के उत्पाद दिखाई देते हैं।",
   "@onlyOnShopsVisible": {
     "description": "Only products from shops set to On are visible on the dashboard."
   },
-  "usedOnSalesInvoices": "बिक्री बिल पर उपयोग। इस उत्पाद के सभी साइज़ के लिए एक ही कोड।",
+  "usedOnSalesInvoices": "बिक्री बिलों में उपयोग होता है। इस उत्पाद के सभी आकारों के लिए एक ही कोड होगा।",
   "@usedOnSalesInvoices": {
     "description": "Used on sales invoices. Same code for all sizes of this product."
   },
@@ -2248,7 +2248,7 @@
   "@uploadInvoicePdfFirst": {
     "description": "Upload a purchase invoice PDF first."
   },
-  "uploadInvoiceHelp": "खरीद बिल पीडीएफ अपलोड करें। एक ही आइटम के साइज़ एक उत्पाद और वेरिएंट में जुड़ते हैं। बिक्री कीमत सेट करें, फिर एक साथ बनाएं।",
+  "uploadInvoiceHelp": "खरीद बिल की PDF अपलोड करें। एक ही आइटम के अलग-अलग आकार एक उत्पाद और उसके वेरिएंट के रूप में जोड़े जाएँगे। बिक्री मूल्य सेट करें, फिर सभी उत्पाद एक साथ बनाएँ।",
   "@uploadInvoiceHelp": {
     "description": "Upload a purchase invoice PDF. Matching sizes of the same item are grouped as one product with variants. Set selling prices, then create them together."
   },
@@ -2260,11 +2260,11 @@
   "@readingInvoice": {
     "description": "Reading invoice…"
   },
-  "couldNotReadPdf": "वह पीडीएफ नहीं पढ़ा जा सका। दूसरी फ़ाइल आज़माएँ।",
+  "couldNotReadPdf": "PDF पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल आज़माएँ।",
   "@couldNotReadPdf": {
     "description": "Could not read that PDF. Try another file."
   },
-  "noProductsOnInvoice": "इस बिल पर कोई उत्पाद नहीं मिला।",
+  "noProductsOnInvoice": "इस बिल में कोई उत्पाद नहीं मिला।",
   "@noProductsOnInvoice": {
     "description": "No products were found on this invoice."
   },
@@ -2276,11 +2276,11 @@
   "@invoice": {
     "description": "Invoice"
   },
-  "invoiceNo": "बिल नं.",
+  "invoiceNo": "बिल नंबर",
   "@invoiceNo": {
     "description": "Invoice no."
   },
-  "invoiceDate": "बिल तारीख",
+  "invoiceDate": "बिल की तारीख",
   "@invoiceDate": {
     "description": "Invoice date"
   },
@@ -2292,11 +2292,11 @@
   "@invoiceNotFound": {
     "description": "Invoice not found"
   },
-  "correctAiMisread": "एआई की गलती सुधारें। ये खरीद रिकॉर्ड पर रहेंगे, स्टोर उत्पाद पर नहीं।",
+  "correctAiMisread": "AI से पढ़ने में हुई गलती सुधारें। ये बदलाव खरीद रिकॉर्ड में रहेंगे, ई-शॉप के उत्पाद में नहीं।",
   "@correctAiMisread": {
     "description": "Correct anything the AI misread. These stay on the purchase record, not on the storefront product."
   },
-  "supplierName": "आपूर्तिकर्ता नाम",
+  "supplierName": "आपूर्तिकर्ता का नाम",
   "@supplierName": {
     "description": "Supplier name"
   },
@@ -2328,19 +2328,19 @@
   "@skipThisItem": {
     "description": "Skip this item"
   },
-  "alreadyImported": "पहले से आयातित: {name}",
+  "alreadyImported": "पहले ही आयात किया जा चुका है: {name}",
   "@alreadyImported": {
     "description": "Already imported: {name}"
   },
-  "alreadyImportedItemCode": "पहले से आयातित (आइटम कोड): {name}",
+  "alreadyImportedItemCode": "पहले ही आयात किया जा चुका है (आइटम कोड): {name}",
   "@alreadyImportedItemCode": {
     "description": "Already imported (item code): {name}"
   },
-  "alreadyInCatalog": "कैटलॉग में पहले से: {name}",
+  "alreadyInCatalog": "कैटलॉग में पहले से मौजूद है: {name}",
   "@alreadyInCatalog": {
     "description": "Already in catalog: {name}"
   },
-  "looksSimilarTo": "इससे मिलता-जुलता: {name}",
+  "looksSimilarTo": "इससे मिलता-जुलता उत्पाद: {name}",
   "@looksSimilarTo": {
     "description": "Looks similar to: {name}"
   },
@@ -2348,7 +2348,7 @@
   "@createdProducts": {
     "description": "Created {count} products."
   },
-  "createdSkipped": "{created} उत्पाद बनाए। {skipped} डुप्लिकेट छोड़े।",
+  "createdSkipped": "{created} उत्पाद बनाए गए। {skipped} डुप्लिकेट उत्पाद छोड़ दिए गए।",
   "@createdSkipped": {
     "description": "Created {created} products. Skipped {skipped} duplicates."
   },
@@ -2356,7 +2356,7 @@
   "@createProductsCount": {
     "description": "Create {count} products"
   },
-  "invoiceRowsGrouped": "{rows} बिल पंक्तियाँ, {products} उत्पादों में समूहित",
+  "invoiceRowsGrouped": "बिल की {rows} पंक्तियों को {products} उत्पादों में समूहित किया गया",
   "@invoiceRowsGrouped": {
     "description": "{rows} invoice rows, grouped into {products} products"
   },
@@ -2440,11 +2440,11 @@
   "@searchSuppliers": {
     "description": "Search suppliers"
   },
-  "suppliersHelp": "बिल आयात पर आपूर्तिकर्ता अपने आप बनते हैं। यहाँ भी जोड़ सकते हैं और उनके सभी उत्पादों के लिए डिफ़ॉल्ट मार्जिन सेट कर सकते हैं।",
+  "suppliersHelp": "बिल आयात करते समय आपूर्तिकर्ता अपने-आप जुड़ जाते हैं। आप यहाँ भी आपूर्तिकर्ता जोड़ सकते हैं और उसके सभी उत्पादों के लिए डिफ़ॉल्ट मार्जिन सेट कर सकते हैं।",
   "@suppliersHelp": {
     "description": "Suppliers are created automatically when you import an invoice. You can also add one here and set a default margin for all of their products."
   },
-  "usedToMatchSupplier": "अगले बिल अपलोड पर इस आपूर्तिकर्ता को मिलाने के लिए।",
+  "usedToMatchSupplier": "अगली बार बिल अपलोड करने पर इस आपूर्तिकर्ता की पहचान करने के लिए।",
   "@usedToMatchSupplier": {
     "description": "Used to match this supplier on the next invoice upload."
   },
@@ -2476,15 +2476,15 @@
   "@supplierMarginSaved": {
     "description": "Supplier margin saved."
   },
-  "savedForSupplierHelp": "इस आपूर्तिकर्ता के लिए सहेजा गया। नीचे उनके सभी उत्पादों पर लागू करें, या उत्पाद प्रबंधन में एक-एक करके बदलें।",
+  "savedForSupplierHelp": "इस आपूर्तिकर्ता के लिए सहेजा गया। इसे नीचे उसके सभी उत्पादों पर लागू करें या उत्पाद प्रबंधन में अलग-अलग उत्पादों के लिए बदलें।",
   "@savedForSupplierHelp": {
     "description": "Saved for this supplier. Apply to all of their products below, or change one product at a time in Manage Products."
   },
-  "savedOnProductHelp": "इस उत्पाद पर सहेजा गया। अंतिम खरीद दर से बिक्री कीमतों पर लागू करें, या आपूर्तिकर्ता व मार्जिन से इस आपूर्तिकर्ता के सभी उत्पाद बदलें।",
+  "savedOnProductHelp": "इस उत्पाद के लिए सहेजा गया। इसे अंतिम खरीद दर के आधार पर बिक्री मूल्य पर लागू करें या आपूर्तिकर्ता और मार्जिन विकल्प से इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदलें।",
   "@savedOnProductHelp": {
     "description": "Saved on this product. Apply to selling prices from last purchase rate, or change all products of this supplier from Suppliers & margins."
   },
-  "supplierHasNoProducts": "इस आपूर्तिकर्ता के अभी कोई उत्पाद नहीं। भविष्य के उत्पादों के लिए {margin}% डिफ़ॉल्ट सहेजें?",
+  "supplierHasNoProducts": "इस आपूर्तिकर्ता का अभी कोई उत्पाद नहीं है। भविष्य में जोड़े जाने वाले उत्पादों के लिए {margin}% डिफ़ॉल्ट मार्जिन सहेजें?",
   "@supplierHasNoProducts": {
     "description": "This supplier has no products yet. Save {margin}% as the default for future products?"
   },
@@ -2520,19 +2520,19 @@
   "@editShop": {
     "description": "Edit Shop"
   },
-  "shopCreated": "दुकान बन गई",
+  "shopCreated": "दुकान बना दी गई",
   "@shopCreated": {
     "description": "Shop created"
   },
-  "shopUpdated": "दुकान अपडेट हो गई",
+  "shopUpdated": "दुकान अपडेट कर दी गई",
   "@shopUpdated": {
     "description": "Shop updated"
   },
-  "noShopsYet": "अभी कोई दुकान नहीं",
+  "noShopsYet": "अभी तक कोई दुकान नहीं है",
   "@noShopsYet": {
     "description": "No shops yet"
   },
-  "youHaveNoShops": "आपकी अभी कोई दुकान नहीं है।",
+  "youHaveNoShops": "आपकी अभी तक कोई दुकान नहीं है।",
   "@youHaveNoShops": {
     "description": "You have no shops yet."
   },
@@ -2540,7 +2540,7 @@
   "@shopName": {
     "description": "Shop name"
   },
-  "shopType": "दुकान प्रकार",
+  "shopType": "दुकान का प्रकार",
   "@shopType": {
     "description": "Shop type"
   },
@@ -2548,15 +2548,15 @@
   "@pleaseSelectShopType": {
     "description": "Please select a shop type."
   },
-  "shopTypeCannotChange": "दुकान प्रकार सेट होने के बाद नहीं बदला जा सकता।",
+  "shopTypeCannotChange": "दुकान का प्रकार सेट हो जाने के बाद बदला नहीं जा सकता।",
   "@shopTypeCannotChange": {
     "description": "Shop type cannot be changed after it is set."
   },
-  "onceShopTypeSelected": "एक बार दुकान प्रकार चुनने के बाद उसे बदला नहीं जा सकता।",
+  "onceShopTypeSelected": "दुकान का प्रकार एक बार चुनने के बाद बदला नहीं जा सकता।",
   "@onceShopTypeSelected": {
     "description": "Once a shop type is selected, it cannot be changed."
   },
-  "noShopTypesAskAdmin": "कोई दुकान प्रकार उपलब्ध नहीं। पहले एडमिन से जोड़ने को कहें।",
+  "noShopTypesAskAdmin": "दुकान के कोई प्रकार उपलब्ध नहीं हैं। एडमिन से पहले प्रकार जोड़ने के लिए कहें।",
   "@noShopTypesAskAdmin": {
     "description": "No shop types are available. Ask an admin to add one first."
   },
@@ -2592,7 +2592,7 @@
   "@photosAndDocuments": {
     "description": "Photos & documents"
   },
-  "uploadShopDocsHelp": "सामने की फ़ोटो, मालिक की फ़ोटो और दुकान दस्तावेज़ अपलोड करें। प्रमाणपत्र के लिए छवि या पीडीएफ मान्य हैं।",
+  "uploadShopDocsHelp": "दुकान के सामने की फ़ोटो, मालिक की फ़ोटो और दुकान के दस्तावेज़ अपलोड करें। प्रमाणपत्र के लिए फ़ोटो या PDF मान्य हैं।",
   "@uploadShopDocsHelp": {
     "description": "Upload a front photo, owner photo, and shop documents. Images or PDFs are accepted for certificates."
   },
@@ -2640,7 +2640,7 @@
   "@detachPartner": {
     "description": "Detach partner"
   },
-  "attachedShops": "जुड़ी दुकानें",
+  "attachedShops": "जिन दुकानों से जुड़े हैं",
   "@attachedShops": {
     "description": "Attached shops"
   },
@@ -2652,11 +2652,11 @@
   "@noMatchingPartners": {
     "description": "No matching partners found."
   },
-  "partnersAttachHelp": "यहाँ जुड़े पार्टनर ऑर्डर पर चुने जा सकते हैं और रिवॉर्ड पॉइंट्स कमाते हैं।",
+  "partnersAttachHelp": "यहाँ जोड़े गए पार्टनर को ऑर्डर में चुना जा सकता है और वे रिवॉर्ड पॉइंट्स कमा सकते हैं।",
   "@partnersAttachHelp": {
     "description": "Partners attached here can be selected on orders and earn reward points."
   },
-  "saveShopFirstPartners": "पहले दुकान सहेजें, फिर इलेक्ट्रीशियन, प्लंबर या अन्य रिवॉर्ड योग्य पार्टनर जोड़ सकते हैं।",
+  "saveShopFirstPartners": "पहले दुकान सहेजें। इसके बाद इलेक्ट्रीशियन, प्लंबर या अन्य रिवॉर्ड पाने योग्य पार्टनर जोड़ सकते हैं।",
   "@saveShopFirstPartners": {
     "description": "Save the shop first, then you can attach electricians, plumbers, or other reward-eligible partners."
   },
@@ -2688,11 +2688,11 @@
   "@saveMeeting": {
     "description": "Save meeting"
   },
-  "meetingSavedSms": "बैठक सहेजी गई। पार्टनर को एसएमएस भेजा गया।",
+  "meetingSavedSms": "बैठक सहेज ली गई है और पार्टनर को एसएमएस भेज दिया गया है।",
   "@meetingSavedSms": {
     "description": "Meeting saved. SMS sent to partners."
   },
-  "noMeetingsYet": "अभी कोई बैठक नहीं",
+  "noMeetingsYet": "अभी तक कोई बैठक नहीं है",
   "@noMeetingsYet": {
     "description": "No meetings yet"
   },
@@ -2724,7 +2724,7 @@
   "@noPhotosYet": {
     "description": "No photos yet."
   },
-  "photosUploaded": "फ़ोटो अपलोड हो गईं।",
+  "photosUploaded": "फ़ोटो अपलोड कर दी गई हैं।",
   "@photosUploaded": {
     "description": "Photos uploaded."
   },
@@ -2756,15 +2756,15 @@
   "@notPrimary": {
     "description": "Not primary"
   },
-  "lastUpdated": "अंतिम अपडेट",
+  "lastUpdated": "आखिरी बार अपडेट किया गया",
   "@lastUpdated": {
     "description": "Last updated"
   },
-  "previousSize": "पिछला साइज़",
+  "previousSize": "पिछला आकार",
   "@previousSize": {
     "description": "Previous size"
   },
-  "filtered": "फ़िल्टर किया गया",
+  "filtered": "फ़िल्टर किए गए",
   "@filtered": {
     "description": "Filtered"
   },
@@ -2824,7 +2824,7 @@
   "@compareAtColon": {
     "description": "Compare at: ₹{price}"
   },
-  "lastPurchaseColon": "अंतिम खरीद {amount}",
+  "lastPurchaseColon": "अंतिम खरीद: {amount}",
   "@lastPurchaseColon": {
     "description": "Last purchase {amount}"
   },
@@ -2852,7 +2852,7 @@
   "@slugColon": {
     "description": "Slug: {slug}"
   },
-  "qtyStock": "मात्रा {qty}",
+  "qtyStock": "मात्रा: {qty}",
   "@qtyStock": {
     "description": "Qty {qty}"
   },
@@ -2864,15 +2864,15 @@
   "@saveFailed": {
     "description": "Save failed"
   },
-  "saveFailedError": "सहेजना विफल: {error}",
+  "saveFailedError": "सहेजने में विफलता: {error}",
   "@saveFailedError": {
     "description": "Save failed: {error}"
   },
-  "updateFailed": "अपडेट विफल: {error}",
+  "updateFailed": "अपडेट करने में विफलता: {error}",
   "@updateFailed": {
     "description": "Update failed: {error}"
   },
-  "uploadFailedError": "अपलोड विफल: {error}",
+  "uploadFailedError": "अपलोड करने में विफलता: {error}",
   "@uploadFailedError": {
     "description": "Upload failed: {error}"
   },
@@ -2912,15 +2912,15 @@
   "@localappCaps": {
     "description": "LOCALAPP"
   },
-  "enterValid10DigitNumber": "मान्य 10 अंकों का नंबर दर्ज करें",
+  "enterValid10DigitNumber": "मान्य 10 अंकों का मोबाइल नंबर दर्ज करें",
   "@enterValid10DigitNumber": {
     "description": "Enter a valid 10-digit number"
   },
-  "enter10DigitMobileShort": "10 अंकों का मोबाइल दर्ज करें",
+  "enter10DigitMobileShort": "10 अंकों का मोबाइल नंबर दर्ज करें",
   "@enter10DigitMobileShort": {
     "description": "Enter a 10-digit mobile"
   },
-  "searchCustomerNameOrPhone": "ग्राहक का नाम या फ़ोन खोजें",
+  "searchCustomerNameOrPhone": "ग्राहक का नाम या फ़ोन नंबर खोजें",
   "@searchCustomerNameOrPhone": {
     "description": "Search by customer name or phone"
   },
@@ -2940,7 +2940,7 @@
   "@photosCount": {
     "description": "{count} photo{plural}"
   },
-  "notFoundList": " नहीं मिले: {names}",
+  "notFoundList": "नहीं मिले: {names}",
   "@notFoundList": {
     "description": " Not found: {names}"
   },
@@ -2992,11 +2992,11 @@
   "@sentFailedSkippedDot": {
     "description": "Sent {sent} · Failed {failed} · Skipped {skipped}"
   },
-  "marginInvoiceHelp": "हर उत्पाद पर और इस आपूर्तिकर्ता के डिफ़ॉल्ट के रूप में सहेजा जाता है। बिक्री कीमत = नेट दर + यह मार्जिन, निकटतम रुपये पर। बाद में प्रति उत्पाद, या इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदलें।",
+  "marginInvoiceHelp": "यह मार्जिन हर उत्पाद के लिए और इस आपूर्तिकर्ता के डिफ़ॉल्ट मार्जिन के रूप में सहेजा जाएगा। बिक्री मूल्य = नेट दर + यह मार्जिन (निकटतम रुपये तक पूर्णांकित)। बाद में इसे किसी एक उत्पाद के लिए या इस आपूर्तिकर्ता के सभी उत्पादों के लिए बदला जा सकता है।",
   "@marginInvoiceHelp": {
     "description": "Saved on each product and as this supplier’s default. Selling price = net rate + this margin, rounded to the nearest rupee. Change later per product, or for all products of this supplier."
   },
-  "netRateInvoiceHelp": "नेट दर छूट के बाद लिस्ट कीमत से शुरू होती है। सीजीएसटी और एसजीएसटी ऊपर जोड़े जाते हैं। अगर आईजीएसटी भरा है, तो केवल आईजीएसटी जुड़ता है। हर पंक्ति का कर उस दर को मात्रा से गुणा करने पर आता है।",
+  "netRateInvoiceHelp": "नेट दर की गणना छूट के बाद सूची मूल्य से शुरू होती है। इसमें सीजीएसटी और एसजीएसटी जोड़े जाते हैं। यदि आईजीएसटी भरा गया है, तो केवल आईजीएसटी जोड़ा जाता है। प्रत्येक पंक्ति का कर, प्रति इकाई दर को मात्रा से गुणा करके निकाला जाता है।",
   "@netRateInvoiceHelp": {
     "description": "Net rate starts as list price after discount. CGST and SGST are added on top. If IGST is filled, only IGST is added. Each row’s tax amount is that rate times the quantity."
   },
@@ -3040,7 +3040,7 @@
   "@applyMarginAllProducts": {
     "description": "Apply {margin}% to all {count} products"
   },
-  "noHindiNameReturned": "हिन्दी नाम नहीं मिला",
+  "noHindiNameReturned": "हिंदी नाम नहीं मिला",
   "@noHindiNameReturned": {
     "description": "No Hindi name returned"
   },
@@ -3080,11 +3080,11 @@
   "@invalidUpdateOfflineBillResponse": {
     "description": "Invalid update offline bill response"
   },
-  "invalidCreateMeetingResponse": "मीटिंग बनाने की प्रतिक्रिया अमान्य है",
+  "invalidCreateMeetingResponse": "मीटिंग बनाने का जवाब अमान्य है",
   "@invalidCreateMeetingResponse": {
     "description": "Invalid create meeting response"
   },
-  "invalidUploadMeetingPhotosResponse": "मीटिंग फ़ोटो अपलोड करने की प्रतिक्रिया अमान्य है",
+  "invalidUploadMeetingPhotosResponse": "मीटिंग की फ़ोटो अपलोड करने का जवाब अमान्य है",
   "@invalidUploadMeetingPhotosResponse": {
     "description": "Invalid upload meeting photos response"
   }
