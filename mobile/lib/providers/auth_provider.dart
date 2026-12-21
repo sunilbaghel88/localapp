@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants.dart';
 import '../models/user.dart';
+import '../providers/locale_provider.dart';
 import '../services/api_service.dart';
 
 class AuthProvider with ChangeNotifier {
@@ -54,7 +55,7 @@ class AuthProvider with ChangeNotifier {
       _error =
           e.response?.data?['message'] ??
           e.response?.data?['errors']?['email']?[0] ??
-          'Login failed';
+          currentL10n.loginFailed;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -74,7 +75,7 @@ class AuthProvider with ChangeNotifier {
       _error =
           e.response?.data?['message'] ??
           e.response?.data?['errors']?['email']?[0] ??
-          'Failed to send OTP';
+          currentL10n.failedToSendOtp;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -98,7 +99,7 @@ class AuthProvider with ChangeNotifier {
           e.response?.data?['message'] ??
           e.response?.data?['errors']?['otp']?[0] ??
           e.response?.data?['errors']?['email']?[0] ??
-          'OTP login failed';
+          currentL10n.otpLoginFailed;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -136,7 +137,8 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } on DioException catch (e) {
-      _error = _firstApiError(e, const ['phone']) ?? 'Failed to send OTP';
+      _error =
+          _firstApiError(e, const ['phone']) ?? currentL10n.failedToSendOtp;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -156,7 +158,9 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } on DioException catch (e) {
-      _error = _firstApiError(e, const ['otp', 'phone']) ?? 'OTP login failed';
+      _error =
+          _firstApiError(e, const ['otp', 'phone']) ??
+          currentL10n.otpLoginFailed;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -196,7 +200,7 @@ class AuthProvider with ChangeNotifier {
             'last_name',
             'email',
           ]) ??
-          'Registration failed';
+          currentL10n.registrationFailed;
       _isLoading = false;
       notifyListeners();
       return false;
@@ -235,10 +239,10 @@ class AuthProvider with ChangeNotifier {
         _error = first is List
             ? (first.isNotEmpty
                   ? first.first.toString()
-                  : 'Registration failed')
+                  : currentL10n.registrationFailed)
             : first.toString();
       } else {
-        _error = err?['message'] ?? 'Registration failed';
+        _error = err?['message'] ?? currentL10n.registrationFailed;
       }
       _isLoading = false;
       notifyListeners();
@@ -261,15 +265,13 @@ class AuthProvider with ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      _user = await _api.updateProfile(
-        name: name,
-        email: email,
-        phone: phone,
-      );
+      _user = await _api.updateProfile(name: name, email: email, phone: phone);
       notifyListeners();
       return true;
     } on DioException catch (e) {
-      _error = _firstApiError(e, const ['name', 'email', 'phone']) ?? 'Could not update profile';
+      _error =
+          _firstApiError(e, const ['name', 'email', 'phone']) ??
+          currentL10n.couldNotUpdateProfile;
       notifyListeners();
       return false;
     }
@@ -291,12 +293,13 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } on DioException catch (e) {
-      _error = _firstApiError(e, const [
+      _error =
+          _firstApiError(e, const [
             'current_password',
             'password',
             'password_confirmation',
           ]) ??
-          'Could not update password';
+          currentL10n.couldNotUpdatePassword;
       notifyListeners();
       return false;
     }

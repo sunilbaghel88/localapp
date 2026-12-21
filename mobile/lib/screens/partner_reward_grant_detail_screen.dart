@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class PartnerRewardGrantDetailScreen extends StatefulWidget {
   final int grantId;
@@ -55,6 +56,7 @@ class _PartnerRewardGrantDetailScreenState
   }
 
   static String _offlineBillSourceLabel(
+    BuildContext context,
     Map<String, dynamic>? grant,
     Map<String, dynamic>? offlineBill,
   ) {
@@ -64,10 +66,10 @@ class _PartnerRewardGrantDetailScreenState
             .trim()
             .replaceFirst(RegExp(r'^BILL-'), '');
     if (raw.isNotEmpty) {
-      return 'Order #$raw';
+      return context.l10n.orderHash(raw.toString());
     }
     final id = grant?['offline_bill_id'] ?? offlineBill?['id'] ?? '—';
-    return 'Order #OB$id';
+    return context.l10n.orderOb(id.toString());
   }
 
   static bool _isSourceNote(String notes) {
@@ -92,7 +94,10 @@ class _PartnerRewardGrantDetailScreenState
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.response?.data?.toString() ?? e.message ?? 'Failed to load';
+        _error =
+            e.response?.data?.toString() ??
+            e.message ??
+            context.l10n.failedToLoad;
         _loading = false;
       });
     } catch (e) {
@@ -110,10 +115,12 @@ class _PartnerRewardGrantDetailScreenState
     final order = grant?['order'] as Map<String, dynamic>?;
     final offlineBill = grant?['offline_bill'] as Map<String, dynamic>?;
     final title = order != null
-        ? 'Order #${grant?['order_id'] ?? order['id'] ?? '—'}'
+        ? context.l10n.orderHash(
+            grant?['order_id'] ?? order['id'] ?? '—'.toString(),
+          )
         : (offlineBill != null || grant?['offline_bill_id'] != null)
-        ? _offlineBillSourceLabel(grant, offlineBill)
-        : 'Reward grant';
+        ? _offlineBillSourceLabel(context, grant, offlineBill)
+        : context.l10n.rewardGrant;
 
     return Scaffold(
       appBar: AppBar(
@@ -135,13 +142,16 @@ class _PartnerRewardGrantDetailScreenState
                   children: [
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _load, child: const Text('Retry')),
+                    FilledButton(
+                      onPressed: _load,
+                      child: Text(context.l10n.retry),
+                    ),
                   ],
                 ),
               ),
             )
           : grant == null
-          ? const Center(child: Text('Not found'))
+          ? Center(child: Text(context.l10n.notFound))
           : _body(context, grant, order),
       bottomNavigationBar: !_loading && grant != null && order != null
           ? SafeArea(
@@ -150,7 +160,7 @@ class _PartnerRewardGrantDetailScreenState
                 child: FilledButton.icon(
                   onPressed: () => _startReorder(grant, order),
                   icon: const Icon(Icons.replay),
-                  label: const Text('Reorder'),
+                  label: Text(context.l10n.reorder),
                 ),
               ),
             )
@@ -164,9 +174,9 @@ class _PartnerRewardGrantDetailScreenState
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
     if (items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This order has no products to reorder.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.noProductsToReorder)));
       return;
     }
 
@@ -205,7 +215,8 @@ class _PartnerRewardGrantDetailScreenState
     final showNotes = notes.isNotEmpty && !_isSourceNote(notes);
     final when = _formatDate(grant['created_at']);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final isOfflineBill = order == null &&
+    final isOfflineBill =
+        order == null &&
         (grant['offline_bill'] != null || grant['offline_bill_id'] != null);
 
     return RefreshIndicator(
@@ -225,14 +236,16 @@ class _PartnerRewardGrantDetailScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '+${grant['points'] ?? 0} pts',
+                          context.l10n.ptsPlus(
+                            (grant['points'] ?? 0).toString(),
+                          ),
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         if (customerName.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(
-                            'Customer: $customerName',
+                            context.l10n.customerColon(customerName),
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
                         ],
@@ -242,7 +255,8 @@ class _PartnerRewardGrantDetailScreenState
                             if (shop != null &&
                                 (shop['name']?.toString().isNotEmpty ?? false))
                               shop['name'].toString(),
-                            if (grantedBy != null) 'By ${grantedBy['name']}',
+                            if (grantedBy != null)
+                              context.l10n.byName(grantedBy['name'].toString()),
                             if (when.isNotEmpty) when,
                           ].join(' · '),
                           style: Theme.of(
@@ -263,14 +277,16 @@ class _PartnerRewardGrantDetailScreenState
                 if (!isOfflineBill) ...[
                   const SizedBox(height: 16),
                   Text(
-                    items.isEmpty ? 'Items' : 'Items (${items.length})',
+                    items.isEmpty
+                        ? context.l10n.items
+                        : context.l10n.itemsCount(items.length),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   if (items.isEmpty)
-                    const Card(
+                    Card(
                       child: ListTile(
-                        title: Text('No products on this order.'),
+                        title: Text(context.l10n.noProductsOnThisOrder),
                       ),
                     ),
                 ],
@@ -308,7 +324,7 @@ class _PartnerRewardGrantDetailScreenState
             ),
             const SizedBox(width: 12),
             Text(
-              '× $qty',
+              context.l10n.qtyTimes(qty),
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),

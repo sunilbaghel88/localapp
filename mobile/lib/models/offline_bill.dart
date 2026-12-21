@@ -1,4 +1,5 @@
 import '../core/api_client.dart';
+import '../providers/locale_provider.dart';
 
 class OfflineBill {
   final int id;
@@ -78,7 +79,8 @@ class OfflineBill {
     );
   }
 
-  String get typeLabel => type == 'credit' ? 'Credit' : 'Debit';
+  String get typeLabel =>
+      type == 'credit' ? currentL10n.credit : currentL10n.debit;
 
   String? get orderNumberLabel {
     final value = (billNumber ?? '').trim().replaceFirst(RegExp(r'^BILL-'), '');
@@ -90,10 +92,10 @@ class OfflineBill {
 
   String? get paymentModeLabel {
     return switch (paymentMode) {
-      'cash' => 'Cash',
-      'upi' => 'UPI',
-      'online' => 'Online',
-      'cheque' => 'Cheque',
+      'cash' => currentL10n.cash,
+      'upi' => currentL10n.upi,
+      'online' => currentL10n.online,
+      'cheque' => currentL10n.cheque,
       _ => paymentMode,
     };
   }

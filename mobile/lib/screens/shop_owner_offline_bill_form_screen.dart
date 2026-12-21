@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/shop.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOfflineBillFormScreen extends StatefulWidget {
   const ShopOwnerOfflineBillFormScreen({super.key});
@@ -29,7 +30,8 @@ class _ShopOwnerOfflineBillFormScreenState
   String _type = 'debit';
   String? _paymentMode;
 
-  final TextEditingController _customerSearchController = TextEditingController();
+  final TextEditingController _customerSearchController =
+      TextEditingController();
   int? _customerId;
   String? _customerLabel;
   List<Map<String, dynamic>> _customerResults = [];
@@ -39,7 +41,8 @@ class _ShopOwnerOfflineBillFormScreenState
   int? _partnerId;
   String? _partnerLabel;
   bool _loadingPartners = false;
-  final TextEditingController _partnerSearchController = TextEditingController();
+  final TextEditingController _partnerSearchController =
+      TextEditingController();
   List<Map<String, dynamic>> _partnerResults = [];
 
   final TextEditingController _pointsController = TextEditingController();
@@ -115,7 +118,8 @@ class _ShopOwnerOfflineBillFormScreenState
         Map<String, dynamic>? match;
         if (want != null) {
           for (final e in rows) {
-            if (e['id'] == want || (e['id'] is num && (e['id'] as num).toInt() == want)) {
+            if (e['id'] == want ||
+                (e['id'] is num && (e['id'] as num).toInt() == want)) {
               match = e;
               break;
             }
@@ -215,8 +219,10 @@ class _ShopOwnerOfflineBillFormScreenState
       }
       if (data['message'] != null) return data['message'].toString();
     }
-    if (data is Map && data['message'] != null) return data['message'].toString();
-    return e.message ?? 'Request failed';
+    if (data is Map && data['message'] != null) {
+      return data['message'].toString();
+    }
+    return e.message ?? context.l10n.requestFailed;
   }
 
   void _disposeTextControllersNextFrame(Iterable<TextEditingController> ctrls) {
@@ -244,13 +250,13 @@ class _ShopOwnerOfflineBillFormScreenState
               final mobile = phone.text.trim();
               if (n.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Name is required.')),
+                  SnackBar(content: Text(context.l10n.nameIsRequired)),
                 );
                 return;
               }
               if (mobile.length < 10) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Enter a valid 10-digit mobile number.')),
+                  SnackBar(content: Text(context.l10n.enterValidMobile)),
                 );
                 return;
               }
@@ -267,17 +273,19 @@ class _ShopOwnerOfflineBillFormScreenState
                 _selectCustomer(row);
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Customer added.')),
+                  SnackBar(content: Text(context.l10n.customerAdded)),
                 );
               } on DioException catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(_apiError(e))),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(_apiError(e))));
                 }
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('$e')));
                 }
               } finally {
                 if (!dialogClosed && ctx.mounted) {
@@ -287,10 +295,12 @@ class _ShopOwnerOfflineBillFormScreenState
             }
 
             return AlertDialog(
-              title: const Text('Add new customer'),
+              title: Text(context.l10n.addNewCustomer),
               content: SingleChildScrollView(
                 child: SizedBox(
-                  width: MediaQuery.sizeOf(context).width < 560 ? double.maxFinite : 400,
+                  width: MediaQuery.sizeOf(context).width < 560
+                      ? double.maxFinite
+                      : 400,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -298,8 +308,8 @@ class _ShopOwnerOfflineBillFormScreenState
                       TextField(
                         controller: name,
                         enabled: !saving,
-                        decoration: const InputDecoration(
-                          labelText: 'Name *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.nameRequired,
                           border: OutlineInputBorder(),
                         ),
                         textCapitalization: TextCapitalization.words,
@@ -313,8 +323,8 @@ class _ShopOwnerOfflineBillFormScreenState
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(10),
                         ],
-                        decoration: const InputDecoration(
-                          labelText: 'Mobile *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.mobileRequired,
                           border: OutlineInputBorder(),
                         ),
                         onSubmitted: (_) => save(),
@@ -325,8 +335,10 @@ class _ShopOwnerOfflineBillFormScreenState
               ),
               actions: [
                 TextButton(
-                  onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: saving ? null : save,
@@ -336,7 +348,7 @@ class _ShopOwnerOfflineBillFormScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -350,9 +362,9 @@ class _ShopOwnerOfflineBillFormScreenState
   Future<void> _showAddPartnerDialog() async {
     final shopId = _shopId;
     if (shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     final name = TextEditingController();
@@ -370,13 +382,13 @@ class _ShopOwnerOfflineBillFormScreenState
               final mobile = phone.text.trim();
               if (n.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Name is required.')),
+                  SnackBar(content: Text(context.l10n.nameIsRequired)),
                 );
                 return;
               }
               if (mobile.length < 10) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Enter a valid 10-digit mobile number.')),
+                  SnackBar(content: Text(context.l10n.enterValidMobile)),
                 );
                 return;
               }
@@ -395,17 +407,19 @@ class _ShopOwnerOfflineBillFormScreenState
                 await _loadPartners(shopId, preferPartnerId: newId);
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Partner added and linked to this shop.')),
+                  SnackBar(content: Text(context.l10n.partnerAddedLinked)),
                 );
               } on DioException catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(_apiError(e))),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(_apiError(e))));
                 }
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('$e')));
                 }
               } finally {
                 if (!dialogClosed && ctx.mounted) {
@@ -415,10 +429,12 @@ class _ShopOwnerOfflineBillFormScreenState
             }
 
             return AlertDialog(
-              title: const Text('Add new partner'),
+              title: Text(context.l10n.addNewPartner),
               content: SingleChildScrollView(
                 child: SizedBox(
-                  width: MediaQuery.sizeOf(context).width < 560 ? double.maxFinite : 400,
+                  width: MediaQuery.sizeOf(context).width < 560
+                      ? double.maxFinite
+                      : 400,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,8 +442,8 @@ class _ShopOwnerOfflineBillFormScreenState
                       TextField(
                         controller: name,
                         enabled: !saving,
-                        decoration: const InputDecoration(
-                          labelText: 'Name *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.nameRequired,
                           border: OutlineInputBorder(),
                         ),
                         textCapitalization: TextCapitalization.words,
@@ -441,8 +457,8 @@ class _ShopOwnerOfflineBillFormScreenState
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(10),
                         ],
-                        decoration: const InputDecoration(
-                          labelText: 'Mobile *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.mobileRequired,
                           border: OutlineInputBorder(),
                         ),
                         onSubmitted: (_) => save(),
@@ -453,8 +469,10 @@ class _ShopOwnerOfflineBillFormScreenState
               ),
               actions: [
                 TextButton(
-                  onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: saving ? null : save,
@@ -464,7 +482,7 @@ class _ShopOwnerOfflineBillFormScreenState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -484,12 +502,12 @@ class _ShopOwnerOfflineBillFormScreenState
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(context.l10n.chooseFromGallery),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
+              title: Text(context.l10n.takeAPhoto),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
           ],
@@ -498,7 +516,11 @@ class _ShopOwnerOfflineBillFormScreenState
     );
     if (source == null) return;
     final picker = ImagePicker();
-    final x = await picker.pickImage(source: source, imageQuality: 85, maxWidth: 2048);
+    final x = await picker.pickImage(
+      source: source,
+      imageQuality: 85,
+      maxWidth: 2048,
+    );
     if (x == null) return;
     final bytes = await x.readAsBytes();
     if (!mounted) return;
@@ -519,41 +541,43 @@ class _ShopOwnerOfflineBillFormScreenState
   Future<void> _save() async {
     if (_saving) return;
     if (_shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShop)));
       return;
     }
     if (_customerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select or add a customer.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectOrAddCustomer)));
       return;
     }
     final isDebit = _type == 'debit';
     if (isDebit && _imageBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Upload the offline bill copy.')),
+        SnackBar(content: Text(context.l10n.uploadTheOfflineBillCopy)),
       );
       return;
     }
     if (!isDebit && (_paymentMode == null || _paymentMode!.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a payment mode.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectPaymentMode)));
       return;
     }
     final amount = double.tryParse(_amountController.text.trim());
     if (amount == null || amount < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid amount.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.enterValidAmount)));
       return;
     }
-    final points = isDebit ? 0 : (int.tryParse(_pointsController.text.trim()) ?? 0);
+    final points = isDebit
+        ? 0
+        : (int.tryParse(_pointsController.text.trim()) ?? 0);
     if (!isDebit && points > 0 && _partnerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a partner to grant reward points.')),
+        SnackBar(content: Text(context.l10n.selectPartnerToGrant)),
       );
       return;
     }
@@ -573,13 +597,15 @@ class _ShopOwnerOfflineBillFormScreenState
         imageFilename: isDebit ? _imageFilename : null,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Offline bill saved.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.offlineBillSaved)));
       context.pop(true);
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiError(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiError(e))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -591,279 +617,335 @@ class _ShopOwnerOfflineBillFormScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add offline bill')),
+      appBar: AppBar(title: Text(context.l10n.addOfflineBill)),
       body: _loadingShops
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton(onPressed: _loadShops, child: const Text('Retry')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _loadShops,
+                    child: Text(context.l10n.retry),
                   ),
-                )
-              : Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (_shops.length > 1) ...[
-                        DropdownButtonFormField<int>(
-                          // ignore: deprecated_member_use
-                          value: _shopId,
-                          decoration: const InputDecoration(
-                            labelText: 'Shop *',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: _shops
-                              .map((s) => DropdownMenuItem(value: s.id, child: Text(s.name)))
-                              .toList(),
-                          onChanged: (v) {
-                            setState(() => _shopId = v);
-                            _loadPartners(v);
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      DropdownButtonFormField<String>(
-                        // ignore: deprecated_member_use
-                        value: _type,
-                        decoration: const InputDecoration(
-                          labelText: 'Type *',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'debit', child: Text('Debit')),
-                          DropdownMenuItem(value: 'credit', child: Text('Credit')),
-                        ],
-                        onChanged: (v) {
-                          if (v == null) return;
-                          setState(() {
-                            _type = v;
-                            if (_type == 'credit') {
-                              _imageBytes = null;
-                              _imageFilename = null;
-                            } else {
-                              _paymentMode = null;
-                              _pointsController.clear();
-                            }
-                          });
-                        },
+                ],
+              ),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_shops.length > 1) ...[
+                    DropdownButtonFormField<int>(
+                      // ignore: deprecated_member_use
+                      value: _shopId,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shopRequired,
+                        border: OutlineInputBorder(),
                       ),
-                      if (_type == 'credit') ...[
-                        const SizedBox(height: 16),
-                        DropdownButtonFormField<String>(
-                          // ignore: deprecated_member_use
-                          value: _paymentMode,
-                          decoration: const InputDecoration(
-                            labelText: 'Mode *',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                            DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                            DropdownMenuItem(value: 'online', child: Text('Online')),
-                            DropdownMenuItem(value: 'cheque', child: Text('Cheque')),
-                          ],
-                          onChanged: (v) => setState(() => _paymentMode = v),
+                      items: _shops
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s.id,
+                              child: Text(s.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        setState(() => _shopId = v);
+                        _loadPartners(v);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  DropdownButtonFormField<String>(
+                    // ignore: deprecated_member_use
+                    value: _type,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.typeRequired,
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'debit',
+                        child: Text(context.l10n.debit),
+                      ),
+                      DropdownMenuItem(
+                        value: 'credit',
+                        child: Text(context.l10n.credit),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v == null) return;
+                      setState(() {
+                        _type = v;
+                        if (_type == 'credit') {
+                          _imageBytes = null;
+                          _imageFilename = null;
+                        } else {
+                          _paymentMode = null;
+                          _pointsController.clear();
+                        }
+                      });
+                    },
+                  ),
+                  if (_type == 'credit') ...[
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      // ignore: deprecated_member_use
+                      value: _paymentMode,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.modeRequired,
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'cash',
+                          child: Text(context.l10n.cash),
+                        ),
+                        DropdownMenuItem(
+                          value: 'upi',
+                          child: Text(context.l10n.upi),
+                        ),
+                        DropdownMenuItem(
+                          value: 'online',
+                          child: Text(context.l10n.online),
+                        ),
+                        DropdownMenuItem(
+                          value: 'cheque',
+                          child: Text(context.l10n.cheque),
                         ),
                       ],
-                      if (_type == 'debit') ...[
-                        const SizedBox(height: 16),
-                        Text('Bill copy image *', style: Theme.of(context).textTheme.titleSmall),
-                        const SizedBox(height: 8),
-                        InkWell(
-                          onTap: _pickImage,
+                      onChanged: (v) => setState(() => _paymentMode = v),
+                    ),
+                  ],
+                  if (_type == 'debit') ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.billCopyImageRequired,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: _pickImage,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Ink(
+                        height: 180,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(12),
-                          child: Ink(
-                            height: 180,
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: _imageBytes != null
-                                ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.memory(_imageBytes!, fit: BoxFit.cover, width: double.infinity),
-                                  )
-                                : const Center(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.add_photo_alternate_outlined, size: 36),
-                                        SizedBox(height: 8),
-                                        Text('Upload offline bill copy'),
-                                      ],
-                                    ),
-                                  ),
-                          ),
                         ),
-                        if (_imageBytes != null)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () => setState(() {
-                                _imageBytes = null;
-                                _imageFilename = null;
-                              }),
-                              child: const Text('Remove image'),
-                            ),
-                          ),
-                      ],
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Expanded(
-                            child: Text('Customer *', style: TextStyle(fontWeight: FontWeight.w600)),
-                          ),
-                          TextButton.icon(
-                            onPressed: _showAddCustomerDialog,
-                            icon: const Icon(Icons.person_add_outlined, size: 20),
-                            label: const Text('Add new'),
-                          ),
-                        ],
-                      ),
-                      TextField(
-                        controller: _customerSearchController,
-                        decoration: const InputDecoration(
-                          hintText: 'Name, email, or phone…',
-                          border: OutlineInputBorder(),
-                        ),
-                        onChanged: _onCustomerQueryChanged,
-                      ),
-                      if (_customerId != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            'Selected: $_customerLabel',
-                            style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                          ),
-                        ),
-                      if (_customerResults.isNotEmpty)
-                        Card(
-                          margin: const EdgeInsets.only(top: 8),
-                          child: Column(
-                            children: _customerResults.map((row) {
-                              return ListTile(
-                                title: Text(row['label'] as String? ?? ''),
-                                onTap: () => _selectCustomer(row),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Partner',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: _loadingPartners ? null : _showAddPartnerDialog,
-                            icon: const Icon(Icons.person_add_alt_1_outlined, size: 20),
-                            label: const Text('Add new'),
-                          ),
-                        ],
-                      ),
-                      if (_loadingPartners)
-                        const LinearProgressIndicator()
-                      else ...[
-                        TextField(
-                          controller: _partnerSearchController,
-                          decoration: const InputDecoration(
-                            hintText: 'Search partner name or phone…',
-                            border: OutlineInputBorder(),
-                          ),
-                          onChanged: _onPartnerQueryChanged,
-                        ),
-                        if (_partnerId != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Selected: $_partnerLabel',
-                                    style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                                  ),
+                        child: _imageBytes != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.memory(
+                                  _imageBytes!,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
                                 ),
-                                TextButton(
-                                  onPressed: () => setState(() {
-                                    _partnerId = null;
-                                    _partnerLabel = null;
-                                    _partnerSearchController.clear();
-                                    _partnerResults = [];
-                                  }),
-                                  child: const Text('Clear'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (_partnerResults.isNotEmpty)
-                          Card(
-                            margin: const EdgeInsets.only(top: 8),
-                            child: Column(
-                              children: _partnerResults.map((row) {
-                                return ListTile(
-                                  title: Text(row['label'] as String? ?? row['name'] as String? ?? ''),
-                                  onTap: () => _selectPartner(row),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                      ],
-                      if (_type == 'credit') ...[
-                        const SizedBox(height: 16),
-                        TextField(
-                          controller: _pointsController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          decoration: const InputDecoration(
-                            labelText: 'Reward points',
-                            border: OutlineInputBorder(),
-                            helperText: 'Optional. If entered, select a partner to grant them.',
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: _amountController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(
-                          labelText: 'Amount *',
-                          prefixText: '₹ ',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: _remarksController,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Remarks',
-                          border: OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _saving ? null : _save,
-                        child: _saving
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Save bill'),
+                            : Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      size: 36,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(context.l10n.uploadOfflineBillCopy),
+                                  ],
+                                ),
+                              ),
+                      ),
+                    ),
+                    if (_imageBytes != null)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => setState(() {
+                            _imageBytes = null;
+                            _imageFilename = null;
+                          }),
+                          child: Text(context.l10n.removeImage),
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.customerRequired,
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: _showAddCustomerDialog,
+                        icon: const Icon(Icons.person_add_outlined, size: 20),
+                        label: Text(context.l10n.addNew),
                       ),
                     ],
                   ),
-                ),
+                  TextField(
+                    controller: _customerSearchController,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.nameEmailOrPhone,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: _onCustomerQueryChanged,
+                  ),
+                  if (_customerId != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        context.l10n.selectedLabel(_customerLabel ?? ''),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  if (_customerResults.isNotEmpty)
+                    Card(
+                      margin: const EdgeInsets.only(top: 8),
+                      child: Column(
+                        children: _customerResults.map((row) {
+                          return ListTile(
+                            title: Text(row['label'] as String? ?? ''),
+                            onTap: () => _selectCustomer(row),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.partner,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: _loadingPartners
+                            ? null
+                            : _showAddPartnerDialog,
+                        icon: const Icon(
+                          Icons.person_add_alt_1_outlined,
+                          size: 20,
+                        ),
+                        label: Text(context.l10n.addNew),
+                      ),
+                    ],
+                  ),
+                  if (_loadingPartners)
+                    const LinearProgressIndicator()
+                  else ...[
+                    TextField(
+                      controller: _partnerSearchController,
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchPartnerHint,
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: _onPartnerQueryChanged,
+                    ),
+                    if (_partnerId != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                context.l10n.selectedLabel(_partnerLabel ?? ''),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => setState(() {
+                                _partnerId = null;
+                                _partnerLabel = null;
+                                _partnerSearchController.clear();
+                                _partnerResults = [];
+                              }),
+                              child: Text(context.l10n.clear),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (_partnerResults.isNotEmpty)
+                      Card(
+                        margin: const EdgeInsets.only(top: 8),
+                        child: Column(
+                          children: _partnerResults.map((row) {
+                            return ListTile(
+                              title: Text(
+                                row['label'] as String? ??
+                                    row['name'] as String? ??
+                                    '',
+                              ),
+                              onTap: () => _selectPartner(row),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                  ],
+                  if (_type == 'credit') ...[
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _pointsController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: context.l10n.rewardPointsLabel,
+                        border: OutlineInputBorder(),
+                        helperText: context.l10n.rewardPointsOptionalHelp,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.amountRequired,
+                      prefixText: '₹ ',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _remarksController,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.remarks,
+                      border: OutlineInputBorder(),
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(context.l10n.saveBill),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../models/offline_bill.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOfflineBillDetailScreen extends StatefulWidget {
   final int billId;
@@ -59,22 +60,20 @@ class _ShopOwnerOfflineBillDetailScreenState
     if (due <= 0) return;
 
     final money = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
-    final name = bill.customerName ?? 'this customer';
+    final name = bill.customerName ?? context.l10n.thisCustomer;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send reminder SMS?'),
-        content: Text(
-          'Send a dues reminder to $name for ${money.format(due)}?',
-        ),
+        title: Text(context.l10n.sendReminderSmsQ),
+        content: Text(context.l10n.sendDuesReminderTo(name, money.format(due))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send SMS'),
+            child: Text(context.l10n.sendSms),
           ),
         ],
       ),
@@ -94,7 +93,7 @@ class _ShopOwnerOfflineBillDetailScreenState
           content: Text(
             (message != null && message.isNotEmpty)
                 ? message
-                : 'Reminder SMS sent.',
+                : context.l10n.reminderSmsSent,
           ),
         ),
       );
@@ -124,7 +123,7 @@ class _ShopOwnerOfflineBillDetailScreenState
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    return e.message ?? 'Request failed';
+    return e.message ?? context.l10n.requestFailed;
   }
 
   Future<void> _showAssignRewardsDialog() async {
@@ -137,9 +136,9 @@ class _ShopOwnerOfflineBillDetailScreenState
     );
     if (!mounted || updated == null) return;
     setState(() => _bill = updated);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Partner and reward points saved.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.partnerAndPointsSaved)));
   }
 
   @override
@@ -152,8 +151,8 @@ class _ShopOwnerOfflineBillDetailScreenState
       appBar: AppBar(
         title: Text(
           bill?.orderNumberLabel != null
-              ? 'Order #${bill!.orderNumberLabel}'
-              : 'Offline bill',
+              ? context.l10n.orderHash(bill!.orderNumberLabel.toString())
+              : context.l10n.offlineBill,
         ),
       ),
       body: _loading && bill == null
@@ -165,12 +164,15 @@ class _ShopOwnerOfflineBillDetailScreenState
                 children: [
                   Text(_error!, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
+                  ),
                 ],
               ),
             )
           : bill == null
-          ? const Center(child: Text('Not found'))
+          ? Center(child: Text(context.l10n.notFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -201,17 +203,26 @@ class _ShopOwnerOfflineBillDetailScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (bill.orderNumberLabel != null)
-                          _row('Order number', bill.orderNumberLabel!),
-                        _row('Type', bill.typeLabel),
+                          _row(
+                            context.l10n.orderNumber,
+                            bill.orderNumberLabel!,
+                          ),
+                        _row(context.l10n.type, bill.typeLabel),
                         if (bill.paymentModeLabel != null)
-                          _row('Mode', bill.paymentModeLabel!),
-                        _row('Shop', bill.shopName ?? '—'),
-                        _row('Customer', bill.customerName ?? '—'),
+                          _row(context.l10n.mode, bill.paymentModeLabel!),
+                        _row(context.l10n.shop, bill.shopName ?? '—'),
+                        _row(context.l10n.customer, bill.customerName ?? '—'),
                         if ((bill.customerPhone ?? '').isNotEmpty)
-                          _row('Customer mobile', bill.customerPhone!),
-                        _row('Partner', bill.partnerName ?? '—'),
+                          _row(
+                            context.l10n.customerMobile,
+                            bill.customerPhone!,
+                          ),
+                        _row(context.l10n.partner, bill.partnerName ?? '—'),
                         if (bill.type == 'credit')
-                          _row('Reward points', '${bill.rewardPoints}'),
+                          _row(
+                            context.l10n.rewardPointsLabel,
+                            '${bill.rewardPoints}',
+                          ),
                         if (bill.canAssignRewards) ...[
                           const SizedBox(height: 4),
                           SizedBox(
@@ -221,26 +232,26 @@ class _ShopOwnerOfflineBillDetailScreenState
                               icon: const Icon(Icons.person_add_alt_1_outlined),
                               label: Text(
                                 bill.partnerId == null && bill.rewardPoints < 1
-                                    ? 'Assign partner & reward points'
+                                    ? context.l10n.assignPartnerAndRewardPoints
                                     : bill.partnerId == null
-                                    ? 'Assign partner'
-                                    : 'Assign reward points',
+                                    ? context.l10n.assignPartner
+                                    : context.l10n.assignRewardPoints,
                               ),
                             ),
                           ),
                           const SizedBox(height: 8),
                         ],
-                        _row('Amount', money.format(bill.amount)),
+                        _row(context.l10n.amount, money.format(bill.amount)),
                         if (bill.closingBalance != null)
                           _row(
-                            'Closing balance',
+                            context.l10n.closingBalance,
                             money.format(bill.closingBalance),
                           ),
                         if ((bill.remarks ?? '').trim().isNotEmpty)
-                          _row('Remarks', bill.remarks!.trim()),
+                          _row(context.l10n.remarks, bill.remarks!.trim()),
                         if (bill.createdAt != null)
                           _row(
-                            'Date',
+                            context.l10n.date,
                             dateFormat.format(bill.createdAt!.toLocal()),
                           ),
                         if ((bill.closingBalance ?? 0) > 0) ...[
@@ -260,7 +271,7 @@ class _ShopOwnerOfflineBillDetailScreenState
                                       ),
                                     )
                                   : const Icon(Icons.sms_outlined),
-                              label: const Text('Send dues reminder'),
+                              label: Text(context.l10n.sendDuesReminder),
                             ),
                           ),
                         ],
@@ -431,7 +442,7 @@ class _AssignOfflineBillRewardsDialogState
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    return e.message ?? 'Request failed';
+    return e.message ?? context.l10n.requestFailed;
   }
 
   Future<void> _showAddPartner() async {
@@ -449,15 +460,13 @@ class _AssignOfflineBillRewardsDialogState
               final mobile = phone.text.trim();
               if (n.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Name is required.')),
+                  SnackBar(content: Text(context.l10n.nameIsRequired)),
                 );
                 return;
               }
               if (mobile.length != 10) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Enter a 10-digit mobile number.'),
-                  ),
+                  SnackBar(content: Text(context.l10n.enter10DigitMobile)),
                 );
                 return;
               }
@@ -491,7 +500,7 @@ class _AssignOfflineBillRewardsDialogState
             }
 
             return AlertDialog(
-              title: const Text('Add new partner'),
+              title: Text(context.l10n.addNewPartner),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -499,8 +508,8 @@ class _AssignOfflineBillRewardsDialogState
                     TextField(
                       controller: name,
                       enabled: !adding,
-                      decoration: const InputDecoration(
-                        labelText: 'Name *',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.nameRequired,
                         border: OutlineInputBorder(),
                       ),
                       textCapitalization: TextCapitalization.words,
@@ -514,8 +523,8 @@ class _AssignOfflineBillRewardsDialogState
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(10),
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Mobile *',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileRequired,
                         border: OutlineInputBorder(),
                       ),
                       onSubmitted: (_) => savePartner(),
@@ -528,7 +537,7 @@ class _AssignOfflineBillRewardsDialogState
                   onPressed: adding
                       ? null
                       : () => Navigator.of(addContext).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: adding ? null : savePartner,
@@ -538,7 +547,7 @@ class _AssignOfflineBillRewardsDialogState
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -557,9 +566,7 @@ class _AssignOfflineBillRewardsDialogState
     final partnerId = _partnerId;
     if (partnerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select a partner to grant reward points.'),
-        ),
+        SnackBar(content: Text(context.l10n.selectPartnerToGrant)),
       );
       return;
     }
@@ -567,7 +574,7 @@ class _AssignOfflineBillRewardsDialogState
     if (points < 1) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Enter reward points.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.enterRewardPoints)));
       return;
     }
     setState(() => _saving = true);
@@ -595,7 +602,7 @@ class _AssignOfflineBillRewardsDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Assign partner & points'),
+      title: Text(context.l10n.assignPartnerAndPoints),
       content: SingleChildScrollView(
         child: SizedBox(
           width: MediaQuery.sizeOf(context).width < 560
@@ -607,9 +614,9 @@ class _AssignOfflineBillRewardsDialogState
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Partner *',
+                      context.l10n.partnerStar,
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -620,7 +627,7 @@ class _AssignOfflineBillRewardsDialogState
                         Icons.person_add_alt_1_outlined,
                         size: 20,
                       ),
-                      label: const Text('Add new'),
+                      label: Text(context.l10n.addNew),
                     ),
                 ],
               ),
@@ -629,7 +636,7 @@ class _AssignOfflineBillRewardsDialogState
               else if (_partnersError)
                 TextButton(
                   onPressed: () => _loadPartners(),
-                  child: const Text('Could not load partners. Retry'),
+                  child: Text(context.l10n.couldNotLoadPartnersRetry),
                 )
               else ...[
                 TextField(
@@ -637,8 +644,8 @@ class _AssignOfflineBillRewardsDialogState
                   enabled: !_partnerLocked && !_saving,
                   decoration: InputDecoration(
                     hintText: _partnerLocked
-                        ? (_partnerLabel ?? 'Selected partner')
-                        : 'Search partner name or phone…',
+                        ? (_partnerLabel ?? context.l10n.selectedPartner)
+                        : context.l10n.searchPartnerHint,
                     border: const OutlineInputBorder(),
                   ),
                   onChanged: _onPartnerQueryChanged,
@@ -647,7 +654,9 @@ class _AssignOfflineBillRewardsDialogState
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Selected: ${_partnerLabel ?? ''}',
+                      context.l10n.selectedLabel(
+                        _partnerLabel ?? ''.toString(),
+                      ),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -676,10 +685,10 @@ class _AssignOfflineBillRewardsDialogState
                 enabled: !_pointsLocked && !_saving,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Reward points *',
+                decoration: InputDecoration(
+                  labelText: context.l10n.rewardPointsRequired,
                   border: OutlineInputBorder(),
-                  helperText: 'Granted to the selected partner',
+                  helperText: context.l10n.grantedToSelectedPartner,
                 ),
               ),
             ],
@@ -689,7 +698,7 @@ class _AssignOfflineBillRewardsDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -699,7 +708,7 @@ class _AssignOfflineBillRewardsDialogState
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Save'),
+              : Text(context.l10n.save),
         ),
       ],
     );

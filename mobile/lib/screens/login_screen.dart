@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/app_brand_logo.dart';
+import '../widgets/language_switcher.dart';
 
 const _buttonGrey = Color(0xFF8E8E8E);
 
@@ -12,10 +14,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.white,
-      body: _SmsLoginBody(),
-    );
+    return const Scaffold(backgroundColor: Colors.white, body: _SmsLoginBody());
   }
 }
 
@@ -59,9 +58,9 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
     if (!mounted) return;
     if (ok) {
       setState(() => _otpRequested = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('OTP sent to your mobile number')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.otpSent)));
     }
   }
 
@@ -81,7 +80,10 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final auth = context.read<AuthProvider>();
     auth.clearError();
-    final ok = await auth.login(_emailController.text.trim(), _passwordController.text);
+    final ok = await auth.login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
     if (!mounted) return;
     if (ok) context.go('/home');
   }
@@ -115,22 +117,30 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
                 key: _formKey,
                 child: Column(
                   children: [
+                    const Align(
+                      alignment: Alignment.topRight,
+                      child: LanguageSwitcher(compact: true),
+                    ),
                     Align(
                       alignment: Alignment.topRight,
                       child: TextButton.icon(
                         onPressed: auth.isLoading
                             ? null
                             : () => setState(() {
-                                  _showPasswordLogin = !_showPasswordLogin;
-                                  auth.clearError();
-                                }),
+                                _showPasswordLogin = !_showPasswordLogin;
+                                auth.clearError();
+                              }),
                         icon: Icon(
-                          _showPasswordLogin ? Icons.sms_outlined : Icons.lock_outline,
+                          _showPasswordLogin
+                              ? Icons.sms_outlined
+                              : Icons.lock_outline,
                           size: 18,
                           color: Colors.black54,
                         ),
                         label: Text(
-                          _showPasswordLogin ? 'SMS Login' : 'Password',
+                          _showPasswordLogin
+                              ? context.l10n.smsLogin
+                              : context.l10n.password,
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -140,7 +150,10 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 32),
-                          child: AppBrandLogo(height: 120, fallbackColor: brandColor),
+                          child: AppBrandLogo(
+                            height: 120,
+                            fallbackColor: brandColor,
+                          ),
                         ),
                       ),
                     ),
@@ -152,8 +165,9 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
                                 emailController: _emailController,
                                 passwordController: _passwordController,
                                 obscurePassword: _obscurePassword,
-                                onToggleObscure: () =>
-                                    setState(() => _obscurePassword = !_obscurePassword),
+                                onToggleObscure: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                                 auth: auth,
                                 onSubmit: _submitPasswordLogin,
                               )
@@ -205,15 +219,19 @@ class _SmsLoginFields extends StatelessWidget {
       children: [
         _WhiteField(
           controller: phoneController,
-          hintText: 'Enter Mobile Number',
+          hintText: context.l10n.enterMobileNumberTitle,
           keyboardType: TextInputType.phone,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(10),
           ],
           validator: (v) {
-            if (v == null || v.trim().isEmpty) return 'Enter mobile number';
-            if (v.trim().length < 10) return 'Enter a valid 10-digit number';
+            if (v == null || v.trim().isEmpty) {
+              return context.l10n.enterMobileNumber;
+            }
+            if (v.trim().length < 10) {
+              return context.l10n.enterValid10DigitNumber;
+            }
             return null;
           },
         ),
@@ -221,15 +239,15 @@ class _SmsLoginFields extends StatelessWidget {
           const SizedBox(height: 14),
           _WhiteField(
             controller: otpController,
-            hintText: 'Enter OTP',
+            hintText: context.l10n.enterOtp,
             keyboardType: TextInputType.number,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(6),
             ],
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Enter OTP';
-              if (v.trim().length != 6) return 'OTP must be 6 digits';
+              if (v == null || v.trim().isEmpty) return context.l10n.enterOtp;
+              if (v.trim().length != 6) return context.l10n.otpMustBe6Digits;
               return null;
             },
           ),
@@ -239,29 +257,32 @@ class _SmsLoginFields extends StatelessWidget {
           Text(
             auth.error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
         const SizedBox(height: 18),
         _GreyButton(
-          label: otpRequested ? 'RESEND OTP' : 'GET OTP',
+          label: otpRequested ? context.l10n.resendOtp : context.l10n.getOtp,
           onPressed: auth.isLoading ? null : onSendOtp,
         ),
         const SizedBox(height: 12),
         if (otpRequested)
           _GreyButton(
-            label: 'VERIFY & LOGIN',
+            label: context.l10n.verifyAndLogin,
             onPressed: auth.isLoading ? null : onVerifyOtp,
             loading: auth.isLoading,
           )
         else
           _GreyButton(
-            label: 'REGISTER YOURSELF',
+            label: context.l10n.registerYourself,
             onPressed: auth.isLoading ? null : onRegister,
           ),
         const SizedBox(height: 28),
-        const Text(
-          'Welcome',
+        Text(
+          context.l10n.welcome,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,
@@ -271,8 +292,8 @@ class _SmsLoginFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Login with your mobile number',
+        Text(
+          context.l10n.loginWithMobile,
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white70, fontSize: 13),
         ),
@@ -305,36 +326,43 @@ class _PasswordLoginFields extends StatelessWidget {
       children: [
         _WhiteField(
           controller: emailController,
-          hintText: 'Email',
+          hintText: context.l10n.email,
           keyboardType: TextInputType.emailAddress,
           validator: (v) {
-            if (v == null || v.isEmpty) return 'Enter your email';
-            if (!v.contains('@')) return 'Enter a valid email';
+            if (v == null || v.isEmpty) return context.l10n.enterYourEmail;
+            if (!v.contains('@')) return context.l10n.enterValidEmail;
             return null;
           },
         ),
         const SizedBox(height: 14),
         _WhiteField(
           controller: passwordController,
-          hintText: 'Password',
+          hintText: context.l10n.password,
           obscureText: obscurePassword,
           suffix: IconButton(
-            icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.black45),
+            icon: Icon(
+              obscurePassword ? Icons.visibility_off : Icons.visibility,
+              color: Colors.black45,
+            ),
             onPressed: onToggleObscure,
           ),
-          validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null,
+          validator: (v) =>
+              (v == null || v.isEmpty) ? context.l10n.enterYourPassword : null,
         ),
         if (auth.error != null) ...[
           const SizedBox(height: 12),
           Text(
             auth.error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
         const SizedBox(height: 18),
         _GreyButton(
-          label: 'LOGIN',
+          label: context.l10n.loginCaps,
           onPressed: auth.isLoading ? null : onSubmit,
           loading: auth.isLoading,
         ),
@@ -375,13 +403,19 @@ class _WhiteField extends StatelessWidget {
         hintStyle: const TextStyle(color: Colors.black38),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
         ),
         suffixIcon: suffix,
-        errorStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        errorStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       validator: validator,
     );
@@ -409,7 +443,9 @@ class _GreyButton extends StatelessWidget {
           backgroundColor: _buttonGrey,
           foregroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
@@ -420,7 +456,10 @@ class _GreyButton extends StatelessWidget {
             ? const SizedBox(
                 height: 22,
                 width: 22,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               )
             : Text(label),
       ),
@@ -447,5 +486,6 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WavePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _WavePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

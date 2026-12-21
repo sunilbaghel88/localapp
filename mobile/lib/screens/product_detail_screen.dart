@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/eshop_price_text.dart';
+import '../l10n/l10n.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String slug;
@@ -43,7 +44,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       final data = await _api.getProduct(widget.slug);
       setState(() {
         _product = Product.fromJson(data['product'] as Map<String, dynamic>);
-        _related = (data['related_products'] as List<dynamic>?)
+        _related =
+            (data['related_products'] as List<dynamic>?)
                 ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             [];
@@ -66,33 +68,49 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (variant == null || variant.stock < 1) return;
     try {
       await _api.addToCart(variant.id, _quantity);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.addedToCart)));
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Scaffold(appBar: AppBar(title: const Text('Product')), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.product)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     if (_error != null || _product == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Product')),
+        appBar: AppBar(title: Text(context.l10n.product)),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(_error ?? 'Product not found'),
-              FilledButton(onPressed: _load, child: const Text('Retry')),
+              Text(_error ?? context.l10n.productNotFound),
+              FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
             ],
           ),
         ),
       );
     }
     final product = _product!;
-    final variant = product.variants.isEmpty ? null : product.variants[_selectedVariantIndex.clamp(0, product.variants.length - 1)];
+    final variant = product.variants.isEmpty
+        ? null
+        : product.variants[_selectedVariantIndex.clamp(
+            0,
+            product.variants.length - 1,
+          )];
     final currency = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
     final images = product.images;
     return Scaffold(
@@ -105,7 +123,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           hindiMaxLines: 1,
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.shopping_cart_outlined), onPressed: () => context.push('/cart')),
+          IconButton(
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () => context.push('/cart'),
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -119,14 +140,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     height: 300,
                     child: PageView.builder(
                       itemCount: images.length,
-                      onPageChanged: (index) => setState(() => _currentImageIndex = index),
+                      onPageChanged: (index) =>
+                          setState(() => _currentImageIndex = index),
                       itemBuilder: (context, index) {
                         final img = images[index];
                         return CachedNetworkImage(
                           imageUrl: img.fullUrl,
                           fit: BoxFit.cover,
-                          placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
-                          errorWidget: (_, _, _) => const Center(child: Icon(Icons.image_not_supported, size: 64)),
+                          placeholder: (_, _) =>
+                              const Center(child: CircularProgressIndicator()),
+                          errorWidget: (_, _, _) => const Center(
+                            child: Icon(Icons.image_not_supported, size: 64),
+                          ),
                         );
                       },
                     ),
@@ -146,7 +171,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             shape: BoxShape.circle,
                             color: isActive
                                 ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                                : Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.3),
                           ),
                         );
                       }),
@@ -158,11 +185,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 imageUrl: product.imageUrl!,
                 height: 300,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => const SizedBox(height: 300, child: Center(child: CircularProgressIndicator())),
-                errorWidget: (_, _, _) => const SizedBox(height: 300, child: Center(child: Icon(Icons.image_not_supported, size: 64))),
+                placeholder: (_, _) => const SizedBox(
+                  height: 300,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                errorWidget: (_, _, _) => const SizedBox(
+                  height: 300,
+                  child: Center(
+                    child: Icon(Icons.image_not_supported, size: 64),
+                  ),
+                ),
               )
             else
-              const SizedBox(height: 300, child: Center(child: Icon(Icons.image_not_supported, size: 64))),
+              const SizedBox(
+                height: 300,
+                child: Center(child: Icon(Icons.image_not_supported, size: 64)),
+              ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -172,9 +210,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     Text(
                       (product.brand ?? '').trim(),
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                            letterSpacing: 0.8,
-                          ),
+                        color: Theme.of(context).colorScheme.outline,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ProductNameText(
                     product.name,
@@ -186,8 +224,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     Text(
                       product.category!.name,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
                     ),
                   const SizedBox(height: 12),
                   if (variant != null) ...[
@@ -197,7 +235,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       compareAt: variant.hasDiscount
                           ? currency.format(variant.compareAtPrice!)
                           : null,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                       compareStyle: TextStyle(
                         decoration: TextDecoration.lineThrough,
                         color: Theme.of(context).colorScheme.outline,
@@ -205,32 +245,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     if (product.variants.length > 1) ...[
-                      Text('Variant', style: Theme.of(context).textTheme.titleSmall),
+                      Text(
+                        context.l10n.variant,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 4),
                       Wrap(
                         spacing: 8,
-                        children: List.generate(product.variants.length, (int i) {
+                        children: List.generate(product.variants.length, (
+                          int i,
+                        ) {
                           final v = product.variants[i];
                           return ChoiceChip(
-                            label: Text(v.name ?? 'Option ${i + 1}'),
+                            label: Text(
+                              v.name ?? context.l10n.optionNumber(i + 1),
+                            ),
                             selected: _selectedVariantIndex == i,
-                            onSelected: (selected) => setState(() => _selectedVariantIndex = i),
+                            onSelected: (selected) =>
+                                setState(() => _selectedVariantIndex = i),
                           );
                         }),
                       ),
                       const SizedBox(height: 12),
                     ],
-                    Text('Stock: ${variant.stock}', style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      context.l10n.stockColon(variant.stock.toString()),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Text('Quantity', style: Theme.of(context).textTheme.titleSmall),
+                        Text(
+                          context.l10n.quantity,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                         const SizedBox(width: 16),
-                        IconButton.filledTonal(icon: const Icon(Icons.remove), onPressed: _quantity > 1 ? () => setState(() => _quantity--) : null),
-                        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('$_quantity')),
+                        IconButton.filledTonal(
+                          icon: const Icon(Icons.remove),
+                          onPressed: _quantity > 1
+                              ? () => setState(() => _quantity--)
+                              : null,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text('$_quantity'),
+                        ),
                         IconButton.filledTonal(
                           icon: const Icon(Icons.add),
-                          onPressed: _quantity < variant.stock ? () => setState(() => _quantity++) : null,
+                          onPressed: _quantity < variant.stock
+                              ? () => setState(() => _quantity++)
+                              : null,
                         ),
                       ],
                     ),
@@ -239,13 +303,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       width: double.infinity,
                       child: FilledButton(
                         onPressed: variant.stock > 0 ? _addToCart : null,
-                        child: Text(variant.stock > 0 ? 'Add to Cart' : 'Out of Stock'),
+                        child: Text(
+                          variant.stock > 0
+                              ? context.l10n.addToCart
+                              : context.l10n.outOfStockCaps,
+                        ),
                       ),
                     ),
                   ],
-                  if (product.description != null && product.description!.isNotEmpty) ...[
+                  if (product.description != null &&
+                      product.description!.isNotEmpty) ...[
                     const SizedBox(height: 24),
-                    Text('Description', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      context.l10n.description,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 4),
                     Text(product.description!),
                   ],
@@ -256,7 +328,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               const Divider(),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Related Products', style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  context.l10n.relatedProducts,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               SizedBox(
                 height: 228,
@@ -268,20 +343,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   itemBuilder: (context, i) {
                     final p = _related[i];
                     final v = p.lowestPriceVariant;
-                    final brand = (p.brand ?? '').trim().isEmpty ? null : p.brand!.trim();
+                    final brand = (p.brand ?? '').trim().isEmpty
+                        ? null
+                        : p.brand!.trim();
                     return SizedBox(
                       width: 140,
                       child: Card(
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
-                          onTap: () => context.pushReplacement('/products/${p.slug}'),
+                          onTap: () =>
+                              context.pushReplacement('/products/${p.slug}'),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (p.imageUrl != null)
-                                CachedNetworkImage(imageUrl: p.imageUrl!, height: 100, fit: BoxFit.cover)
+                                CachedNetworkImage(
+                                  imageUrl: p.imageUrl!,
+                                  height: 100,
+                                  fit: BoxFit.cover,
+                                )
                               else
-                                const SizedBox(height: 100, child: Center(child: Icon(Icons.image))),
+                                const SizedBox(
+                                  height: 100,
+                                  child: Center(child: Icon(Icons.image)),
+                                ),
                               Padding(
                                 padding: const EdgeInsets.all(8),
                                 child: Column(
@@ -292,8 +377,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                         brand,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                              color: Theme.of(context).colorScheme.outline,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall
+                                            ?.copyWith(
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.outline,
                                               letterSpacing: 0.6,
                                             ),
                                       ),
@@ -308,7 +398,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       EshopPriceText(
                                         visible: p.priceVisibleOnEshop,
                                         price: '₹${v.price.toStringAsFixed(2)}',
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
                                       ),
                                   ],
                                 ),

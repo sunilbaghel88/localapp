@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/purchase_invoice.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerPurchaseDetailScreen extends StatefulWidget {
   final int invoiceId;
@@ -37,8 +38,9 @@ class _ShopOwnerPurchaseDetailScreenState
     try {
       final data = await _api.getPurchaseInvoice(widget.invoiceId);
       final raw = data['invoice'];
+      if (!mounted) return;
       if (raw is! Map) {
-        throw Exception('Invoice not found');
+        throw Exception(context.l10n.invoiceNotFound);
       }
       final invoice = PurchaseInvoice.fromJson(Map<String, dynamic>.from(raw));
       if (!mounted) return;
@@ -61,71 +63,72 @@ class _ShopOwnerPurchaseDetailScreenState
     final dateFormat = DateFormat('dd MMM yyyy');
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(invoice?.title ?? 'Purchase'),
-      ),
+      appBar: AppBar(title: Text(invoice?.title ?? context.l10n.purchase)),
       body: _loading && invoice == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null && invoice == null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton(onPressed: _load, child: const Text('Retry')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
                   ),
-                )
-              : invoice == null
-                  ? const Center(child: Text('Not found'))
-                  : ListView(
-                      padding: const EdgeInsets.all(16),
+                ],
+              ),
+            )
+          : invoice == null
+          ? Center(child: Text(context.l10n.notFound))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  context.l10n.invoice,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
                       children: [
-                        Text(
-                          'Invoice',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        _DetailRow(
+                          label: context.l10n.supplier,
+                          value: _text(invoice.supplierName),
                         ),
-                        const SizedBox(height: 8),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              children: [
-                                _DetailRow(
-                                  label: 'Supplier',
-                                  value: _text(invoice.supplierName),
-                                ),
-                                _DetailRow(
-                                  label: 'GSTIN',
-                                  value: _text(invoice.supplierGstin),
-                                ),
-                                _DetailRow(
-                                  label: 'Invoice no.',
-                                  value: _text(invoice.invoiceNumber),
-                                ),
-                                _DetailRow(
-                                  label: 'Invoice date',
-                                  value: invoice.invoiceDate == null
-                                      ? '—'
-                                      : dateFormat.format(invoice.invoiceDate!),
-                                ),
-                              ],
-                            ),
-                          ),
+                        _DetailRow(
+                          label: context.l10n.gstin,
+                          value: _text(invoice.supplierGstin),
                         ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'Line items',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        _DetailRow(
+                          label: context.l10n.invoiceNo,
+                          value: _text(invoice.invoiceNumber),
                         ),
-                        const SizedBox(height: 8),
-                        if (invoice.items.isEmpty)
-                          const Text('No line items')
-                        else
-                          ...invoice.items.map(_itemCard),
+                        _DetailRow(
+                          label: context.l10n.invoiceDate,
+                          value: invoice.invoiceDate == null
+                              ? '—'
+                              : dateFormat.format(invoice.invoiceDate!),
+                        ),
                       ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.lineItems,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                if (invoice.items.isEmpty)
+                  Text(context.l10n.noLineItems)
+                else
+                  ...invoice.items.map(_itemCard),
+              ],
+            ),
     );
   }
 
@@ -151,25 +154,43 @@ class _ShopOwnerPurchaseDetailScreenState
               Text(variant, style: Theme.of(context).textTheme.bodySmall),
             ],
             const SizedBox(height: 8),
-            _DetailRow(label: 'HSN', value: _text(item.hsnCode)),
-            _DetailRow(label: 'Qty', value: qty),
-            _DetailRow(label: 'List price', value: _money(item.listPrice)),
+            _DetailRow(label: context.l10n.hsn, value: _text(item.hsnCode)),
+            _DetailRow(label: context.l10n.qty, value: qty),
             _DetailRow(
-              label: 'Discount',
+              label: context.l10n.listPrice,
+              value: _money(item.listPrice),
+            ),
+            _DetailRow(
+              label: context.l10n.discount,
               value: '${item.discountPercent.toStringAsFixed(2)}%',
             ),
-            _DetailRow(label: 'Last purchase', value: _money(item.costPrice)),
-            _DetailRow(label: 'Sale', value: _money(item.sellingPrice)),
-            _DetailRow(label: 'CGST', value: _money(item.cgstAmount)),
-            _DetailRow(label: 'SGST', value: _money(item.sgstAmount)),
-            _DetailRow(label: 'IGST', value: _money(item.igstAmount)),
+            _DetailRow(
+              label: context.l10n.lastPurchase,
+              value: _money(item.costPrice),
+            ),
+            _DetailRow(
+              label: context.l10n.sale,
+              value: _money(item.sellingPrice),
+            ),
+            _DetailRow(
+              label: context.l10n.cgst,
+              value: _money(item.cgstAmount),
+            ),
+            _DetailRow(
+              label: context.l10n.sgst,
+              value: _money(item.sgstAmount),
+            ),
+            _DetailRow(
+              label: context.l10n.igst,
+              value: _money(item.igstAmount),
+            ),
             if (item.productId != null)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
                   onPressed: () =>
                       context.push('/owner/products/${item.productId}'),
-                  child: const Text('Open product'),
+                  child: Text(context.l10n.openProduct),
                 ),
               ),
           ],
@@ -202,7 +223,10 @@ class _DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: style?.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              style: style?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
           Expanded(child: Text(value, style: style)),
         ],

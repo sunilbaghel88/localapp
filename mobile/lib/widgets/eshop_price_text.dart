@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// Customer-facing e-shop price. Hidden prices show a placeholder.
 class EshopPriceText extends StatelessWidget {
-  static const placeholder = 'At the time of order';
+  static String placeholder(BuildContext context) =>
+      context.l10n.atTheTimeOfOrder;
 
   const EshopPriceText({
     super.key,
@@ -24,7 +27,7 @@ class EshopPriceText extends StatelessWidget {
     final resolvedStyle = style ?? const TextStyle(fontWeight: FontWeight.bold);
     if (!visible) {
       return Text(
-        placeholder,
+        placeholder(context),
         style: resolvedStyle,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,

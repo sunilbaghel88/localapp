@@ -2,14 +2,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/api_client.dart';
+import '../l10n/l10n.dart';
 import '../providers/branding_provider.dart';
 
 class AppBrandLogo extends StatelessWidget {
-  const AppBrandLogo({
-    super.key,
-    this.height = 120,
-    this.fallbackColor,
-  });
+  const AppBrandLogo({super.key, this.height = 120, this.fallbackColor});
 
   final double height;
   final Color? fallbackColor;
@@ -72,11 +69,7 @@ class AppBrandLogo extends StatelessWidget {
 }
 
 class _FallbackLogo extends StatelessWidget {
-  const _FallbackLogo({
-    required this.color,
-    this.appName,
-    this.tagline,
-  });
+  const _FallbackLogo({required this.color, this.appName, this.tagline});
 
   final Color color;
   final String? appName;
@@ -84,8 +77,12 @@ class _FallbackLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = (appName == null || appName!.trim().isEmpty) ? 'LOCALAPP' : appName!.trim().toUpperCase();
-    final line = (tagline == null || tagline!.trim().isEmpty) ? 'LOYALTY PROGRAM' : tagline!.trim().toUpperCase();
+    final name = (appName == null || appName!.trim().isEmpty)
+        ? context.l10n.localappCaps
+        : appName!.trim().toUpperCase();
+    final line = (tagline == null || tagline!.trim().isEmpty)
+        ? context.l10n.loyaltyProgram
+        : tagline!.trim().toUpperCase();
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../models/shop.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class MeetingFormScreen extends StatefulWidget {
   const MeetingFormScreen({super.key});
@@ -93,16 +94,16 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
     if (_saving) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShop)));
       return;
     }
     final startsAt = _startsAt;
     if (startsAt == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select date and time.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectDateAndTime)));
       return;
     }
 
@@ -116,9 +117,9 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
         startsAt: startsAt,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Meeting saved. SMS sent to partners.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.meetingSavedSms)));
       context.pop(true);
     } on DioException catch (e) {
       if (!mounted) return;
@@ -145,19 +146,23 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
       }
       if (data['message'] != null) return data['message'].toString();
     }
-    if (data is Map && data['message'] != null) return data['message'].toString();
-    return e.message ?? 'Request failed';
+    if (data is Map && data['message'] != null) {
+      return data['message'].toString();
+    }
+    return e.message ?? context.l10n.requestFailed;
   }
 
   @override
   Widget build(BuildContext context) {
     final dateLabel = _date == null
-        ? 'Select date'
+        ? context.l10n.selectDate
         : DateFormat('dd MMM yyyy').format(_date!);
-    final timeLabel = _time == null ? 'Select time' : _time!.format(context);
+    final timeLabel = _time == null
+        ? context.l10n.selectTime
+        : _time!.format(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New meeting')),
+      appBar: AppBar(title: Text(context.l10n.newMeeting)),
       body: _loadingShops
           ? const Center(child: CircularProgressIndicator())
           : Form(
@@ -166,7 +171,12 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   if (_error != null) ...[
-                    Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                   ],
                   DropdownButtonFormField<int>(
@@ -181,20 +191,21 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                         )
                         .toList(),
                     onChanged: (v) => setState(() => _shopId = v),
-                    decoration: const InputDecoration(
-                      labelText: 'Shop *',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopRequired,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _titleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Title *',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.titleRequired,
                       border: OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? context.l10n.enterTitle
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -219,8 +230,8 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(
-                      labelText: 'Location',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.location,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -229,13 +240,14 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                     controller: _detailsController,
                     minLines: 4,
                     maxLines: 8,
-                    decoration: const InputDecoration(
-                      labelText: 'Details *',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.detailsRequired,
                       border: OutlineInputBorder(),
                       alignLabelWithHint: true,
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Enter meeting details' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? context.l10n.enterMeetingDetails
+                        : null,
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
@@ -246,7 +258,7 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Save meeting'),
+                        : Text(context.l10n.saveMeeting),
                   ),
                 ],
               ),

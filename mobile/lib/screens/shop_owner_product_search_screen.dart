@@ -11,6 +11,7 @@ import '../models/product.dart';
 import '../models/product_variant.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 const _purchaseBlue = Color(0xFF1565C0);
 const _sellGreen = Color(0xFF2E7D32);
@@ -191,7 +192,7 @@ class _ShopOwnerProductSearchScreenState
                 ),
               ),
               ListTile(
-                title: const Text('All'),
+                title: Text(context.l10n.all),
                 trailing: selected == null ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(ctx, '__clear__'),
               ),
@@ -236,18 +237,18 @@ class _ShopOwnerProductSearchScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ListTile(
+                  ListTile(
                     title: Text(
-                      'Filter',
+                      context.l10n.filter,
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  option('All stock', null),
-                  option('In stock', 'in'),
-                  option('Low stock', 'low'),
-                  option('Out of stock', 'out'),
+                  option(context.l10n.allStock, null),
+                  option(context.l10n.inStock, 'in'),
+                  option(context.l10n.lowStock, 'low'),
+                  option(context.l10n.outOfStock, 'out'),
                   SwitchListTile(
-                    title: const Text('Recently added (14 days)'),
+                    title: Text(context.l10n.recentlyAdded14),
                     value: recent,
                     onChanged: (v) => setSheet(() => recent = v),
                   ),
@@ -261,12 +262,12 @@ class _ShopOwnerProductSearchScreenState
                             recent = false;
                             Navigator.pop(ctx, true);
                           },
-                          child: const Text('Clear'),
+                          child: Text(context.l10n.clear),
                         ),
                         const Spacer(),
                         FilledButton(
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Apply'),
+                          child: Text(context.l10n.apply),
                         ),
                       ],
                     ),
@@ -287,56 +288,56 @@ class _ShopOwnerProductSearchScreenState
     }
   }
 
-  String get _categoryLabel => _selectedCategory?.name ?? 'Category';
+  String get _categoryLabel => _selectedCategory?.name ?? context.l10n.category;
   String get _subcategoryLabel {
     for (final c in _subcategories) {
       if (c.id == _subcategoryId) return c.name;
     }
-    return 'Sub Category';
+    return context.l10n.subCategory;
   }
 
   String get _brandLabel {
     for (final b in _brands) {
       if (b.id == _brandId) return b.name;
     }
-    return 'Brand';
+    return context.l10n.brand;
   }
 
   String get _filterLabel {
-    if (_recent && _stock != null) return 'Filtered';
-    if (_recent) return 'Recent';
+    if (_recent && _stock != null) return context.l10n.filtered;
+    if (_recent) return context.l10n.recent;
     switch (_stock) {
       case 'in':
-        return 'In stock';
+        return context.l10n.inStock;
       case 'low':
-        return 'Low stock';
+        return context.l10n.lowStock;
       case 'out':
-        return 'Out of stock';
+        return context.l10n.outOfStock;
       default:
-        return 'Filter';
+        return context.l10n.filter;
     }
   }
 
   String get _sortLabel {
     switch (_sort) {
       case 'brand':
-        return 'Brand';
+        return context.l10n.brand;
       case 'category':
-        return 'Category';
+        return context.l10n.category;
       case 'purchase_high':
-        return 'Purchase ↓';
+        return context.l10n.purchaseHigh;
       case 'purchase_low':
-        return 'Purchase ↑';
+        return context.l10n.purchaseLow;
       case 'sell_high':
-        return 'Sell ↓';
+        return context.l10n.sellHigh;
       case 'sell_low':
-        return 'Sell ↑';
+        return context.l10n.sellLow;
       case 'stock':
-        return 'Stock';
+        return context.l10n.stock;
       case 'latest':
-        return 'Newest';
+        return context.l10n.newest;
       default:
-        return 'Name';
+        return context.l10n.name;
     }
   }
 
@@ -344,7 +345,7 @@ class _ShopOwnerProductSearchScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Products Search'),
+        title: Text(context.l10n.productsSearch),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -370,7 +371,7 @@ class _ShopOwnerProductSearchScreenState
               },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search products... (Name, Brand, etc.)',
+                hintText: context.l10n.searchProductsHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -400,7 +401,7 @@ class _ShopOwnerProductSearchScreenState
                   label: _categoryLabel,
                   selected: _categoryId != null,
                   onTap: () => _pickFromList<Category>(
-                    title: 'Category',
+                    title: context.l10n.category,
                     items: _categories,
                     label: (c) => c.name,
                     selected: _selectedCategory,
@@ -421,13 +422,13 @@ class _ShopOwnerProductSearchScreenState
                   onTap: _subcategories.isEmpty
                       ? () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Select a category first.'),
+                            SnackBar(
+                              content: Text(context.l10n.selectCategoryFirst),
                             ),
                           );
                         }
                       : () => _pickFromList<Category>(
-                          title: 'Sub Category',
+                          title: context.l10n.subCategory,
                           items: _subcategories,
                           label: (c) => c.name,
                           selected: _subcategories
@@ -445,7 +446,7 @@ class _ShopOwnerProductSearchScreenState
                   label: _brandLabel,
                   selected: _brandId != null,
                   onTap: () => _pickFromList<Brand>(
-                    title: 'Brand',
+                    title: context.l10n.brand,
                     items: _brands,
                     label: (b) => b.name,
                     selected: _brands
@@ -482,8 +483,8 @@ class _ShopOwnerProductSearchScreenState
                               setState(() => _showPurchaseRate = v ?? true),
                           visualDensity: VisualDensity.compact,
                         ),
-                        const Text(
-                          'Purchase Rate',
+                        Text(
+                          context.l10n.purchaseRate,
                           style: TextStyle(
                             color: _purchaseBlue,
                             fontWeight: FontWeight.w600,
@@ -495,8 +496,8 @@ class _ShopOwnerProductSearchScreenState
                               setState(() => _showSellRate = v ?? true),
                           visualDensity: VisualDensity.compact,
                         ),
-                        const Text(
-                          'Sell Rate',
+                        Text(
+                          context.l10n.sellRate,
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -508,33 +509,48 @@ class _ShopOwnerProductSearchScreenState
                     setState(() => _sort = v);
                     _load();
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'name', child: Text('Name')),
-                    PopupMenuItem(value: 'brand', child: Text('Brand')),
-                    PopupMenuItem(value: 'category', child: Text('Category')),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'name',
+                      child: Text(context.l10n.name),
+                    ),
+                    PopupMenuItem(
+                      value: 'brand',
+                      child: Text(context.l10n.brand),
+                    ),
+                    PopupMenuItem(
+                      value: 'category',
+                      child: Text(context.l10n.category),
+                    ),
                     PopupMenuItem(
                       value: 'purchase_high',
-                      child: Text('Highest purchase'),
+                      child: Text(context.l10n.highestPurchase),
                     ),
                     PopupMenuItem(
                       value: 'purchase_low',
-                      child: Text('Lowest purchase'),
+                      child: Text(context.l10n.lowestPurchase),
                     ),
                     PopupMenuItem(
                       value: 'sell_high',
-                      child: Text('Highest sell'),
+                      child: Text(context.l10n.highestSell),
                     ),
                     PopupMenuItem(
                       value: 'sell_low',
-                      child: Text('Lowest sell'),
+                      child: Text(context.l10n.lowestSell),
                     ),
-                    PopupMenuItem(value: 'stock', child: Text('Stock')),
-                    PopupMenuItem(value: 'latest', child: Text('Newest')),
+                    PopupMenuItem(
+                      value: 'stock',
+                      child: Text(context.l10n.stock),
+                    ),
+                    PopupMenuItem(
+                      value: 'latest',
+                      child: Text(context.l10n.newest),
+                    ),
                   ],
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      'Sort By: $_sortLabel',
+                      context.l10n.sortBy(_sortLabel),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -560,14 +576,14 @@ class _ShopOwnerProductSearchScreenState
               child: Row(
                 children: [
                   Text(
-                    'Total Products : $_total',
+                    context.l10n.totalProducts(_total),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
                   OutlinedButton.icon(
                     onPressed: _loading ? null : () => _load(),
                     icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Refresh'),
+                    label: Text(context.l10n.refresh),
                   ),
                 ],
               ),
@@ -589,13 +605,16 @@ class _ShopOwnerProductSearchScreenState
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => _load(), child: const Text('Retry')),
+            FilledButton(
+              onPressed: () => _load(),
+              child: Text(context.l10n.retry),
+            ),
           ],
         ),
       );
     }
     if (_products.isEmpty) {
-      return const Center(child: Text('No products match your search'));
+      return Center(child: Text(context.l10n.noProductsMatchSearch));
     }
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
@@ -673,16 +692,23 @@ class _TableHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          Expanded(flex: 5, child: Text('Product Details', style: style)),
+          Expanded(
+            flex: 5,
+            child: Text(context.l10n.productDetails, style: style),
+          ),
           SizedBox(
             width: 64,
-            child: Text('Qty', textAlign: TextAlign.center, style: style),
+            child: Text(
+              context.l10n.qty,
+              textAlign: TextAlign.center,
+              style: style,
+            ),
           ),
           if (showPurchase)
             SizedBox(
               width: 86,
               child: Text(
-                'Purchase Rate\n(₹)',
+                context.l10n.purchaseRateWithRs,
                 textAlign: TextAlign.right,
                 style: style,
               ),
@@ -691,7 +717,7 @@ class _TableHeader extends StatelessWidget {
             SizedBox(
               width: 78,
               child: Text(
-                'Sell Rate\n(₹)',
+                context.l10n.sellRateWithRs,
                 textAlign: TextAlign.right,
                 style: style,
               ),
@@ -758,9 +784,13 @@ class _ProductGroup extends StatelessWidget {
                         hindi: product.nameHi,
                         maxLines: 2,
                       ),
-                      if (brand.isNotEmpty) Text('Brand: $brand', style: small),
+                      if (brand.isNotEmpty)
+                        Text(context.l10n.brandColon(brand), style: small),
                       if ((categoryName ?? '').isNotEmpty)
-                        Text('Category: $categoryName', style: small),
+                        Text(
+                          context.l10n.categoryColon(categoryName ?? ''),
+                          style: small,
+                        ),
                     ],
                   ),
                 ),
@@ -769,9 +799,9 @@ class _ProductGroup extends StatelessWidget {
             const SizedBox(height: 8),
             if (variants.isEmpty)
               _VariantLine(
-                label: 'No variants',
+                label: context.l10n.noVariants,
                 qty: product.totalStock,
-                unit: 'Pcs',
+                unit: context.l10n.pcs,
                 cost: null,
                 sell: null,
                 money: money,
@@ -783,7 +813,11 @@ class _ProductGroup extends StatelessWidget {
               for (var i = 0; i < variants.length; i++) ...[
                 if (i > 0) const SizedBox(height: 6),
                 _VariantLine(
-                  label: _variantLabel(variants[i], variants.length > 1),
+                  label: _variantLabel(
+                    context,
+                    variants[i],
+                    variants.length > 1,
+                  ),
                   qty: variants[i].stock,
                   unit: variants[i].unit,
                   cost: variants[i].costPrice,
@@ -800,10 +834,14 @@ class _ProductGroup extends StatelessWidget {
     );
   }
 
-  static String _variantLabel(ProductVariant variant, bool multiple) {
+  static String _variantLabel(
+    BuildContext context,
+    ProductVariant variant,
+    bool multiple,
+  ) {
     final name = variant.displayName;
     if (name.isNotEmpty) return name;
-    return multiple ? 'Variant' : 'Stock';
+    return multiple ? context.l10n.variant : context.l10n.stock;
   }
 }
 
@@ -846,7 +884,7 @@ class _VariantLine extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(left: 60),
             child: Text(
-              inactive ? '$label · Inactive' : label,
+              inactive ? context.l10n.labelInactive(label) : label,
               style: labelStyle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

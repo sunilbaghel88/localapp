@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../models/category.dart';
 import '../models/shop.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerImportInvoiceScreen extends StatefulWidget {
   const ShopOwnerImportInvoiceScreen({super.key});
@@ -140,11 +141,9 @@ class _ShopOwnerImportInvoiceScreenState
     final file = result.files.single;
     if (file.bytes == null || file.bytes!.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not read that PDF. Try another file.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotReadPdf)));
       return;
     }
     setState(() {
@@ -161,12 +160,12 @@ class _ShopOwnerImportInvoiceScreenState
     if (shopId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select a shop first.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     if (bytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Upload a purchase invoice PDF first.')),
+        SnackBar(content: Text(context.l10n.uploadInvoicePdfFirst)),
       );
       return;
     }
@@ -207,9 +206,7 @@ class _ShopOwnerImportInvoiceScreenState
       });
       if (_lines.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No products were found on this invoice.'),
-          ),
+          SnackBar(content: Text(context.l10n.noProductsOnInvoice)),
         );
       }
     } on DioException catch (e) {
@@ -278,20 +275,18 @@ class _ShopOwnerImportInvoiceScreenState
     if (shopId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select a shop first.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     if (categoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select a category for the new products.'),
-        ),
+        SnackBar(content: Text(context.l10n.selectCategoryForNew)),
       );
       return;
     }
     if (selected.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one product to create.')),
+        SnackBar(content: Text(context.l10n.selectAtLeastOneProduct)),
       );
       return;
     }
@@ -324,8 +319,8 @@ class _ShopOwnerImportInvoiceScreenState
         SnackBar(
           content: Text(
             skipped > 0
-                ? 'Created $created products. Skipped $skipped duplicates.'
-                : 'Created $created products.',
+                ? context.l10n.createdSkipped(created, skipped)
+                : context.l10n.createdProducts(created),
           ),
         ),
       );
@@ -363,7 +358,7 @@ class _ShopOwnerImportInvoiceScreenState
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    return e.message ?? 'Request failed';
+    return e.message ?? context.l10n.requestFailed;
   }
 
   void _fillHeader(Map<String, dynamic> data) {
@@ -414,18 +409,15 @@ class _ShopOwnerImportInvoiceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Import from invoice')),
+      appBar: AppBar(title: Text(context.l10n.importFromInvoice)),
       body: _loadingMeta
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                if (_shops.isEmpty)
-                  const Text(
-                    'No shop found for this account. Create a shop in admin first.',
-                  ),
+                if (_shops.isEmpty) Text(context.l10n.noShopCreateAdmin),
                 Text(
-                  'Upload a purchase invoice PDF. Matching sizes of the same item are grouped as one product with variants. Set selling prices, then create them together.',
+                  context.l10n.uploadInvoiceHelp,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -435,8 +427,8 @@ class _ShopOwnerImportInvoiceScreenState
                   DropdownButtonFormField<int>(
                     // ignore: deprecated_member_use
                     value: _shopId,
-                    decoration: const InputDecoration(
-                      labelText: 'Shop',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shop,
                       border: OutlineInputBorder(),
                     ),
                     items: _shops
@@ -452,12 +444,12 @@ class _ShopOwnerImportInvoiceScreenState
                         : (v) => setState(() => _shopId = v),
                   )
                 else if (_shops.isNotEmpty)
-                  Text('Shop: ${_shops.first.name}'),
+                  Text(context.l10n.shopColon(_shops.first.name.toString())),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _extracting ? null : _pickPdf,
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: Text(_fileName ?? 'Choose PDF invoice'),
+                  label: Text(_fileName ?? context.l10n.choosePdfInvoice),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -470,7 +462,9 @@ class _ShopOwnerImportInvoiceScreenState
                         )
                       : const Icon(Icons.auto_awesome),
                   label: Text(
-                    _extracting ? 'Reading invoice…' : 'Extract products',
+                    _extracting
+                        ? context.l10n.readingInvoice
+                        : context.l10n.extractProducts,
                   ),
                 ),
                 if (_error != null) ...[
@@ -485,19 +479,19 @@ class _ShopOwnerImportInvoiceScreenState
                 if (_lines.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   Text(
-                    'Invoice details',
+                    context.l10n.invoiceDetails,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Correct anything the AI misread. These stay on the purchase record, not on the storefront product.',
+                    context.l10n.correctAiMisread,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _supplierController,
-                    decoration: const InputDecoration(
-                      labelText: 'Supplier name',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.supplierName,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -505,16 +499,16 @@ class _ShopOwnerImportInvoiceScreenState
                   TextField(
                     controller: _gstinController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Supplier GSTIN',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.supplierGstin,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _invoiceNumberController,
-                    decoration: const InputDecoration(
-                      labelText: 'Invoice no.',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.invoiceNo,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -522,8 +516,8 @@ class _ShopOwnerImportInvoiceScreenState
                   TextField(
                     controller: _invoiceDateController,
                     readOnly: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Invoice date',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.invoiceDate,
                       border: OutlineInputBorder(),
                       suffixIcon: Icon(Icons.calendar_today_outlined),
                     ),
@@ -533,8 +527,8 @@ class _ShopOwnerImportInvoiceScreenState
                   DropdownButtonFormField<int>(
                     // ignore: deprecated_member_use
                     value: _parentCategoryId,
-                    decoration: const InputDecoration(
-                      labelText: 'Category',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.category,
                       border: OutlineInputBorder(),
                     ),
                     items: _categories
@@ -560,8 +554,8 @@ class _ShopOwnerImportInvoiceScreenState
                     DropdownButtonFormField<int>(
                       // ignore: deprecated_member_use
                       value: _categoryId,
-                      decoration: const InputDecoration(
-                        labelText: 'Subcategory',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.subcategory,
                         border: OutlineInputBorder(),
                       ),
                       items: _subcategories
@@ -579,21 +573,23 @@ class _ShopOwnerImportInvoiceScreenState
                   DropdownButtonFormField<String>(
                     // ignore: deprecated_member_use
                     value: _status,
-                    decoration: const InputDecoration(
-                      labelText: 'Product status for all',
-                      helperText:
-                          'Published products appear in the store. You can change any product below.',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.productStatusForAll,
+                      helperText: context.l10n.publishedProductsHelp,
                       border: OutlineInputBorder(),
                     ),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: 'published',
-                        child: Text('Published'),
+                        child: Text(context.l10n.published),
                       ),
-                      DropdownMenuItem(value: 'draft', child: Text('Draft')),
+                      DropdownMenuItem(
+                        value: 'draft',
+                        child: Text(context.l10n.draft),
+                      ),
                       DropdownMenuItem(
                         value: 'archived',
-                        child: Text('Archived'),
+                        child: Text(context.l10n.archived),
                       ),
                     ],
                     onChanged: (v) {
@@ -608,10 +604,8 @@ class _ShopOwnerImportInvoiceScreenState
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Variants active'),
-                    subtitle: const Text(
-                      'Active variants can be sold. You can turn a single size off on its row.',
-                    ),
+                    title: Text(context.l10n.variantsActive),
+                    subtitle: Text(context.l10n.activeVariantsHelp),
                     value: _variantsActive,
                     onChanged: (v) {
                       setState(() {
@@ -630,10 +624,9 @@ class _ShopOwnerImportInvoiceScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Margin % for all products',
-                      helperText:
-                          'Saved on each product and as this supplier’s default. Selling price = net rate + this margin, rounded to the nearest rupee. Change later per product, or for all products of this supplier.',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.marginForAllProducts,
+                      helperText: context.l10n.marginInvoiceHelp,
                       border: OutlineInputBorder(),
                       suffixText: '%',
                     ),
@@ -649,8 +642,8 @@ class _ShopOwnerImportInvoiceScreenState
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: 'CGST',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.cgst,
                             border: OutlineInputBorder(),
                             suffixText: '%',
                           ),
@@ -664,8 +657,8 @@ class _ShopOwnerImportInvoiceScreenState
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: 'SGST',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.sgst,
                             border: OutlineInputBorder(),
                             suffixText: '%',
                           ),
@@ -679,8 +672,8 @@ class _ShopOwnerImportInvoiceScreenState
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          decoration: const InputDecoration(
-                            labelText: 'IGST',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.igst,
                             border: OutlineInputBorder(),
                             suffixText: '%',
                           ),
@@ -689,21 +682,34 @@ class _ShopOwnerImportInvoiceScreenState
                       ),
                     ],
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6, left: 4),
                     child: Text(
-                      'Net rate starts as list price after discount. CGST and SGST are added on top. If IGST is filled, only IGST is added. Each row’s tax amount is that rate times the quantity.',
+                      context.l10n.netRateInvoiceHelp,
                       style: TextStyle(fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    '${_lines.fold<int>(0, (sum, line) => sum + line.variants.length)} invoice rows, grouped into ${_lines.length} products',
+                    context.l10n.invoiceRowsGrouped(
+                      _lines.fold<int>(
+                        0,
+                        (sum, line) => sum + line.variants.length,
+                      ),
+                      _lines.length,
+                    ),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_lines.where((l) => l.include && l.selectedVariants.isNotEmpty).length} of ${_lines.length} products selected',
+                    context.l10n.productsSelectedOf(
+                      _lines
+                          .where(
+                            (l) => l.include && l.selectedVariants.isNotEmpty,
+                          )
+                          .length,
+                      _lines.length,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   ..._lines.map(_lineCard),
@@ -717,7 +723,15 @@ class _ShopOwnerImportInvoiceScreenState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(
-                            'Create ${_lines.where((l) => l.include && l.selectedVariants.isNotEmpty).length} products',
+                            context.l10n.createProductsCount(
+                              _lines
+                                  .where(
+                                    (l) =>
+                                        l.include &&
+                                        l.selectedVariants.isNotEmpty,
+                                  )
+                                  .length,
+                            ),
                           ),
                   ),
                 ],
@@ -748,8 +762,8 @@ class _ShopOwnerImportInvoiceScreenState
                 Expanded(
                   child: TextField(
                     controller: line.nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Product name',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.productName,
                       border: InputBorder.none,
                     ),
                   ),
@@ -761,7 +775,7 @@ class _ShopOwnerImportInvoiceScreenState
               child: TextField(
                 controller: line.hindiNameController,
                 decoration: InputDecoration(
-                  labelText: 'Hindi name',
+                  labelText: context.l10n.hindiName,
                   border: const OutlineInputBorder(),
                   isDense: true,
                   suffixIcon: line.hindiBusy
@@ -774,7 +788,7 @@ class _ShopOwnerImportInvoiceScreenState
                           ),
                         )
                       : IconButton(
-                          tooltip: 'Get Hindi name',
+                          tooltip: context.l10n.getHindiName,
                           onPressed: () => _fillLineHindi(line),
                           icon: const Icon(Icons.auto_awesome),
                         ),
@@ -786,12 +800,24 @@ class _ShopOwnerImportInvoiceScreenState
                 padding: const EdgeInsets.only(left: 12, bottom: 8),
                 child: Text(
                   line.duplicateMatch == 'item_code'
-                      ? 'Already imported (item code): ${line.duplicateProductName ?? 'existing product'}'
+                      ? context.l10n.alreadyImportedItemCode(
+                          line.duplicateProductName ??
+                              context.l10n.existingProduct,
+                        )
                       : line.duplicateMatch == 'goods_description'
-                      ? 'Already imported: ${line.duplicateProductName ?? 'existing product'}'
+                      ? context.l10n.alreadyImported(
+                          line.duplicateProductName ??
+                              context.l10n.existingProduct,
+                        )
                       : line.duplicateMatch == 'exact'
-                      ? 'Already in catalog: ${line.duplicateProductName ?? 'existing product'}'
-                      : 'Looks similar to: ${line.duplicateProductName ?? 'an existing product'}',
+                      ? context.l10n.alreadyInCatalog(
+                          line.duplicateProductName ??
+                              context.l10n.existingProduct,
+                        )
+                      : context.l10n.looksSimilarTo(
+                          line.duplicateProductName ??
+                              context.l10n.anExistingProduct,
+                        ),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontSize: 12,
@@ -803,18 +829,24 @@ class _ShopOwnerImportInvoiceScreenState
               child: DropdownButtonFormField<String>(
                 // ignore: deprecated_member_use
                 value: line.status,
-                decoration: const InputDecoration(
-                  labelText: 'Product status',
+                decoration: InputDecoration(
+                  labelText: context.l10n.productStatus,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'published',
-                    child: Text('Published'),
+                    child: Text(context.l10n.published),
                   ),
-                  DropdownMenuItem(value: 'draft', child: Text('Draft')),
-                  DropdownMenuItem(value: 'archived', child: Text('Archived')),
+                  DropdownMenuItem(
+                    value: 'draft',
+                    child: Text(context.l10n.draft),
+                  ),
+                  DropdownMenuItem(
+                    value: 'archived',
+                    child: Text(context.l10n.archived),
+                  ),
                 ],
                 onChanged: (v) {
                   if (v == null) return;
@@ -826,7 +858,7 @@ class _ShopOwnerImportInvoiceScreenState
               Padding(
                 padding: const EdgeInsets.only(left: 12, bottom: 4),
                 child: Text(
-                  'Brand: ${line.brand}',
+                  context.l10n.brandColon(line.brand.toString()),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -834,7 +866,7 @@ class _ShopOwnerImportInvoiceScreenState
               Padding(
                 padding: const EdgeInsets.only(left: 12, bottom: 4),
                 child: Text(
-                  '${line.variants.length} variants',
+                  context.l10n.variantsCount(line.variants.length),
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
               ),
@@ -863,7 +895,7 @@ class _ShopOwnerImportInvoiceScreenState
                 child: TextField(
                   controller: variant.nameController,
                   decoration: InputDecoration(
-                    labelText: 'Variant / size',
+                    labelText: context.l10n.variantOrSize,
                     helperText: (variant.goodsDescription ?? '').isEmpty
                         ? null
                         : variant.goodsDescription,
@@ -882,7 +914,11 @@ class _ShopOwnerImportInvoiceScreenState
                   value: variant.isActive,
                   onChanged: (v) => setState(() => variant.isActive = v),
                 ),
-                Text(variant.isActive ? 'Active' : 'Inactive'),
+                Text(
+                  variant.isActive
+                      ? context.l10n.active
+                      : context.l10n.inactive,
+                ),
               ],
             ),
           ),
@@ -893,10 +929,9 @@ class _ShopOwnerImportInvoiceScreenState
               children: [
                 TextField(
                   controller: variant.itemCodeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Item code',
-                    helperText:
-                        'Used with the invoice description to skip duplicates.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.itemCode,
+                    helperText: context.l10n.usedWithInvoiceDescription,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -907,8 +942,8 @@ class _ShopOwnerImportInvoiceScreenState
                     Expanded(
                       child: TextField(
                         controller: variant.hsnController,
-                        decoration: const InputDecoration(
-                          labelText: 'HSN code',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.hsnCode,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -919,8 +954,8 @@ class _ShopOwnerImportInvoiceScreenState
                       child: TextField(
                         controller: variant.qtyController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Qty',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.qty,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -938,8 +973,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'List price',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.listPrice,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -953,8 +988,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Discount %',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.discountPercent,
                           border: OutlineInputBorder(),
                           isDense: true,
                           suffixText: '%',
@@ -973,9 +1008,9 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Net rate',
-                          helperText: 'After discount and GST',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.netRate,
+                          helperText: context.l10n.afterDiscountAndGst,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -995,8 +1030,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Selling price',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.sellingPrice,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -1014,8 +1049,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'CGST',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.cgst,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -1028,8 +1063,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'SGST',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.sgst,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -1042,8 +1077,8 @@ class _ShopOwnerImportInvoiceScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'IGST',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.igst,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -1063,7 +1098,7 @@ class _ShopOwnerImportInvoiceScreenState
     final name = line.nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the product name first')),
+        SnackBar(content: Text(context.l10n.enterProductNameFirst)),
       );
       return;
     }
@@ -1075,7 +1110,7 @@ class _ShopOwnerImportInvoiceScreenState
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not get a Hindi name. Try again.')),
+        SnackBar(content: Text(context.l10n.couldNotGetHindiName)),
       );
     } finally {
       if (mounted) setState(() => line.hindiBusy = false);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerUserTypesScreen extends StatefulWidget {
   const ShopOwnerUserTypesScreen({super.key});
@@ -74,7 +75,9 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
       );
       final paginator = data['users'] as Map<String, dynamic>?;
       final list = (paginator?['data'] ?? data['users']) as List<dynamic>?;
-      final mapped = (list ?? []).map((e) => e as Map<String, dynamic>).toList();
+      final mapped = (list ?? [])
+          .map((e) => e as Map<String, dynamic>)
+          .toList();
       final currentPage = (paginator?['current_page'] ?? 1) as int;
       final lastPage = (paginator?['last_page'] ?? 1) as int;
 
@@ -109,16 +112,12 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
 
   List<int> _idsFrom(dynamic raw) {
     if (raw is! List) return [];
-    return raw
-        .whereType<Map>()
-        .map((e) => e['id'])
-        .whereType<int>()
-        .toList();
+    return raw.whereType<Map>().map((e) => e['id']).whereType<int>().toList();
   }
 
   String _typeLabel(Map<String, dynamic> user) {
     final types = user['user_types'];
-    if (types is! List || types.isEmpty) return 'Customer';
+    if (types is! List || types.isEmpty) return context.l10n.customer;
     return types
         .whereType<Map>()
         .map((e) => (e['name'] ?? '').toString())
@@ -134,7 +133,9 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load user types: $e')),
+          SnackBar(
+            content: Text(context.l10n.couldNotLoadUserTypes(e.toString())),
+          ),
         );
         return;
       }
@@ -162,14 +163,14 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    name.isEmpty ? 'Assign user types' : name,
+                    name.isEmpty ? context.l10n.assignUserTypes : name,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Leave empty to treat this user as a Customer. Multiple types are allowed.',
+                    context.l10n.leaveEmptyTreatAsCustomer,
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -204,11 +205,15 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
                       } catch (e) {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Could not save types: $e')),
+                          SnackBar(
+                            content: Text(
+                              context.l10n.couldNotSaveTypes(e.toString()),
+                            ),
+                          ),
                         );
                       }
                     },
-                    child: const Text('Save types'),
+                    child: Text(context.l10n.saveTypes),
                   ),
                 ],
               ),
@@ -227,7 +232,7 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Assign User Types'),
+        title: Text(context.l10n.assignUserTypesTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -240,8 +245,8 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              decoration: const InputDecoration(
-                hintText: 'Search name, email or phone',
+              decoration: InputDecoration(
+                hintText: context.l10n.searchNameEmailPhone,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -265,13 +270,13 @@ class _ShopOwnerUserTypesScreenState extends State<ShopOwnerUserTypesScreen> {
           children: [
             Text(_error!),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
     }
     if (_users.isEmpty) {
-      return const Center(child: Text('No users found.'));
+      return Center(child: Text(context.l10n.noUsersFound));
     }
 
     return RefreshIndicator(

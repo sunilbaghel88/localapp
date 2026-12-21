@@ -8,6 +8,7 @@ import '../models/shop.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/voice_order_prompt.dart';
+import '../l10n/l10n.dart';
 
 /// Create an order on behalf of a customer — same flow as the partner web page
 /// (shop, customer search, address, product lines with search, AI prompt).
@@ -31,10 +32,13 @@ class _OrderLineEditor {
     line.productId = aiInt(item['product_id']);
     final name = item['product_name'] as String? ?? '';
     final brand = item['brand'] as String?;
-    line.productSearchController.text =
-        brand != null && brand.isNotEmpty ? '$name ($brand)' : name;
+    line.productSearchController.text = brand != null && brand.isNotEmpty
+        ? '$name ($brand)'
+        : name;
     line.qtyController.text = '${item['quantity'] ?? 1}';
-    final vars = (item['variants'] as List<dynamic>? ?? []).map((e) => e as Map<String, dynamic>).toList();
+    final vars = (item['variants'] as List<dynamic>? ?? [])
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
     line.variants = vars;
     line.selectedProduct = {
       'id': line.productId,
@@ -51,13 +55,17 @@ class _OrderLineEditor {
     return line;
   }
 
-  factory _OrderLineEditor.fromReorder(Map<String, dynamic> item) {
+  factory _OrderLineEditor.fromReorder(
+    Map<String, dynamic> item, {
+    required String previousSizeLabel,
+  }) {
     final line = _OrderLineEditor();
     line.productId = aiInt(item['product_id']);
     final name = (item['name'] ?? item['product_name'] ?? '').toString();
     final brand = item['brand'] as String?;
-    line.productSearchController.text =
-        brand != null && brand.isNotEmpty ? '$name ($brand)' : name;
+    line.productSearchController.text = brand != null && brand.isNotEmpty
+        ? '$name ($brand)'
+        : name;
     line.qtyController.text = '${item['quantity'] ?? 1}';
     final vars = (item['variants'] as List<dynamic>? ?? [])
         .whereType<Map>()
@@ -69,12 +77,7 @@ class _OrderLineEditor {
         .toList();
     final vid = aiInt(item['product_variant_id'] ?? item['variant_id']);
     if (vid != null && !vars.any((v) => aiInt(v['id']) == vid)) {
-      vars.add({
-        'id': vid,
-        'label': 'Previous size',
-        'price': 0,
-        'stock': 0,
-      });
+      vars.add({'id': vid, 'label': previousSizeLabel, 'price': 0, 'stock': 0});
     }
     line.variants = vars;
     line.selectedProduct = {
@@ -119,7 +122,8 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
   List<Shop> _shops = [];
   int? _shopId;
 
-  final TextEditingController _customerSearchController = TextEditingController();
+  final TextEditingController _customerSearchController =
+      TextEditingController();
   int? _customerId;
   String? _customerLabel;
   List<Map<String, dynamic>> _customerResults = [];
@@ -205,7 +209,12 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       ..addAll(
         rawItems.isEmpty
             ? [_OrderLineEditor()]
-            : rawItems.map(_OrderLineEditor.fromReorder),
+            : rawItems.map(
+                (item) => _OrderLineEditor.fromReorder(
+                  item,
+                  previousSizeLabel: context.l10n.previousSize,
+                ),
+              ),
       );
 
     final customer = draft['customer'];
@@ -216,7 +225,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
         await _selectCustomer({
           'id': id,
           'name': name,
-          'label': name.isEmpty ? 'Customer' : name,
+          'label': name.isEmpty ? context.l10n.customer : name,
         });
         final addressId = aiInt(draft['address_id']);
         if (addressId != null &&
@@ -307,7 +316,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not search products.')),
+            SnackBar(content: Text(context.l10n.couldNotSearchProducts)),
           );
         }
       }
@@ -337,9 +346,9 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
 
   void _addLine() {
     if (_shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     setState(() => _lines.add(_OrderLineEditor()));
@@ -380,23 +389,27 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
     final shopId = _shopId;
     final prompt = _aiPromptController.text.trim();
     if (shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop first.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     if (prompt.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Type what you want to add.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.typeWhatYouWant)));
       return;
     }
 
     setState(() => _aiBusy = true);
     try {
       final json = await _api.partnerOrderAiSuggest(shopId, prompt);
-      final items = (json['data'] as List<dynamic>? ?? []).map((e) => e as Map<String, dynamic>).toList();
-      final missing = (json['missing'] as List<dynamic>? ?? []).map((e) => e.toString()).toList();
+      final items = (json['data'] as List<dynamic>? ?? [])
+          .map((e) => e as Map<String, dynamic>)
+          .toList();
+      final missing = (json['missing'] as List<dynamic>? ?? [])
+          .map((e) => e.toString())
+          .toList();
 
       if (!mounted) return;
       final resolved = await resolveAiSuggestItems(context, items);
@@ -410,18 +423,20 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       }
 
       var msg = resolved.isEmpty
-          ? 'No products matched your request.'
-          : 'Added ${resolved.length} item(s).';
+          ? context.l10n.noProductsMatchedRequest
+          : context.l10n.addedItemsCount(resolved.length);
       if (missing.isNotEmpty) {
-        msg += ' Not found: ${missing.join(', ')}';
+        msg += context.l10n.notFoundList(missing.join(', '));
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } on DioException catch (e) {
       final data = e.response?.data;
-      String msg = 'Could not process AI input.';
+      String msg = context.l10n.couldNotProcessAi;
       if (data is Map) {
         final errs = data['errors'];
-        if (errs is Map && errs['prompt'] is List && (errs['prompt'] as List).isNotEmpty) {
+        if (errs is Map &&
+            errs['prompt'] is List &&
+            (errs['prompt'] as List).isNotEmpty) {
           msg = '${(errs['prompt'] as List).first}';
         } else if (data['message'] != null) {
           msg = data['message'].toString();
@@ -432,7 +447,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('AI request failed: $e')),
+        SnackBar(content: Text(context.l10n.aiRequestFailed(e.toString()))),
       );
     } finally {
       if (mounted) setState(() => _aiBusy = false);
@@ -443,15 +458,15 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
     final shopId = _shopId;
     final customerId = _customerId;
     if (shopId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a shop.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShop)));
       return;
     }
     if (customerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a customer.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectCustomer)));
       return;
     }
 
@@ -463,7 +478,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       if (pid == null && line.isEmptyRow) continue;
       if (pid == null || vid == null || qty < 1) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Each line needs a product, variant, and quantity.')),
+          SnackBar(content: Text(context.l10n.eachLineNeedsProduct)),
         );
         return;
       }
@@ -476,7 +491,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
 
     if (payloadItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add at least one product line.')),
+        SnackBar(content: Text(context.l10n.addAtLeastOneProductLine)),
       );
       return;
     }
@@ -491,7 +506,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order #${order.id} created')),
+        SnackBar(content: Text(context.l10n.orderCreated(order.id.toString()))),
       );
       context.go('/home');
     } on DioException catch (e) {
@@ -500,20 +515,33 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
       if (data is Map && data['errors'] != null) {
         final errs = data['errors'];
         if (errs is Map) {
-          final first = errs.values.expand((v) => v is List ? v : [v]).cast<String?>().firstWhere(
+          final first = errs.values
+              .expand((v) => v is List ? v : [v])
+              .cast<String?>()
+              .firstWhere(
                 (x) => x != null && x.isNotEmpty,
                 orElse: () => e.message,
               );
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(first ?? 'Save failed')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(first ?? context.l10n.saveFailed)),
+          );
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: ${e.message}')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.saveFailedError(e.message ?? '')),
+            ),
+          );
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.saveFailedError(e.toString()))),
+        );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.saveFailedError(e.toString()))),
+      );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -522,19 +550,17 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loadingShops) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_shops.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Create order')),
+        appBar: AppBar(title: Text(context.l10n.createOrderTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              _error ?? 'You have no shops yet.',
+              _error ?? context.l10n.youHaveNoShops,
               textAlign: TextAlign.center,
             ),
           ),
@@ -543,7 +569,11 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(_reordering ? 'Reorder' : 'Create order')),
+      appBar: AppBar(
+        title: Text(
+          _reordering ? context.l10n.reorder : context.l10n.createOrderTitle,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -553,7 +583,7 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Loaded from the previous order. You can add, remove, or change products and quantities before placing it.',
+                  context.l10n.loadedFromPreviousOrder,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -562,14 +592,19 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
             DropdownButtonFormField<int>(
               // ignore: deprecated_member_use
               value: _shopId,
-              decoration: const InputDecoration(labelText: 'Shop *'),
+              decoration: InputDecoration(labelText: context.l10n.shopRequired),
               items: _shops
-                  .map((s) => DropdownMenuItem(value: s.id, child: Text(s.name)))
+                  .map(
+                    (s) => DropdownMenuItem(value: s.id, child: Text(s.name)),
+                  )
                   .toList(),
               onChanged: (v) {
                 setState(() {
@@ -586,12 +621,15 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
               },
             ),
             const SizedBox(height: 16),
-            const Text('Customer *', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              context.l10n.customerRequired,
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _customerSearchController,
-              decoration: const InputDecoration(
-                hintText: 'Name, email, or phone…',
+              decoration: InputDecoration(
+                hintText: context.l10n.nameEmailOrPhone,
                 border: OutlineInputBorder(),
               ),
               onChanged: _onCustomerQueryChanged,
@@ -600,8 +638,10 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Selected: $_customerLabel',
-                  style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                  context.l10n.selectedLabel(_customerLabel ?? ''),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ),
             if (_customerResults.isNotEmpty)
@@ -617,27 +657,30 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                 ),
               ),
             const SizedBox(height: 16),
-            const Text('Shipping address', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              context.l10n.shippingAddress,
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             if (_customerId == null)
               Text(
-                'Select a customer first',
+                context.l10n.selectCustomerFirst,
                 style: TextStyle(color: Theme.of(context).colorScheme.outline),
               )
             else if (_addresses.isEmpty)
               Text(
-                'No address (optional)',
+                context.l10n.noAddressOptional,
                 style: TextStyle(color: Theme.of(context).colorScheme.outline),
               )
             else
               DropdownButtonFormField<int?>(
                 // ignore: deprecated_member_use
                 value: _addressId,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
+                decoration: InputDecoration(border: OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem<int?>(
+                  DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('No address (optional)'),
+                    child: Text(context.l10n.noAddressOptional),
                   ),
                   ..._addresses.map((a) {
                     final id = a['id'] as int;
@@ -655,25 +698,28 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Products', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  context.l10n.products,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 TextButton.icon(
                   onPressed: _addLine,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add line'),
+                  label: Text(context.l10n.addLine),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Search & add products using AI',
+              context.l10n.searchAndAddAi,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
             Text(
-              'Type or speak what to add. Example: two 32 ampere MCB Havells',
+              context.l10n.typeOrSpeakExample,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                color: Theme.of(context).colorScheme.outline,
+              ),
             ),
             const SizedBox(height: 8),
             VoiceOrderPrompt(
@@ -690,7 +736,9 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.auto_awesome),
-              label: Text(_aiBusy ? 'Searching…' : 'Search & add'),
+              label: Text(
+                _aiBusy ? context.l10n.searching : context.l10n.searchAndAdd,
+              ),
             ),
             const SizedBox(height: 20),
             ...List.generate(_lines.length, (i) {
@@ -705,7 +753,10 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Line ${i + 1}', style: Theme.of(context).textTheme.titleSmall),
+                          Text(
+                            context.l10n.lineNumber(i + 1),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
                           IconButton(
                             onPressed: () => _removeLine(i),
                             icon: const Icon(Icons.delete_outline),
@@ -714,13 +765,15 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       ),
                       TextField(
                         controller: line.productSearchController,
-                        decoration: const InputDecoration(
-                          labelText: 'Search product…',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.searchProductHint,
                           border: OutlineInputBorder(),
                         ),
                         onChanged: (v) => _onProductQueryChanged(i, v),
                       ),
-                      if ((line.selectedProduct?['name'] as String? ?? '').trim().isNotEmpty)
+                      if ((line.selectedProduct?['name'] as String? ?? '')
+                          .trim()
+                          .isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: ProductNameText(
@@ -740,7 +793,9 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                                   p['name'] as String? ?? '',
                                   hindi: p['name_hi'] as String?,
                                 ),
-                                subtitle: brand != null && brand.isNotEmpty ? Text(brand) : null,
+                                subtitle: brand != null && brand.isNotEmpty
+                                    ? Text(brand)
+                                    : null,
                                 onTap: () => _applyProductToLine(i, p),
                               );
                             }).toList(),
@@ -751,17 +806,23 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                         DropdownButtonFormField<int?>(
                           // ignore: deprecated_member_use
                           value: line.variantId,
-                          decoration: const InputDecoration(labelText: 'Variant *'),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.variantRequired,
+                          ),
                           items: [
-                            const DropdownMenuItem<int?>(
+                            DropdownMenuItem<int?>(
                               value: null,
-                              child: Text('Choose variant'),
+                              child: Text(context.l10n.chooseVariant),
                             ),
                             ...line.variants.map(
                               (v) => DropdownMenuItem<int?>(
                                 value: v['id'] as int,
                                 child: Text(
-                                  '${v['label']} — ₹${v['price']} (stock ${v['stock']})',
+                                  context.l10n.variantPriceStock(
+                                    v['label'].toString(),
+                                    v['price'].toString(),
+                                    v['stock'].toString(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -772,7 +833,10 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            'Variant: ${line.variants.first['label']} — ₹${line.variants.first['price']}',
+                            context.l10n.variantColonPrice(
+                              line.variants.first['label'].toString(),
+                              line.variants.first['price'].toString(),
+                            ),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),
@@ -780,8 +844,8 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       TextField(
                         controller: line.qtyController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Qty *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.qtyRequired,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -792,10 +856,10 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
             }),
             const SizedBox(height: 8),
             Text(
-              'Products are limited to the shop you selected.',
+              context.l10n.productsLimitedToShop,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                color: Theme.of(context).colorScheme.outline,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(
@@ -806,7 +870,11 @@ class _PartnerCreateOrderScreenState extends State<PartnerCreateOrderScreen> {
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(_reordering ? 'Place order' : 'Create order'),
+                  : Text(
+                      _reordering
+                          ? context.l10n.placeOrderLower
+                          : context.l10n.createOrderTitle,
+                    ),
             ),
           ],
         ),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/meeting.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class MeetingsScreen extends StatefulWidget {
   final bool isOwner;
@@ -80,15 +81,18 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     _load();
   }
 
-  String _detailPath(int id) => widget.isOwner
-      ? '/owner/meetings/$id'
-      : '/partner/meetings/$id';
+  String _detailPath(int id) =>
+      widget.isOwner ? '/owner/meetings/$id' : '/partner/meetings/$id';
 
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
-    final canCreate = widget.isOwner &&
-        (context.watch<AuthProvider>().user?.permissions?.contains('create_order') ?? false);
+    final canCreate =
+        widget.isOwner &&
+        (context.watch<AuthProvider>().user?.permissions?.contains(
+              'create_order',
+            ) ??
+            false);
 
     late final Widget body;
     if (_loading && _meetings.isEmpty) {
@@ -100,7 +104,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
@@ -110,9 +114,9 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
         child: _meetings.isEmpty
             ? ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: const [
+                children: [
                   SizedBox(height: 120),
-                  Center(child: Text('No meetings yet')),
+                  Center(child: Text(context.l10n.noMeetingsYet)),
                 ],
               )
             : ListView.builder(
@@ -154,10 +158,16 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                             Text(
                               meeting.startsAt == null
                                   ? '—'
-                                  : dateFormat.format(meeting.startsAt!.toLocal()),
+                                  : dateFormat.format(
+                                      meeting.startsAt!.toLocal(),
+                                    ),
                             ),
                             if ((meeting.shopName ?? '').isNotEmpty)
-                              Text('Shop: ${meeting.shopName}'),
+                              Text(
+                                context.l10n.shopColon(
+                                  meeting.shopName.toString(),
+                                ),
+                              ),
                             if (details.isNotEmpty) ...[
                               const SizedBox(height: 6),
                               Text(
@@ -167,7 +177,12 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                               ),
                             ],
                             const SizedBox(height: 6),
-                            Text('${meeting.photos.length} photo${meeting.photos.length == 1 ? '' : 's'}'),
+                            Text(
+                              context.l10n.photosCount(
+                                meeting.photos.length,
+                                meeting.photos.length == 1 ? '' : 's',
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -179,16 +194,18 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meetings')),
+      appBar: AppBar(title: Text(context.l10n.meetings)),
       body: body,
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               onPressed: () async {
-                final created = await context.push<bool>('/owner/meetings/create');
+                final created = await context.push<bool>(
+                  '/owner/meetings/create',
+                );
                 if (created == true && mounted) _load();
               },
               icon: const Icon(Icons.add),
-              label: const Text('Add meeting'),
+              label: Text(context.l10n.addMeeting),
             )
           : null,
     );

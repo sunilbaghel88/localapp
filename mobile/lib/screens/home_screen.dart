@@ -10,6 +10,7 @@ import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/branding_provider.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 import '../widgets/app_brand_logo.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/main_scaffold.dart';
@@ -32,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final NumberFormat _pointsFormat = NumberFormat('#,##0.00');
 
   List<_BannerSlide> _slides = const [];
+  List<Product> _featured = const [];
   int _slideIndex = 0;
   Timer? _autoPlay;
   bool _loading = true;
@@ -39,7 +41,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _slides = _defaultSlides();
     _startAutoPlay();
     _loadBanners();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -49,26 +50,50 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _slides = _buildSlides();
+  }
+
+  @override
   void dispose() {
     _autoPlay?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
+  List<_BannerSlide> _buildSlides() {
+    if (_featured.isEmpty) return _defaultSlides();
+    return [
+      ..._defaultSlides().take(1),
+      ..._featured.map(
+        (p) => _BannerSlide(
+          title: p.name,
+          hindi: p.nameHi,
+          subtitle: (p.brand ?? '').trim().isEmpty
+              ? context.l10n.featuredCaps
+              : p.brand!.trim().toUpperCase(),
+          imageUrl: p.imageUrl,
+          route: '/products/${p.slug}',
+        ),
+      ),
+    ];
+  }
+
   List<_BannerSlide> _defaultSlides() {
-    return const [
+    return [
       _BannerSlide(
-        title: 'Earn exclusive rewards on every purchase',
-        subtitle: 'LOYALTY PROGRAM',
+        title: context.l10n.earnExclusiveRewards,
+        subtitle: context.l10n.loyaltyProgram,
       ),
       _BannerSlide(
-        title: 'Shop from trusted local sellers',
-        subtitle: 'E-SHOP',
+        title: context.l10n.shopFromTrustedSellers,
+        subtitle: context.l10n.eShopCaps,
         route: '/eshop',
       ),
       _BannerSlide(
-        title: 'Redeem points with participating shops',
-        subtitle: 'REWARDS',
+        title: context.l10n.redeemPointsWithShops,
+        subtitle: context.l10n.rewardsCaps,
       ),
     ];
   }
@@ -89,20 +114,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       setState(() {
-        _slides = [
-          ..._defaultSlides().take(1),
-          ...featured.map(
-            (p) => _BannerSlide(
-              title: p.name,
-              hindi: p.nameHi,
-              subtitle: (p.brand ?? '').trim().isEmpty
-                  ? 'FEATURED'
-                  : p.brand!.trim().toUpperCase(),
-              imageUrl: p.imageUrl,
-              route: '/products/${p.slug}',
-            ),
-          ),
-        ];
+        _featured = featured;
+        _slides = _buildSlides();
         _loading = false;
         _slideIndex = 0;
       });
@@ -141,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = auth.user;
     final branding = context.watch<BrandingProvider>().branding;
     final name = (user?.name ?? '').trim().isEmpty
-        ? 'Guest'
+        ? context.l10n.guest
         : user!.name.trim();
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     final points = user?.rewardPoints ?? 0;
@@ -221,9 +234,9 @@ class _UserSummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Reward Points',
-                style: TextStyle(
+              Text(
+                context.l10n.rewardPoints,
+                style: const TextStyle(
                   color: Colors.black45,
                   fontSize: 12,
                   height: 1.2,
@@ -250,9 +263,12 @@ class _UserSummary extends StatelessWidget {
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      const TextSpan(
-                        text: 'Welcome,\n',
-                        style: TextStyle(color: Colors.black54, fontSize: 13),
+                      TextSpan(
+                        text: '${context.l10n.welcomeComma}\n',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                        ),
                       ),
                       TextSpan(
                         text: name,
@@ -518,33 +534,33 @@ class _ActionGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = <_HomeAction>[
       if (canManageProducts)
-        const _HomeAction(
-          label: 'PRODUCTS SEARCH',
+        _HomeAction(
+          label: context.l10n.productsSearchCaps,
           icon: Icons.search,
           route: '/owner/products/search',
         ),
       if (!canManageShops)
         _HomeAction(
-          label: 'MY PURCHASE',
+          label: context.l10n.myPurchaseCaps,
           icon: Icons.shopping_cart_outlined,
           route: '/orders',
         ),
       if (canCreateOrder || isPartner)
         _HomeAction(
-          label: 'CREATE ORDER',
+          label: context.l10n.createOrderCaps,
           icon: Icons.add_shopping_cart_outlined,
           route: canCreateOrder
               ? '/owner/orders/create'
               : '/partner/orders/create',
         ),
       if (isPartner)
-        const _HomeAction(
-          label: 'REDEEM POINTS',
+        _HomeAction(
+          label: context.l10n.redeemPointsCaps,
           icon: Icons.workspace_premium_outlined,
           route: '/partner/rewards',
         ),
       _HomeAction(
-        label: 'MEETINGS',
+        label: context.l10n.meetingsCaps,
         icon: Icons.event_outlined,
         route: canCreateOrder
             ? '/owner/meetings'
@@ -552,8 +568,11 @@ class _ActionGrid extends StatelessWidget {
             ? '/partner/meetings'
             : null,
       ),
-      const _HomeAction(label: 'CONTACT US', icon: Icons.phone_outlined),
-      const _HomeAction(label: 'GALLERY', icon: Icons.badge_outlined),
+      _HomeAction(
+        label: context.l10n.contactUsCaps,
+        icon: Icons.phone_outlined,
+      ),
+      _HomeAction(label: context.l10n.galleryCaps, icon: Icons.badge_outlined),
     ];
 
     return GridView.count(
@@ -616,7 +635,7 @@ class _HomeFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = (tagline == null || tagline!.trim().isEmpty)
-        ? 'LOYALTY PROGRAM'
+        ? context.l10n.loyaltyProgram
         : tagline!.trim().toUpperCase();
 
     return Column(
@@ -627,6 +646,7 @@ class _HomeFooter extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           line,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 11,
             letterSpacing: 1.6,

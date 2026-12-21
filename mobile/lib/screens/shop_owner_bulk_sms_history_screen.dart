@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerBulkSmsHistoryScreen extends StatefulWidget {
   const ShopOwnerBulkSmsHistoryScreen({super.key});
@@ -76,7 +77,7 @@ class _ShopOwnerBulkSmsHistoryScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bulk SMS History'),
+        title: Text(context.l10n.bulkSmsHistoryTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -103,13 +104,16 @@ class _ShopOwnerBulkSmsHistoryScreenState
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => _load(), child: const Text('Retry')),
+            FilledButton(
+              onPressed: () => _load(),
+              child: Text(context.l10n.retry),
+            ),
           ],
         ),
       );
     }
     if (_batches.isEmpty) {
-      return const Center(child: Text('No bulk SMS sent yet.'));
+      return Center(child: Text(context.l10n.noBulkSmsYet));
     }
     return RefreshIndicator(
       onRefresh: () => _load(),
@@ -140,12 +144,20 @@ class _ShopOwnerBulkSmsHistoryScreenState
             final audience = (batch['audience'] ?? '').toString();
             return ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text((batch['template_name'] ?? 'SMS').toString()),
+              title: Text(
+                (batch['template_name'] ?? context.l10n.sms).toString(),
+              ),
               subtitle: Text(
                 [
-                  audience == 'partner' ? 'Partners' : 'Customers',
+                  audience == 'partner'
+                      ? context.l10n.partners
+                      : context.l10n.customers,
                   if (created != null) _date.format(created.toLocal()),
-                  'Sent ${batch['sent_count'] ?? 0} · Failed ${batch['failed_count'] ?? 0} · Skipped ${batch['skipped_count'] ?? 0}',
+                  context.l10n.sentFailedSkippedDot(
+                    (batch['sent_count'] as num?)?.toInt() ?? 0,
+                    (batch['failed_count'] as num?)?.toInt() ?? 0,
+                    (batch['skipped_count'] as num?)?.toInt() ?? 0,
+                  ),
                 ].join('\n'),
               ),
               isThreeLine: true,
@@ -208,7 +220,7 @@ class _ShopOwnerBulkSmsBatchScreenState
   Widget build(BuildContext context) {
     final batch = _batch;
     return Scaffold(
-      appBar: AppBar(title: const Text('SMS details')),
+      appBar: AppBar(title: Text(context.l10n.smsDetails)),
       body: _loading && batch == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null && batch == null
@@ -217,7 +229,10 @@ class _ShopOwnerBulkSmsBatchScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(_error!, textAlign: TextAlign.center),
-                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
+                  ),
                 ],
               ),
             )
@@ -225,18 +240,22 @@ class _ShopOwnerBulkSmsBatchScreenState
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  (batch?['template_name'] ?? 'SMS').toString(),
+                  (batch?['template_name'] ?? context.l10n.sms).toString(),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Text((batch?['message'] ?? '').toString()),
                 const SizedBox(height: 12),
                 Text(
-                  'Sent ${batch?['sent_count'] ?? 0} · Failed ${batch?['failed_count'] ?? 0} · Skipped ${batch?['skipped_count'] ?? 0}',
+                  context.l10n.sentFailedSkippedDot(
+                    (batch?['sent_count'] as num?)?.toInt() ?? 0,
+                    (batch?['failed_count'] as num?)?.toInt() ?? 0,
+                    (batch?['skipped_count'] as num?)?.toInt() ?? 0,
+                  ),
                 ),
                 const Divider(height: 32),
                 Text(
-                  'Recipients',
+                  context.l10n.recipients,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),

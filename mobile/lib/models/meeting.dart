@@ -1,15 +1,12 @@
 import '../core/api_client.dart';
+import '../providers/locale_provider.dart';
 
 class MeetingPhoto {
   final int id;
   final String? path;
   final String? url;
 
-  MeetingPhoto({
-    required this.id,
-    this.path,
-    this.url,
-  });
+  MeetingPhoto({required this.id, this.path, this.url});
 
   factory MeetingPhoto.fromJson(Map<String, dynamic> json) {
     return MeetingPhoto(
@@ -56,7 +53,7 @@ class Meeting {
       id: json['id'] as int,
       shopId: json['shop_id'] as int,
       shopName: shop is Map ? shop['name'] as String? : null,
-      title: json['title'] as String? ?? 'Meeting',
+      title: json['title'] as String? ?? currentL10n.meeting,
       details: json['details'] as String?,
       location: json['location'] as String?,
       startsAt: json['starts_at'] == null

@@ -14,6 +14,7 @@ import '../models/product_variant.dart';
 import '../models/shop.dart';
 import '../models/shop_supplier.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerProductFormScreen extends StatefulWidget {
   final int? productId;
@@ -240,7 +241,7 @@ class _ShopOwnerProductFormScreenState
     if (shopId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select a shop first')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     final nameController = TextEditingController();
@@ -256,7 +257,7 @@ class _ShopOwnerProductFormScreenState
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Add supplier'),
+              title: Text(context.l10n.addSupplier),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -271,14 +272,14 @@ class _ShopOwnerProductFormScreenState
                   TextField(
                     controller: nameController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Name'),
+                    decoration: InputDecoration(labelText: context.l10n.name),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: gstinController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'GSTIN (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.gstinOptional,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -287,8 +288,8 @@ class _ShopOwnerProductFormScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Default margin %',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.defaultMarginPercent,
                       suffixText: '%',
                     ),
                   ),
@@ -297,7 +298,7 @@ class _ShopOwnerProductFormScreenState
               actions: [
                 TextButton(
                   onPressed: saving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: saving
@@ -305,7 +306,9 @@ class _ShopOwnerProductFormScreenState
                       : () async {
                           final name = nameController.text.trim();
                           if (name.isEmpty) {
-                            setDialogState(() => error = 'Name is required');
+                            setDialogState(
+                              () => error = context.l10n.nameIsRequired,
+                            );
                             return;
                           }
                           setDialogState(() {
@@ -341,7 +344,7 @@ class _ShopOwnerProductFormScreenState
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -364,7 +367,7 @@ class _ShopOwnerProductFormScreenState
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the product name first')),
+        SnackBar(content: Text(context.l10n.enterProductNameFirst)),
       );
       return;
     }
@@ -376,7 +379,7 @@ class _ShopOwnerProductFormScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not get a Hindi name. Try again.')),
+        SnackBar(content: Text(context.l10n.couldNotGetHindiName)),
       );
     } finally {
       if (mounted) setState(() => _hindiBusy = false);
@@ -395,7 +398,7 @@ class _ShopOwnerProductFormScreenState
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the product name first')),
+        SnackBar(content: Text(context.l10n.enterProductNameFirst)),
       );
       return;
     }
@@ -467,7 +470,7 @@ class _ShopOwnerProductFormScreenState
         }
       }
     }
-    return 'Could not generate an image. Try again.';
+    return context.l10n.couldNotGenerateImage;
   }
 
   Future<void> _submit() async {
@@ -478,19 +481,19 @@ class _ShopOwnerProductFormScreenState
     if (name.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Product name is required')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.productNameRequired)));
       return;
     }
     if (_selectedShopId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Shop is required')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.shopIsRequired)));
       return;
     }
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Category is required')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.categoryRequired)));
       return;
     }
 
@@ -502,7 +505,7 @@ class _ShopOwnerProductFormScreenState
     try {
       if (_variants.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Add at least one variant')),
+          SnackBar(content: Text(context.l10n.addAtLeastOneVariant)),
         );
         return;
       }
@@ -511,7 +514,7 @@ class _ShopOwnerProductFormScreenState
       for (final v in _variants) {
         if (v.skuText.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Variant SKU is required')),
+            SnackBar(content: Text(context.l10n.variantSkuRequired)),
           );
           return;
         }
@@ -520,11 +523,7 @@ class _ShopOwnerProductFormScreenState
       for (final img in _images) {
         if (!img.hasServerUrl) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Upload an image for each image row, or remove empty rows',
-              ),
-            ),
+            SnackBar(content: Text(context.l10n.uploadImageEachRow)),
           );
           return;
         }
@@ -564,15 +563,15 @@ class _ShopOwnerProductFormScreenState
           : await _api.updateShopProduct(widget.productId!, payload);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Product saved successfully')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.productSaved)));
       context.go('/owner/products/${saved.id}');
     } catch (e) {
       setState(() => _error = e.toString());
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Save failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.saveFailedError(e.toString()))),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -602,7 +601,9 @@ class _ShopOwnerProductFormScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.productId == null ? 'Create Product' : 'Edit Product',
+          widget.productId == null
+              ? context.l10n.createProduct
+              : context.l10n.editProductTitle,
         ),
         actions: [
           if (_loading)
@@ -629,15 +630,16 @@ class _ShopOwnerProductFormScreenState
 
                 TextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Product name'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.productName,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _hindiNameController,
                   decoration: InputDecoration(
-                    labelText: 'Hindi name',
-                    helperText:
-                        'Saved with the product and shown next to the English name.',
+                    labelText: context.l10n.hindiName,
+                    helperText: context.l10n.savedWithProductShown,
                     suffixIcon: _hindiBusy
                         ? const Padding(
                             padding: EdgeInsets.all(12),
@@ -648,7 +650,7 @@ class _ShopOwnerProductFormScreenState
                             ),
                           )
                         : IconButton(
-                            tooltip: 'Get Hindi name',
+                            tooltip: context.l10n.getHindiName,
                             onPressed: _fillHindiName,
                             icon: const Icon(Icons.auto_awesome),
                           ),
@@ -657,16 +659,15 @@ class _ShopOwnerProductFormScreenState
                 const SizedBox(height: 12),
                 TextField(
                   controller: _hsnController,
-                  decoration: const InputDecoration(
-                    labelText: 'HSN code',
-                    helperText:
-                        'Used on sales invoices. Same code for all sizes of this product.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.hsnCode,
+                    helperText: context.l10n.usedOnSalesInvoices,
                   ),
                 ),
                 const SizedBox(height: 12),
 
                 DropdownMenu<int>(
-                  label: const Text('Shop'),
+                  label: Text(context.l10n.shop),
                   initialSelection: _selectedShopId,
                   onSelected: (v) {
                     setState(() {
@@ -685,23 +686,30 @@ class _ShopOwnerProductFormScreenState
                 const SizedBox(height: 12),
 
                 DropdownMenu<String>(
-                  label: const Text('Status'),
+                  label: Text(context.l10n.status),
                   initialSelection: _status,
                   onSelected: (v) => setState(() => _status = v ?? _status),
-                  dropdownMenuEntries: const [
-                    DropdownMenuEntry(value: 'draft', label: 'Draft'),
-                    DropdownMenuEntry(value: 'published', label: 'Published'),
-                    DropdownMenuEntry(value: 'archived', label: 'Archived'),
+                  dropdownMenuEntries: [
+                    DropdownMenuEntry(
+                      value: 'draft',
+                      label: context.l10n.draft,
+                    ),
+                    DropdownMenuEntry(
+                      value: 'published',
+                      label: context.l10n.published,
+                    ),
+                    DropdownMenuEntry(
+                      value: 'archived',
+                      label: context.l10n.archived,
+                    ),
                   ],
                 ),
 
                 const SizedBox(height: 12),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Price visible at e-shop'),
-                  subtitle: const Text(
-                    'When off, customers see “At the time of order” instead of the price.',
-                  ),
+                  title: Text(context.l10n.priceVisibleOnEshop),
+                  subtitle: Text(context.l10n.priceVisibleHelp),
                   value: _priceVisibleOnEshop,
                   onChanged: (v) => setState(() => _priceVisibleOnEshop = v),
                 ),
@@ -709,7 +717,7 @@ class _ShopOwnerProductFormScreenState
                 const SizedBox(height: 12),
                 if (_categories.isNotEmpty) ...[
                   DropdownMenu<int>(
-                    label: const Text('Parent category'),
+                    label: Text(context.l10n.parentCategory),
                     initialSelection: _selectedParentCategoryId,
                     onSelected: (v) {
                       setState(() {
@@ -736,7 +744,7 @@ class _ShopOwnerProductFormScreenState
                   ),
                   const SizedBox(height: 12),
                   DropdownMenu<int>(
-                    label: const Text('Subcategory'),
+                    label: Text(context.l10n.subcategory),
                     initialSelection: _selectedCategoryId,
                     onSelected: (v) => setState(() => _selectedCategoryId = v),
                     dropdownMenuEntries: _subcategories
@@ -752,7 +760,7 @@ class _ShopOwnerProductFormScreenState
 
                 const SizedBox(height: 12),
                 DropdownMenu<int?>(
-                  label: const Text('Brand (optional)'),
+                  label: Text(context.l10n.brandOptional),
                   initialSelection: _selectedBrandId,
                   onSelected: (v) {
                     setState(() {
@@ -761,7 +769,10 @@ class _ShopOwnerProductFormScreenState
                     });
                   },
                   dropdownMenuEntries: [
-                    const DropdownMenuEntry<int?>(value: null, label: 'None'),
+                    DropdownMenuEntry<int?>(
+                      value: null,
+                      label: context.l10n.none,
+                    ),
                     ..._brands.map(
                       (b) =>
                           DropdownMenuEntry<int?>(value: b.id, label: b.name),
@@ -771,9 +782,9 @@ class _ShopOwnerProductFormScreenState
                 const SizedBox(height: 12),
                 TextField(
                   controller: _brandNameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Brand name (used if not selected)',
-                    hintText: 'Leave empty if you chose a brand from dropdown',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.brandNameIfNotSelected,
+                    hintText: context.l10n.leaveEmptyIfBrandChosen,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -785,7 +796,7 @@ class _ShopOwnerProductFormScreenState
                         key: ValueKey(
                           'supplier-$_selectedSupplierId-${_suppliers.length}',
                         ),
-                        label: const Text('Supplier (optional)'),
+                        label: Text(context.l10n.supplierOptional),
                         initialSelection: _selectedSupplierId,
                         onSelected: (v) {
                           setState(() {
@@ -803,9 +814,9 @@ class _ShopOwnerProductFormScreenState
                           });
                         },
                         dropdownMenuEntries: [
-                          const DropdownMenuEntry<int?>(
+                          DropdownMenuEntry<int?>(
                             value: null,
-                            label: 'None',
+                            label: context.l10n.none,
                           ),
                           ..._suppliers.map(
                             (s) => DropdownMenuEntry<int?>(
@@ -820,7 +831,7 @@ class _ShopOwnerProductFormScreenState
                     ),
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
-                      tooltip: 'Add supplier',
+                      tooltip: context.l10n.addSupplier,
                       onPressed: _addSupplier,
                       icon: const Icon(Icons.add),
                     ),
@@ -833,14 +844,13 @@ class _ShopOwnerProductFormScreenState
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Margin %',
-                    helperText:
-                        'Saved on this product. Apply to selling prices from last purchase rate, or change all products of this supplier from Suppliers & margins.',
+                    labelText: context.l10n.marginPercent,
+                    helperText: context.l10n.savedOnProductHelp,
                     suffixText: '%',
                     suffixIcon: _selectedSupplierId == null
                         ? null
                         : IconButton(
-                            tooltip: 'Use supplier default',
+                            tooltip: context.l10n.useSupplierDefault,
                             onPressed: _useSupplierDefault,
                             icon: const Icon(Icons.sync),
                           ),
@@ -851,14 +861,14 @@ class _ShopOwnerProductFormScreenState
                   alignment: Alignment.centerLeft,
                   child: FilledButton.tonal(
                     onPressed: _applyMarginToPrices,
-                    child: const Text('Apply margin to selling prices'),
+                    child: Text(context.l10n.applyMarginToSelling),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _descriptionController,
-                  decoration: const InputDecoration(
-                    labelText: 'Description (optional)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.descriptionOptional,
                   ),
                   maxLines: 4,
                 ),
@@ -869,13 +879,13 @@ class _ShopOwnerProductFormScreenState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Variants',
+                      context.l10n.variants,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     FilledButton.tonal(
                       onPressed: () =>
                           setState(() => _variants.add(_VariantRow.empty())),
-                      child: const Text('Add Variant'),
+                      child: Text(context.l10n.addVariant),
                     ),
                   ],
                 ),
@@ -901,10 +911,13 @@ class _ShopOwnerProductFormScreenState
 
                 const Divider(height: 32),
 
-                Text('Images', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  context.l10n.images,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  'Generate uses the product name and brand. You can replace it with a real photo later.',
+                  context.l10n.generateImageHelp,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.outline,
                   ),
@@ -924,7 +937,9 @@ class _ShopOwnerProductFormScreenState
                             )
                           : const Icon(Icons.auto_awesome, size: 18),
                       label: Text(
-                        _imageBusy ? 'Generating...' : 'Generate image',
+                        _imageBusy
+                            ? context.l10n.generating
+                            : context.l10n.generateImage,
                       ),
                     ),
                     FilledButton.tonal(
@@ -932,7 +947,7 @@ class _ShopOwnerProductFormScreenState
                           ? null
                           : () =>
                                 setState(() => _images.add(_ImageRow.empty())),
-                      child: const Text('Add Image'),
+                      child: Text(context.l10n.addImage),
                     ),
                   ],
                 ),
@@ -966,7 +981,7 @@ class _ShopOwnerProductFormScreenState
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Save'),
+                        : Text(context.l10n.save),
                   ),
                 ),
               ],
@@ -1206,7 +1221,7 @@ class _VariantCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Variant ${index + 1}',
+                  context.l10n.variantNumber(index + 1),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 IconButton(
@@ -1220,29 +1235,28 @@ class _VariantCard extends StatelessWidget {
 
             TextField(
               controller: variant.skuController,
-              decoration: const InputDecoration(labelText: 'SKU *'),
+              decoration: InputDecoration(labelText: context.l10n.skuRequired),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: variant.itemCodeController,
-              decoration: const InputDecoration(
-                labelText: 'Item code',
-                helperText:
-                    'Supplier item code from the invoice. Used to skip duplicates on later uploads.',
+              decoration: InputDecoration(
+                labelText: context.l10n.itemCode,
+                helperText: context.l10n.supplierItemCodeHelp,
               ),
             ),
             const SizedBox(height: 12),
 
             TextField(
               controller: variant.nameController,
-              decoration: const InputDecoration(
-                labelText: 'Variant name (optional)',
+              decoration: InputDecoration(
+                labelText: context.l10n.variantNameOptional,
               ),
             ),
             if ((variant.goodsDescription ?? '').trim().isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Invoice description',
+                context.l10n.invoiceDescription,
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               const SizedBox(height: 2),
@@ -1257,7 +1271,9 @@ class _VariantCard extends StatelessWidget {
                   child: TextField(
                     controller: variant.priceController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Price *'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.priceRequired,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1265,8 +1281,8 @@ class _VariantCard extends StatelessWidget {
                   child: TextField(
                     controller: variant.costPriceController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Last purchase rate',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.lastPurchaseRate,
                     ),
                   ),
                 ),
@@ -1278,8 +1294,8 @@ class _VariantCard extends StatelessWidget {
             TextField(
               controller: variant.compareAtPriceController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Compare at (optional)',
+              decoration: InputDecoration(
+                labelText: context.l10n.compareAtOptional,
               ),
             ),
 
@@ -1291,7 +1307,9 @@ class _VariantCard extends StatelessWidget {
                   child: TextField(
                     controller: variant.stockController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Stock *'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.stockRequired,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1304,7 +1322,11 @@ class _VariantCard extends StatelessWidget {
                         (context as Element).markNeedsBuild();
                       },
                     ),
-                    Text(variant.isActive ? 'Active' : 'Inactive'),
+                    Text(
+                      variant.isActive
+                          ? context.l10n.active
+                          : context.l10n.inactive,
+                    ),
                   ],
                 ),
               ],
@@ -1312,11 +1334,14 @@ class _VariantCard extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            Text('Attributes', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              context.l10n.attributes,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             if (variant.attributes.isEmpty)
               Text(
-                'No attributes. Add one below.',
+                context.l10n.noAttributesAddBelow,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.outline,
                 ),
@@ -1332,14 +1357,18 @@ class _VariantCard extends StatelessWidget {
                     Expanded(
                       child: TextField(
                         controller: attr.keyController,
-                        decoration: const InputDecoration(labelText: 'Key'),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.key,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: attr.valueController,
-                        decoration: const InputDecoration(labelText: 'Value'),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.value,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -1357,7 +1386,7 @@ class _VariantCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => onAddAttribute(context, variant),
                 icon: const Icon(Icons.add),
-                label: const Text('Add attribute'),
+                label: Text(context.l10n.addAttribute),
               ),
             ),
           ],
@@ -1424,9 +1453,9 @@ class _ImageCard extends StatelessWidget {
       image.localPreviewBytes = null;
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Upload failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.uploadFailedError(e.toString()))),
+        );
       }
       image.localPreviewBytes = null;
     } finally {
@@ -1480,7 +1509,10 @@ class _ImageCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Image ${index + 1}', style: theme.textTheme.titleSmall),
+                Text(
+                  context.l10n.imageNumber(index + 1),
+                  style: theme.textTheme.titleSmall,
+                ),
                 IconButton(
                   onPressed: onRemove,
                   icon: const Icon(Icons.delete_outline),
@@ -1513,14 +1545,16 @@ class _ImageCard extends StatelessWidget {
                             : () => _pickAndUpload(context),
                         icon: const Icon(Icons.upload_file, size: 18),
                         label: Text(
-                          image.hasServerUrl ? 'Replace image' : 'Choose image',
+                          image.hasServerUrl
+                              ? context.l10n.replaceImage
+                              : context.l10n.chooseImage,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         image.hasServerUrl
-                            ? 'Image uploaded'
-                            : 'Pick a file from your gallery',
+                            ? context.l10n.imageUploaded
+                            : context.l10n.pickFileFromGallery,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.outline,
                         ),
@@ -1537,7 +1571,9 @@ class _ImageCard extends StatelessWidget {
                   child: TextField(
                     controller: image.sortOrderController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Sort order'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.sortOrder,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1550,7 +1586,11 @@ class _ImageCard extends StatelessWidget {
                         onChanged();
                       },
                     ),
-                    Text(image.isPrimary ? 'Primary' : 'Not primary'),
+                    Text(
+                      image.isPrimary
+                          ? context.l10n.primary
+                          : context.l10n.notPrimary,
+                    ),
                   ],
                 ),
               ],

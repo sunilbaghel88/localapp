@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../models/purchase_invoice.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerPurchasesScreen extends StatefulWidget {
   const ShopOwnerPurchasesScreen({super.key});
@@ -87,7 +88,7 @@ class _ShopOwnerPurchasesScreenState extends State<ShopOwnerPurchasesScreen> {
           children: [
             Text(_error!),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
@@ -95,7 +96,7 @@ class _ShopOwnerPurchasesScreenState extends State<ShopOwnerPurchasesScreen> {
       body = RefreshIndicator(
         onRefresh: () => _load(),
         child: _invoices.isEmpty
-            ? const Center(child: Text('No purchase invoices yet'))
+            ? Center(child: Text(context.l10n.noPurchaseInvoicesYet))
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: _invoices.length + (_hasMore ? 1 : 0),
@@ -121,7 +122,9 @@ class _ShopOwnerPurchasesScreenState extends State<ShopOwnerPurchasesScreen> {
                             invoice.supplierName,
                           if (invoice.invoiceDate != null)
                             dateFormat.format(invoice.invoiceDate!),
-                          '${invoice.itemsCount ?? invoice.items.length} items',
+                          context.l10n.itemsCountShort(
+                            invoice.itemsCount ?? invoice.items.length,
+                          ),
                         ].join(' • '),
                       ),
                       onTap: () =>
@@ -135,11 +138,11 @@ class _ShopOwnerPurchasesScreenState extends State<ShopOwnerPurchasesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Purchases'),
+        title: Text(context.l10n.purchases),
         actions: [
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            tooltip: 'Import invoice',
+            tooltip: context.l10n.importInvoice,
             onPressed: () => context.push('/owner/products/import'),
           ),
         ],

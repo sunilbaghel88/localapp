@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../models/offline_bill.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOfflineBillsScreen extends StatefulWidget {
   const ShopOwnerOfflineBillsScreen({super.key});
@@ -114,7 +115,7 @@ class _ShopOwnerOfflineBillsScreenState
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
@@ -129,8 +130,8 @@ class _ShopOwnerOfflineBillsScreenState
                   Center(
                     child: Text(
                       _searchController.text.trim().isEmpty
-                          ? 'No offline bills yet'
-                          : 'No customers match your search',
+                          ? context.l10n.noOfflineBillsYet
+                          : context.l10n.noCustomersMatchSearch,
                     ),
                   ),
                 ],
@@ -152,7 +153,8 @@ class _ShopOwnerOfflineBillsScreenState
                   final bill = _bills[i];
                   final remarks = (bill.remarks ?? '').trim();
                   final name =
-                      bill.customerName ?? 'Customer #${bill.customerId}';
+                      bill.customerName ??
+                      context.l10n.customerNumber(bill.customerId);
                   final title = bill.closingBalance == null
                       ? name
                       : '$name (${money.format(bill.closingBalance)})';
@@ -176,12 +178,21 @@ class _ShopOwnerOfflineBillsScreenState
                             ),
                             const SizedBox(height: 10),
                             if (bill.orderNumberLabel != null)
-                              _line('Order number', bill.orderNumberLabel!),
-                            _line('Type', bill.typeLabel),
-                            _line('Amount', money.format(bill.amount)),
-                            _line('Remarks', remarks.isEmpty ? '—' : remarks),
+                              _line(
+                                context.l10n.orderNumber,
+                                bill.orderNumberLabel!,
+                              ),
+                            _line(context.l10n.type, bill.typeLabel),
                             _line(
-                              'Date',
+                              context.l10n.amount,
+                              money.format(bill.amount),
+                            ),
+                            _line(
+                              context.l10n.remarks,
+                              remarks.isEmpty ? '—' : remarks,
+                            ),
+                            _line(
+                              context.l10n.date,
                               bill.createdAt == null
                                   ? '—'
                                   : dateFormat.format(
@@ -206,10 +217,10 @@ class _ShopOwnerOfflineBillsScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Offline bills ledger'),
+        title: Text(context.l10n.offlineBillsLedger),
         actions: [
           IconButton(
-            tooltip: 'Due reminders',
+            tooltip: context.l10n.dueReminders,
             onPressed: () => context.push('/owner/offline-bills/dues'),
             icon: const Icon(Icons.sms_outlined),
           ),
@@ -228,7 +239,7 @@ class _ShopOwnerOfflineBillsScreenState
               },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search by customer, phone, or order number',
+                hintText: context.l10n.searchCustomerPhoneOrder,
                 prefixIcon: const Icon(Icons.search),
                 border: const OutlineInputBorder(),
                 isDense: true,
@@ -258,7 +269,7 @@ class _ShopOwnerOfflineBillsScreenState
                 if (created == true && mounted) _load();
               },
               icon: const Icon(Icons.add),
-              label: const Text('Add bill'),
+              label: Text(context.l10n.addBill),
             )
           : null,
     );

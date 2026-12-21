@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/order.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOrdersScreen extends StatefulWidget {
   const ShopOwnerOrdersScreen({super.key});
@@ -48,7 +49,9 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
       final lastPage = (paginator?['last_page'] ?? 1) as int;
 
       setState(() {
-        final mapped = (list ?? []).map((e) => Order.fromJson(e as Map<String, dynamic>)).toList();
+        final mapped = (list ?? [])
+            .map((e) => Order.fromJson(e as Map<String, dynamic>))
+            .toList();
         _orders = append ? [..._orders, ...mapped] : mapped;
         _hasMore = currentPage < lastPage;
         if (append) {
@@ -90,7 +93,7 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
           children: [
             Text(_error!),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
@@ -98,7 +101,7 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
       body = RefreshIndicator(
         onRefresh: () => _load(),
         child: _orders.isEmpty
-            ? const Center(child: Text('No orders yet'))
+            ? Center(child: Text(context.l10n.noOrdersYet))
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: _orders.length + (_hasMore ? 1 : 0),
@@ -118,8 +121,10 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
-                      title: Text('Order #${order.id}'),
-                      subtitle: Text('${shopName.isEmpty ? '' : '$shopName • '}${order.status} • ${order.paymentStatus}'),
+                      title: Text(context.l10n.orderHash(order.id.toString())),
+                      subtitle: Text(
+                        '${shopName.isEmpty ? '' : '$shopName • '}${order.status} • ${order.paymentStatus}',
+                      ),
                       trailing: Text(
                         currency.format(order.grandTotal),
                         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -134,7 +139,7 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Orders'),
+        title: Text(context.l10n.manageOrders),
         actions: [
           if (canCreateOrder)
             IconButton(
@@ -147,4 +152,3 @@ class _ShopOwnerOrdersScreenState extends State<ShopOwnerOrdersScreen> {
     );
   }
 }
-

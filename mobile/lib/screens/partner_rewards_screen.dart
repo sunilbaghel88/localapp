@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 /// Reward points history (order-wise grants) for the logged-in partner.
 class PartnerRewardsScreen extends StatefulWidget {
@@ -83,7 +84,10 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.response?.data?.toString() ?? e.message ?? 'Failed to load';
+        _error =
+            e.response?.data?.toString() ??
+            e.message ??
+            context.l10n.failedToLoad;
         _loading = false;
       });
     } catch (e) {
@@ -103,6 +107,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
   }
 
   static String _offlineBillSourceLabel(
+    BuildContext context,
     Map<String, dynamic> grant,
     Map<String, dynamic>? offlineBill,
   ) {
@@ -112,17 +117,17 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
             .trim()
             .replaceFirst(RegExp(r'^BILL-'), '');
     if (raw.isNotEmpty) {
-      return 'Order #$raw';
+      return context.l10n.orderHash(raw.toString());
     }
     final id = grant['offline_bill_id'] ?? offlineBill?['id'] ?? '—';
-    return 'Order #OB$id';
+    return context.l10n.orderOb(id.toString());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reward points'),
+        title: Text(context.l10n.rewardPointsLabel),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () =>
@@ -140,7 +145,10 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                   children: [
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _load, child: const Text('Retry')),
+                    FilledButton(
+                      onPressed: _load,
+                      child: Text(context.l10n.retry),
+                    ),
                   ],
                 ),
               ),
@@ -155,14 +163,14 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                   _buildRedeemCard(context),
                   const SizedBox(height: 16),
                   Text(
-                    'Redemption requests',
+                    context.l10n.redemptionRequests,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   if (_redemptions.isEmpty)
-                    const Card(
+                    Card(
                       child: ListTile(
-                        title: Text('No redemption requests yet.'),
+                        title: Text(context.l10n.noRedemptionRequestsYet),
                       ),
                     )
                   else
@@ -174,14 +182,16 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                     ),
                   const SizedBox(height: 16),
                   Text(
-                    'Reward grants history',
+                    context.l10n.rewardGrantsHistory,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   if (_rows.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 48),
-                      child: Center(child: Text('No reward points yet.')),
+                      child: Center(
+                        child: Text(context.l10n.noRewardPointsYet),
+                      ),
                     )
                   else
                     ..._rows.map(
@@ -204,11 +214,11 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Redeem points',
+              context.l10n.redeemPoints,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 6),
-            const Text('Send request to shop owner for cash or gift.'),
+            Text(context.l10n.sendRequestCashOrGift),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -219,8 +229,8 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                 icon: const Icon(Icons.redeem),
                 label: Text(
                   _shops.isEmpty
-                      ? 'No linked shop found'
-                      : 'Request redemption',
+                      ? context.l10n.noLinkedShop
+                      : context.l10n.requestRedemption,
                 ),
               ),
             ),
@@ -242,7 +252,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
         await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Request redemption'),
+            title: Text(context.l10n.requestRedemption),
             content: Form(
               key: formKey,
               child: SingleChildScrollView(
@@ -251,7 +261,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                   children: [
                     DropdownButtonFormField<int>(
                       initialValue: selectedShopId,
-                      decoration: const InputDecoration(labelText: 'Shop'),
+                      decoration: InputDecoration(labelText: context.l10n.shop),
                       items: _shops
                           .map(
                             (s) => DropdownMenuItem<int>(
@@ -265,13 +275,17 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: pointsController,
-                      decoration: const InputDecoration(labelText: 'Points'),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.points,
+                      ),
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
-                        if (n == null || n <= 0) return 'Enter valid points';
+                        if (n == null || n <= 0) {
+                          return context.l10n.enterValidPoints;
+                        }
                         if (n > _currentPoints) {
-                          return 'Exceeds current balance';
+                          return context.l10n.exceedsCurrentBalance;
                         }
                         return null;
                       },
@@ -279,18 +293,24 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       initialValue: redemptionType,
-                      decoration: const InputDecoration(labelText: 'Type'),
-                      items: const [
-                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'gift', child: Text('Gift')),
+                      decoration: InputDecoration(labelText: context.l10n.type),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'cash',
+                          child: Text(context.l10n.cash),
+                        ),
+                        DropdownMenuItem(
+                          value: 'gift',
+                          child: Text(context.l10n.gift),
+                        ),
                       ],
                       onChanged: (v) => redemptionType = v ?? 'cash',
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: noteController,
-                      decoration: const InputDecoration(
-                        labelText: 'Note (optional)',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.noteOptional,
                       ),
                       minLines: 1,
                       maxLines: 3,
@@ -302,7 +322,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () {
@@ -310,7 +330,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                     Navigator.pop(ctx, true);
                   }
                 },
-                child: const Text('Submit'),
+                child: Text(context.l10n.submit),
               ),
             ],
           ),
@@ -329,15 +349,15 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Redemption request submitted.')),
+        SnackBar(content: Text(context.l10n.redemptionRequestSubmitted)),
       );
       await _load();
     } on DioException catch (e) {
       if (!mounted) return;
       final msg = (e.response?.data is Map<String, dynamic>)
           ? ((e.response?.data['message'] ?? e.message)?.toString() ??
-                'Request failed')
-          : (e.message ?? 'Request failed');
+                context.l10n.requestFailed)
+          : (e.message ?? context.l10n.requestFailed);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) {
@@ -375,7 +395,10 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
     return Card(
       child: ListTile(
         title: Text(
-          '-${_parseInt(r['requested_points'])} pts · ${(r['redemption_type'] ?? '').toString().toUpperCase()}',
+          context.l10n.ptsMinusType(
+            _parseInt(r['requested_points']).toString(),
+            (r['redemption_type'] ?? '').toString().toUpperCase(),
+          ),
         ),
         subtitle: Text(
           [
@@ -416,7 +439,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Available points',
+                    context.l10n.availablePoints,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -443,7 +466,7 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total points Earned',
+                    context.l10n.totalPointsEarned,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -482,10 +505,10 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
     final createdRaw = r['created_at'];
     final when = _formatDate(createdRaw);
     final source = order != null
-        ? 'Order #${r['order_id'] ?? order['id'] ?? '—'}'
+        ? context.l10n.orderHash(r['order_id'] ?? order['id'] ?? '—'.toString())
         : (offlineBill != null || r['offline_bill_id'] != null)
-        ? _offlineBillSourceLabel(r, offlineBill)
-        : 'Reward grant';
+        ? _offlineBillSourceLabel(context, r, offlineBill)
+        : context.l10n.rewardGrant;
     final itemCount = _parseInt(r['items_count'] ?? order?['items_count']);
     final grantId = _parseInt(r['id']);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -505,13 +528,16 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '+${r['points'] ?? 0} pts · $source',
+                      context.l10n.ptsPlusSource(
+                        (r['points'] ?? 0).toString(),
+                        source,
+                      ),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     if (customerName.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Customer: $customerName',
+                        context.l10n.customerColon(customerName),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -522,8 +548,12 @@ class _PartnerRewardsScreenState extends State<PartnerRewardsScreen> {
                             (shop['name']?.toString().isNotEmpty ?? false))
                           shop['name'].toString(),
                         if (itemCount > 0)
-                          '$itemCount item${itemCount == 1 ? '' : 's'}',
-                        if (grantedBy != null) 'By ${grantedBy['name']}',
+                          context.l10n.itemCountLabel(
+                            itemCount,
+                            itemCount == 1 ? '' : 's',
+                          ),
+                        if (grantedBy != null)
+                          context.l10n.byName(grantedBy['name'].toString()),
                         if (when.isNotEmpty) when,
                       ].join(' · '),
                       style: Theme.of(

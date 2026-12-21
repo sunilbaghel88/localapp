@@ -1,0 +1,1507 @@
+{
+  "@@locale": "en",
+  "appTitle": "LocalApp",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageHindi": "हिन्दी",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "retry": "Retry",
+  "search": "Search",
+  "clear": "Clear",
+  "delete": "Delete",
+  "edit": "Edit",
+  "add": "Add",
+  "addNew": "Add new",
+  "update": "Update",
+  "submit": "Submit",
+  "apply": "Apply",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "yes": "Yes",
+  "no": "No",
+  "ok": "OK",
+  "loading": "Loading…",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "updated": "Updated",
+  "notFound": "Not found",
+  "failedToLoad": "Failed to load",
+  "requestFailed": "Request failed",
+  "required": "Required",
+  "optional": "Optional",
+  "none": "None",
+  "all": "All",
+  "filter": "Filter",
+  "refresh": "Refresh",
+  "details": "Details",
+  "status": "Status",
+  "date": "Date",
+  "amount": "Amount",
+  "amountRequired": "Amount *",
+  "remarks": "Remarks",
+  "notes": "Notes",
+  "notesOptional": "Notes (optional)",
+  "noteOptional": "Note (optional)",
+  "name": "Name",
+  "nameRequired": "Name *",
+  "nameIsRequired": "Name is required.",
+  "mobile": "Mobile",
+  "mobileRequired": "Mobile *",
+  "email": "Email",
+  "phone": "Phone",
+  "phoneOptional": "Phone (optional)",
+  "address": "Address",
+  "addresses": "Addresses",
+  "shop": "Shop",
+  "shopRequired": "Shop *",
+  "customer": "Customer",
+  "customerRequired": "Customer *",
+  "partner": "Partner",
+  "partners": "Partners",
+  "customers": "Customers",
+  "quantity": "Quantity",
+  "qty": "Qty",
+  "qtyRequired": "Qty *",
+  "price": "Price",
+  "priceRequired": "Price *",
+  "total": "Total",
+  "subtotal": "Subtotal",
+  "grandTotal": "Grand total",
+  "tax": "Tax",
+  "discount": "Discount",
+  "shipping": "Shipping",
+  "points": "Points",
+  "type": "Type",
+  "typeRequired": "Type *",
+  "mode": "Mode",
+  "modeRequired": "Mode *",
+  "cash": "Cash",
+  "upi": "UPI",
+  "online": "Online",
+  "cheque": "Cheque",
+  "debit": "Debit",
+  "credit": "Credit",
+  "pending": "Pending",
+  "approved": "Approved",
+  "rejected": "Rejected",
+  "cancelled": "Cancelled",
+  "processing": "Processing",
+  "shipped": "Shipped",
+  "delivered": "Delivered",
+  "paid": "Paid",
+  "failed": "Failed",
+  "refunded": "Refunded",
+  "active": "Active",
+  "inactive": "Inactive",
+  "on": "On",
+  "off": "Off",
+  "draft": "Draft",
+  "published": "Published",
+  "archived": "Archived",
+  "inStock": "In stock",
+  "outOfStock": "Out of stock",
+  "lowStock": "Low stock",
+  "guest": "Guest",
+  "login": "Login",
+  "logout": "Logout",
+  "profile": "Profile",
+  "home": "Home",
+  "menu": "Menu",
+  "notifications": "Notifications",
+  "loggedOutSuccessfully": "Logged out successfully",
+  "enterYourName": "Enter your name",
+  "enterValidEmail": "Enter a valid email",
+  "enterValidMobile": "Enter a valid 10-digit mobile number",
+  "enter10DigitMobile": "Enter a 10-digit mobile number.",
+  "enterOtp": "Enter OTP",
+  "otpMustBe6Digits": "OTP must be 6 digits",
+  "enterYourPassword": "Enter your password",
+  "enterYourEmail": "Enter your email",
+  "enterFirstName": "Enter first name",
+  "enterLastName": "Enter last name",
+  "enterMobileNumber": "Enter mobile number",
+  "enterValidAmount": "Enter a valid amount.",
+  "enterRewardPoints": "Enter reward points.",
+  "enterValidPoints": "Enter valid points",
+  "enterCurrentPassword": "Enter your current password",
+  "useAtLeast8Characters": "Use at least 8 characters",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "enterTitle": "Enter a title",
+  "enterMeetingDetails": "Enter meeting details",
+  "enterProductNameFirst": "Enter the product name first",
+  "enterMarginZeroOrMore": "Enter a margin of 0 or more",
+  "enterValidNumberMin1": "Enter a valid number (>= 1)",
+  "welcome": "Welcome",
+  "welcomeComma": "Welcome,",
+  "loginWithMobile": "Login with your mobile number",
+  "getOtp": "GET OTP",
+  "resendOtp": "RESEND OTP",
+  "resendOtpTitle": "Resend OTP",
+  "verifyAndLogin": "VERIFY & LOGIN",
+  "registerYourself": "REGISTER YOURSELF",
+  "createAccount": "CREATE ACCOUNT",
+  "alreadyRegisteredLogin": "Already registered? Login",
+  "otpSent": "OTP sent to your mobile number",
+  "loginFailed": "Login failed",
+  "otpLoginFailed": "OTP login failed",
+  "failedToSendOtp": "Failed to send OTP",
+  "registrationFailed": "Registration failed",
+  "smsLogin": "SMS Login",
+  "password": "Password",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "enterMobileNumberTitle": "Enter Mobile Number",
+  "eShop": "E-Shop",
+  "createOrder": "Create Order",
+  "createOrderTitle": "Create order",
+  "manageOrders": "Manage Orders",
+  "offlineBillsLedger": "Offline bills ledger",
+  "myOrders": "My Orders",
+  "rewardRedemption": "Reward Redemption",
+  "rewardRedemptions": "Reward Redemptions",
+  "uploadPurchaseInvoice": "Upload Purchase Invoice",
+  "purchaseHistory": "Purchase History",
+  "manageShops": "Manage Shops",
+  "productsSearch": "Products Search",
+  "manageProducts": "Manage Products",
+  "suppliersAndMargins": "Suppliers & margins",
+  "customersAndPartners": "Customers & Partners",
+  "assignUserTypes": "Assign user types",
+  "assignUserTypesTitle": "Assign User Types",
+  "meetings": "Meetings",
+  "photoGallery": "Photo Gallery",
+  "contactUs": "Contact us",
+  "termsAndConditions": "Terms & Conditions",
+  "privacyPolicy": "Privacy Policy",
+  "rewardPoints": "Reward Points",
+  "rewardPointsLabel": "Reward points",
+  "rewardPointsRequired": "Reward points *",
+  "productsSearchCaps": "PRODUCTS SEARCH",
+  "myPurchaseCaps": "MY PURCHASE",
+  "createOrderCaps": "CREATE ORDER",
+  "redeemPointsCaps": "REDEEM POINTS",
+  "meetingsCaps": "MEETINGS",
+  "contactUsCaps": "CONTACT US",
+  "galleryCaps": "GALLERY",
+  "loyaltyProgram": "LOYALTY PROGRAM",
+  "eShopCaps": "E-SHOP",
+  "rewardsCaps": "REWARDS",
+  "featuredCaps": "FEATURED",
+  "earnExclusiveRewards": "Earn exclusive rewards on every purchase",
+  "shopFromTrustedSellers": "Shop from trusted local sellers",
+  "redeemPointsWithShops": "Redeem points with participating shops",
+  "pleaseLoginProfile": "Please log in to view your profile.",
+  "editProfile": "Edit profile",
+  "profileUpdated": "Profile updated",
+  "couldNotUpdateProfile": "Could not update profile",
+  "resetPassword": "Reset password",
+  "passwordUpdated": "Password updated",
+  "couldNotUpdatePassword": "Could not update password",
+  "currentPasswordRequired": "Current password *",
+  "newPasswordRequired": "New password *",
+  "confirmNewPasswordRequired": "Confirm new password *",
+  "welcomeToEshop": "Welcome to E-Shop",
+  "discoverAmazingProducts": "Discover amazing products from trusted sellers",
+  "shopByCategory": "Shop by Category",
+  "featuredProducts": "Featured Products",
+  "viewAll": "View All",
+  "shopNow": "Shop Now",
+  "browseProducts": "Browse products",
+  "products": "Products",
+  "product": "Product",
+  "productDetails": "Product Details",
+  "productNotFound": "Product not found",
+  "noFeaturedProducts": "No featured products yet.",
+  "noProductsFound": "No products found",
+  "noProductsMatchSearch": "No products match your search",
+  "noProductsYet": "No products yet",
+  "searchProducts": "Search products",
+  "searchProductsHint": "Search products... (Name, Brand, etc.)",
+  "relatedProducts": "Related Products",
+  "addToCart": "Add to Cart",
+  "addedToCart": "Added to cart",
+  "viewCart": "View Cart",
+  "cart": "Cart",
+  "yourCartIsEmpty": "Your cart is empty",
+  "pleaseLoginCart": "Please log in to view your cart.",
+  "proceedToCheckout": "Proceed to Checkout",
+  "checkout": "Checkout",
+  "placeOrder": "Place Order",
+  "placeOrderLower": "Place order",
+  "orderPlacedSuccessfully": "Order placed successfully",
+  "chooseVariant": "Choose variant",
+  "chooseShippingAddress": "Choose shipping address",
+  "shippingAddress": "Shipping address",
+  "shippingAddressTitle": "Shipping Address",
+  "addShippingAddress": "Add shipping address",
+  "pleaseSelectAddress": "Please select an address",
+  "noAddressAddOne": "No address found. Add one to continue home delivery.",
+  "deliveryMethodRequired": "Delivery method *",
+  "homeDelivery": "Home Delivery",
+  "pickupAtShop": "Pickup at Shop",
+  "notRequiredForPickup": "Not required for pickup at shop",
+  "shippingAddressRequiredHome": "Shipping address is required for home delivery.",
+  "atTheTimeOfOrder": "At the time of order",
+  "orderSummary": "Order summary",
+  "orders": "Orders",
+  "order": "Order",
+  "orderDetails": "Order details",
+  "orderDate": "Order date",
+  "orderStatus": "Order status",
+  "paymentStatus": "Payment status",
+  "noOrdersYet": "No orders yet",
+  "updateOrder": "Update Order",
+  "orderUpdated": "Order updated",
+  "deliveryAgentRequired": "Delivery agent *",
+  "chooseDeliveryAgent": "Choose delivery agent",
+  "addNewDeliveryAgent": "Add new delivery agent",
+  "deliveryAgentAdded": "Delivery agent added and linked to this shop.",
+  "selectDeliveryAgentHome": "Select a delivery agent for home delivery.",
+  "deliveryChargeRequired": "Delivery charge *",
+  "deliveryChargeCannotBeNegative": "Delivery charge cannot be negative.",
+  "noElectricianLinked": "No electrician linked to this order.",
+  "addAddress": "Add address",
+  "addNewAddress": "Add new address",
+  "editAddress": "Edit address",
+  "newAddress": "New address",
+  "addressAdded": "Address added.",
+  "noAddressesSaved": "No addresses saved",
+  "deleteAddressQ": "Delete address?",
+  "setAsDefaultForCustomer": "Set as default for this customer",
+  "setDefault": "Set default",
+  "addressLine1": "Address line 1",
+  "addressLine1Required": "Address line 1 *",
+  "addressLine2": "Address line 2",
+  "city": "City",
+  "cityRequired": "City *",
+  "state": "State",
+  "stateRequired": "State *",
+  "country": "Country",
+  "countryRequired": "Country *",
+  "postalCode": "Postal code",
+  "postalCodeRequired": "Postal code *",
+  "fillRequiredAddressFields": "Fill all required address fields.",
+  "addressHintExample": "e.g. Home, Site",
+  "addCustomer": "Add customer",
+  "addPartner": "Add partner",
+  "addNewCustomer": "Add new customer",
+  "addNewPartner": "Add new partner",
+  "editCustomer": "Edit customer",
+  "editPartner": "Edit partner",
+  "customerAdded": "Customer added.",
+  "noCustomersYet": "No customers yet.",
+  "noPartnersYet": "No partners yet.",
+  "searchNameOrMobile": "Search name or mobile",
+  "searchNameEmailPhone": "Search name, email or phone",
+  "searchNamePhoneEmail": "Search name, phone, or email",
+  "allTypes": "All types",
+  "selectAll": "Select all",
+  "unselectAll": "Unselect all",
+  "bulkSmsHistory": "Bulk SMS history",
+  "bulkSmsHistoryTitle": "Bulk SMS History",
+  "noBulkSmsYet": "No bulk SMS sent yet.",
+  "noCustomSmsTemplates": "No custom SMS templates. Ask admin to add one.",
+  "sendSms": "Send SMS",
+  "smsTemplate": "SMS template",
+  "smsDetails": "SMS details",
+  "recipients": "Recipients",
+  "partnerType": "Partner type",
+  "partnerTypes": "Partner types",
+  "leaveEmptyKeepCustomer": "Leave empty to keep them as a customer.",
+  "leaveEmptyTreatAsCustomer": "Leave empty to treat this user as a Customer. Multiple types are allowed.",
+  "noUsersFound": "No users found.",
+  "saveTypes": "Save types",
+  "couldNotLoadUserTypes": "Could not load user types: {error}",
+  "@couldNotLoadUserTypes": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotSaveTypes": "Could not save types: {error}",
+  "@couldNotSaveTypes": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendSmsCount": "Send SMS ({count})",
+  "@sendSmsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendSmsToKind": "Send SMS to {count} {kind}",
+  "@sendSmsToKind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "sentFailedSkipped": "Sent {sent}. Failed {failed}. Skipped {skipped}.",
+  "@sentFailedSkipped": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "sentCount": "Sent {count}",
+  "@sentCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineBill": "Offline bill",
+  "addOfflineBill": "Add offline bill",
+  "addBill": "Add bill",
+  "saveBill": "Save bill",
+  "offlineBillSaved": "Offline bill saved.",
+  "noOfflineBillsYet": "No offline bills yet",
+  "noCustomersMatchSearch": "No customers match your search",
+  "searchCustomerPhoneOrder": "Search by customer, phone, or order number",
+  "billCopyImageRequired": "Bill copy image *",
+  "uploadOfflineBillCopy": "Upload offline bill copy",
+  "uploadTheOfflineBillCopy": "Upload the offline bill copy.",
+  "selectShop": "Select a shop.",
+  "selectOrAddCustomer": "Select or add a customer.",
+  "selectPaymentMode": "Select a payment mode.",
+  "selectPartnerToGrant": "Select a partner to grant reward points.",
+  "rewardPointsOptionalHelp": "Optional. If entered, select a partner to grant them.",
+  "grantedToSelectedPartner": "Granted to the selected partner",
+  "orderNumber": "Order number",
+  "customerMobile": "Customer mobile",
+  "closingBalance": "Closing balance",
+  "assignPartner": "Assign partner",
+  "assignPartnerAndPoints": "Assign partner & points",
+  "assignPartnerAndRewardPoints": "Assign partner & reward points",
+  "assignRewardPoints": "Assign reward points",
+  "partnerAndPointsSaved": "Partner and reward points saved.",
+  "couldNotLoadPartnersRetry": "Could not load partners. Retry",
+  "searchPartnerHint": "Search partner name or phone…",
+  "selectedPartner": "Selected partner",
+  "selectedLabel": "Selected: {label}",
+  "@selectedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "dueReminders": "Due reminders",
+  "pendingDues": "Pending dues",
+  "noCustomersPendingDues": "No customers with pending dues",
+  "noMatchingDuesCustomers": "No matching customers with pending dues",
+  "noCustomersWithMobileToRemind": "No customers with a mobile number to remind.",
+  "sendDuesReminder": "Send dues reminder",
+  "sendReminder": "Send reminder",
+  "sendReminderSmsQ": "Send reminder SMS?",
+  "sendAll": "Send all",
+  "sendAllReminderSmsQ": "Send all reminder SMS?",
+  "reminderSmsSent": "Reminder SMS sent.",
+  "noMobile": "No mobile",
+  "noMobileNumber": "No mobile number",
+  "sendDuesReminderTo": "Send a dues reminder to {name} for {amount}?",
+  "@sendDuesReminderTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendDuesReminderCount": "Send a dues reminder to {count} customer{plural}?",
+  "@sendDuesReminderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "sentReminderSmsCount": "Sent {count} reminder SMS.",
+  "@sentReminderSmsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dueAmount": "Due: {amount}",
+  "@dueAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customerNumber": "Customer #{id}",
+  "@customerNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "orderHash": "Order #{id}",
+  "@orderHash": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCreated": "Order #{id} created",
+  "@orderCreated": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyLabel": "Qty: {qty}",
+  "@qtyLabel": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyTimes": "× {qty}",
+  "@qtyTimes": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardGrant": "Reward grant",
+  "rewardGrantsHistory": "Reward grants history",
+  "noRewardPointsYet": "No reward points yet.",
+  "redemptionRequests": "Redemption requests",
+  "noRedemptionRequestsYet": "No redemption requests yet.",
+  "noRequestsFound": "No requests found.",
+  "requestRedemption": "Request redemption",
+  "redeemPoints": "Redeem points",
+  "redemptionRequestSubmitted": "Redemption request submitted.",
+  "sendRequestCashOrGift": "Send request to shop owner for cash or gift.",
+  "availablePoints": "Available points",
+  "totalPointsEarned": "Total points Earned",
+  "exceedsCurrentBalance": "Exceeds current balance",
+  "grantRewardPoints": "Grant Reward Points",
+  "pointsToGrant": "Points to grant",
+  "grant": "Grant",
+  "granting": "Granting...",
+  "grantedRewardPoints": "Granted {points} reward points",
+  "@grantedRewardPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "grantRewardFailed": "Grant reward failed: {error}",
+  "@grantRewardFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "approve": "Approve",
+  "reject": "Reject",
+  "rejectRequest": "Reject request",
+  "approveFailed": "Approve failed",
+  "rejectFailed": "Reject failed",
+  "enterRejectionReason": "Enter rejection reason",
+  "reason": "Reason",
+  "gift": "Gift",
+  "reorder": "Reorder",
+  "noProductsOnThisOrder": "No products on this order.",
+  "noProductsToReorder": "This order has no products to reorder.",
+  "items": "Items",
+  "itemsCount": "Items ({count})",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customerColon": "Customer: {name}",
+  "@customerColon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "byName": "By {name}",
+  "@byName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadedFromPreviousOrder": "Loaded from the previous order. You can add, remove, or change products and quantities before placing it.",
+  "selectCustomerFirst": "Select a customer first.",
+  "selectCustomer": "Select a customer.",
+  "selectShopFirst": "Select a shop first.",
+  "addAtLeastOneProductLine": "Add at least one product line.",
+  "eachLineNeedsProduct": "Each line needs a product, variant, and quantity.",
+  "addLine": "Add line",
+  "searchAndAdd": "Search & add",
+  "searchProductHint": "Search product…",
+  "couldNotSearchProducts": "Could not search products.",
+  "noProductsMatchedRequest": "No products matched your request.",
+  "whichOneDidYouMean": "Which one did you mean?",
+  "speakToAddProducts": "Speak to add products",
+  "searchAndAddAi": "Search & add products using AI",
+  "typeOrSpeakExample": "Type or speak what to add. Example: two 32 ampere MCB Havells",
+  "typeOrSpeakWant": "Type or speak what you want to add",
+  "typeWhatYouWant": "Type what you want to add.",
+  "listeningTapMic": "Listening… tap the mic when you are done, then Search & add.",
+  "stopListening": "Stop listening",
+  "voiceNotAvailable": "Voice input is not available on this device.",
+  "couldNotProcessAi": "Could not process AI input.",
+  "aiRequestFailed": "AI request failed: {error}",
+  "@aiRequestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addedItemsCount": "Added {count} item(s).",
+  "@addedItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partnerOptional": "Partner (optional)",
+  "noAddressOptional": "No address (optional)",
+  "productsLimitedToShop": "Products are limited to the shop you selected.",
+  "productSearchUsesShop": "Product search uses the shop you choose under Order details. Changing shop clears lines.",
+  "linkedPartnersHelp": "Linked partners for this shop type (electrician, plumber, etc.).",
+  "createsPartnerAccount": "Creates an account with a reward-eligible type for this shop and attaches them.",
+  "createsDeliveryAgent": "Creates a delivery agent account and attaches it to this shop.",
+  "partnerAddedLinked": "Partner added and linked to this shop.",
+  "selectShopForPartner": "Select a shop for this partner.",
+  "noShopCreateFirst": "No shop found for this account. Create a shop first.",
+  "noShopCreateAdmin": "No shop found for this account. Create a shop in admin first.",
+  "noLinkedShop": "No linked shop found",
+  "addProduct": "Add product",
+  "editProduct": "Edit product",
+  "editProductTitle": "Edit Product",
+  "createProduct": "Create Product",
+  "productSaved": "Product saved successfully",
+  "productName": "Product name",
+  "productNameRequired": "Product name is required",
+  "hindiName": "Hindi name",
+  "getHindiName": "Get Hindi name",
+  "couldNotGetHindiName": "Could not get a Hindi name. Try again.",
+  "description": "Description",
+  "descriptionOptional": "Description (optional)",
+  "category": "Category",
+  "subCategory": "Sub Category",
+  "subcategory": "Subcategory",
+  "parentCategory": "Parent category",
+  "categoryRequired": "Category is required",
+  "selectCategoryFirst": "Select a category first.",
+  "brand": "Brand",
+  "brandOptional": "Brand (optional)",
+  "brandNameIfNotSelected": "Brand name (used if not selected)",
+  "leaveEmptyIfBrandChosen": "Leave empty if you chose a brand from dropdown",
+  "hsn": "HSN",
+  "hsnCode": "HSN code",
+  "skuRequired": "SKU *",
+  "stock": "Stock",
+  "stockRequired": "Stock *",
+  "unit": "Unit",
+  "uom": "UOM",
+  "uomShort": "Uom",
+  "pcs": "Pcs",
+  "variant": "Variant",
+  "variants": "Variants",
+  "variantRequired": "Variant *",
+  "addVariant": "Add Variant",
+  "addAtLeastOneVariant": "Add at least one variant",
+  "variantSkuRequired": "Variant SKU is required",
+  "variantNameOptional": "Variant name (optional)",
+  "variantOrSize": "Variant / size",
+  "noVariants": "No variants",
+  "noVariantsYet": "No variants yet.",
+  "variantsActive": "Variants active",
+  "activeVariantsHelp": "Active variants can be sold. You can turn a single size off on its row.",
+  "attributes": "Attributes",
+  "addAttribute": "Add attribute",
+  "noAttributesAddBelow": "No attributes. Add one below.",
+  "labelOptional": "Label (optional)",
+  "value": "Value",
+  "key": "Key",
+  "images": "Images",
+  "addImage": "Add Image",
+  "chooseImage": "Choose image",
+  "chooseFromGallery": "Choose from gallery",
+  "takeAPhoto": "Take a photo",
+  "takePhoto": "Take photo",
+  "choosePhoto": "Choose photo",
+  "removeImage": "Remove image",
+  "replaceImage": "Replace image",
+  "generateImage": "Generate image",
+  "generating": "Generating...",
+  "couldNotGenerateImage": "Could not generate an image. Try again.",
+  "generateImageHelp": "Generate uses the product name and brand. You can replace it with a real photo later.",
+  "noImagesYet": "No images yet.",
+  "imageUploaded": "Image uploaded",
+  "uploadFailed": "Upload failed",
+  "uploadImageEachRow": "Upload an image for each image row, or remove empty rows",
+  "readyToUploadOnSave": "Ready to upload on save",
+  "productStatus": "Product status",
+  "productStatusForAll": "Product status for all",
+  "publishedProductsHelp": "Published products appear in the store. You can change any product below.",
+  "priceVisibleOnEshop": "Price visible at e-shop",
+  "priceVisibleHelp": "When off, customers see “At the time of order” instead of the price.",
+  "eshopPriceHidden": "E-shop price: hidden (At the time of order)",
+  "eshopPriceVisible": "E-shop price: visible",
+  "compareAtOptional": "Compare at (optional)",
+  "sellingPrice": "Selling price",
+  "sellRate": "Sell Rate",
+  "purchaseRate": "Purchase Rate",
+  "lastPurchase": "Last purchase",
+  "lastPurchaseRate": "Last purchase rate",
+  "netRate": "Net rate",
+  "listPrice": "List price",
+  "discountPercent": "Discount %",
+  "marginPercent": "Margin %",
+  "supplier": "Supplier",
+  "supplierOptional": "Supplier (optional)",
+  "supplierMargin": "Supplier margin",
+  "useSupplierDefault": "Use supplier default",
+  "itemCode": "Item code",
+  "sortOrder": "Sort order",
+  "searchNameHindiBrand": "Search name, Hindi, brand, HSN, or SKU",
+  "allStock": "All stock",
+  "recent": "Recent",
+  "recentlyAdded14": "Recently added (14 days)",
+  "newest": "Newest",
+  "latest": "Latest",
+  "priceLowToHigh": "Price: Low to High",
+  "priceHighToLow": "Price: High to Low",
+  "purchaseLow": "Purchase ↑",
+  "purchaseHigh": "Purchase ↓",
+  "sellLow": "Sell ↑",
+  "sellHigh": "Sell ↓",
+  "lowestPurchase": "Lowest purchase",
+  "highestPurchase": "Highest purchase",
+  "lowestSell": "Lowest sell",
+  "highestSell": "Highest sell",
+  "clearSearch": "Clear search",
+  "searching": "Searching…",
+  "openProduct": "Open product",
+  "totalProducts": "Total Products : {count}",
+  "@totalProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortBy": "Sort By: {label}",
+  "@sortBy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "addShopToListProducts": "Add a shop to start listing products.",
+  "onlyOnShopsVisible": "Only products from shops set to On are visible on the dashboard.",
+  "usedOnSalesInvoices": "Used on sales invoices. Same code for all sizes of this product.",
+  "savedWithProductShown": "Saved with the product and shown next to the English name.",
+  "importInvoice": "Import invoice",
+  "importFromInvoice": "Import from invoice",
+  "choosePdfInvoice": "Choose PDF invoice",
+  "chooseFileImageOrPdf": "Choose file (image or PDF)",
+  "uploadInvoicePdfFirst": "Upload a purchase invoice PDF first.",
+  "uploadInvoiceHelp": "Upload a purchase invoice PDF. Matching sizes of the same item are grouped as one product with variants. Set selling prices, then create them together.",
+  "extractProducts": "Extract products",
+  "readingInvoice": "Reading invoice…",
+  "couldNotReadPdf": "Could not read that PDF. Try another file.",
+  "noProductsOnInvoice": "No products were found on this invoice.",
+  "invoiceDetails": "Invoice details",
+  "invoice": "Invoice",
+  "invoiceNo": "Invoice no.",
+  "invoiceDate": "Invoice date",
+  "invoiceDescription": "Invoice description",
+  "invoiceNotFound": "Invoice not found",
+  "correctAiMisread": "Correct anything the AI misread. These stay on the purchase record, not on the storefront product.",
+  "supplierName": "Supplier name",
+  "supplierGstin": "Supplier GSTIN",
+  "gstin": "GSTIN",
+  "gstinOptional": "GSTIN (optional)",
+  "nameOrGstin": "Name or GSTIN",
+  "selectCategoryForNew": "Select a category for the new products.",
+  "selectAtLeastOneProduct": "Select at least one product to create.",
+  "skipThisItem": "Skip this item",
+  "alreadyImported": "Already imported: {name}",
+  "@alreadyImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyImportedItemCode": "Already imported (item code): {name}",
+  "@alreadyImportedItemCode": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInCatalog": "Already in catalog: {name}",
+  "@alreadyInCatalog": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "looksSimilarTo": "Looks similar to: {name}",
+  "@looksSimilarTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createdProducts": "Created {count} products.",
+  "@createdProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createdSkipped": "Created {created} products. Skipped {skipped} duplicates.",
+  "@createdSkipped": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "createProductsCount": "Create {count} products",
+  "@createProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceRowsGrouped": "{rows} invoice rows, grouped into {products} products",
+  "@invoiceRowsGrouped": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "supplierItemCodeHelp": "Supplier item code from the invoice. Used to skip duplicates on later uploads.",
+  "usedWithInvoiceDescription": "Used with the invoice description to skip duplicates.",
+  "lineNumber": "Line {n}",
+  "@lineNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lineItems": "Line items",
+  "noLineItems": "No line items",
+  "afterDiscountAndGst": "After discount and GST",
+  "cgst": "CGST",
+  "sgst": "SGST",
+  "igst": "IGST",
+  "sale": "Sale",
+  "purchases": "Purchases",
+  "purchase": "Purchase",
+  "purchaseNumber": "Purchase #{id}",
+  "@purchaseNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "noPurchaseInvoicesYet": "No purchase invoices yet",
+  "itemsCountShort": "{count} items",
+  "@itemsCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addSupplier": "Add supplier",
+  "saveSupplier": "Save supplier",
+  "supplierSaved": "Supplier saved.",
+  "noSuppliersYet": "No suppliers yet",
+  "searchSuppliers": "Search suppliers",
+  "suppliersHelp": "Suppliers are created automatically when you import an invoice. You can also add one here and set a default margin for all of their products.",
+  "usedToMatchSupplier": "Used to match this supplier on the next invoice upload.",
+  "defaultMarginPercent": "Default margin %",
+  "marginForAllProducts": "Margin % for all products",
+  "applyMarginToAllQ": "Apply margin to all products?",
+  "applyMarginToSelling": "Apply margin to selling prices",
+  "applyToAll": "Apply to all",
+  "saveDefault": "Save default",
+  "supplierMarginSaved": "Supplier margin saved.",
+  "savedForSupplierHelp": "Saved for this supplier. Apply to all of their products below, or change one product at a time in Manage Products.",
+  "savedOnProductHelp": "Saved on this product. Apply to selling prices from last purchase rate, or change all products of this supplier from Suppliers & margins.",
+  "supplierHasNoProducts": "This supplier has no products yet. Save {margin}% as the default for future products?",
+  "@supplierHasNoProducts": {
+    "placeholders": {
+      "margin": {
+        "type": "String"
+      }
+    }
+  },
+  "setAllProducts": "Set all {count} product{plural}",
+  "@setAllProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedProducts": "Updated {count} product{plural}",
+  "@updatedProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "applyMarginPercent": "Apply {margin}% to all",
+  "@applyMarginPercent": {
+    "placeholders": {
+      "margin": {
+        "type": "String"
+      }
+    }
+  },
+  "marginLabel": "Margin {label}",
+  "@marginLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "addShop": "Add shop",
+  "createShop": "Create shop",
+  "createShopTitle": "Create Shop",
+  "editShop": "Edit Shop",
+  "shopCreated": "Shop created",
+  "shopUpdated": "Shop updated",
+  "noShopsYet": "No shops yet",
+  "youHaveNoShops": "You have no shops yet.",
+  "shopName": "Shop name",
+  "shopType": "Shop type",
+  "pleaseSelectShopType": "Please select a shop type.",
+  "shopTypeCannotChange": "Shop type cannot be changed after it is set.",
+  "onceShopTypeSelected": "Once a shop type is selected, it cannot be changed.",
+  "noShopTypesAskAdmin": "No shop types are available. Ask an admin to add one first.",
+  "shopIsRequired": "Shop is required",
+  "shopIsOn": "Shop is On",
+  "contactNameRequired": "Contact name *",
+  "alternateNumber": "Alternate number",
+  "location": "Location",
+  "shopFrontPhoto": "Shop front photo",
+  "ownerPhoto": "Owner photo",
+  "photosAndDocuments": "Photos & documents",
+  "uploadShopDocsHelp": "Upload a front photo, owner photo, and shop documents. Images or PDFs are accepted for certificates.",
+  "aadharCard": "Aadhar Card",
+  "gstCertificate": "GST Certificate",
+  "electricityBill": "Electricity Bill",
+  "shopLicense": "Shop License",
+  "notUploaded": "Not uploaded",
+  "uploaded": "Uploaded",
+  "upload": "Upload",
+  "attach": "Attach",
+  "attachPartner": "Attach partner",
+  "detach": "Detach",
+  "detachPartner": "Detach partner",
+  "attachedShops": "Attached shops",
+  "noPartnersAttached": "No partners attached yet.",
+  "noMatchingPartners": "No matching partners found.",
+  "partnersAttachHelp": "Partners attached here can be selected on orders and earn reward points.",
+  "saveShopFirstPartners": "Save the shop first, then you can attach electricians, plumbers, or other reward-eligible partners.",
+  "removePartnerFromShop": "Remove {name} from this shop? Their account stays active.",
+  "@removePartnerFromShop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLoadPartners": "Could not load partners: {error}",
+  "@couldNotLoadPartners": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pickFileFromGallery": "Pick a file from your gallery",
+  "addMeeting": "Add meeting",
+  "newMeeting": "New meeting",
+  "meeting": "Meeting",
+  "saveMeeting": "Save meeting",
+  "meetingSavedSms": "Meeting saved. SMS sent to partners.",
+  "noMeetingsYet": "No meetings yet",
+  "titleRequired": "Title *",
+  "detailsRequired": "Details *",
+  "selectDate": "Select date",
+  "selectTime": "Select time",
+  "selectDateAndTime": "Select date and time.",
+  "photos": "Photos",
+  "noPhotosYet": "No photos yet.",
+  "photosUploaded": "Photos uploaded.",
+  "locationColon": "Location: {location}",
+  "@locationColon": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "shopColon": "Shop: {name}",
+  "@shopColon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "india": "India",
+  "electrician": "Electrician",
+  "owner": "Owner",
+  "primary": "Primary",
+  "notPrimary": "Not primary",
+  "lastUpdated": "Last updated",
+  "previousSize": "Previous size",
+  "filtered": "Filtered",
+  "sms": "SMS",
+  "send": "Send",
+  "item": "Item",
+  "optionNumber": "Option {n}",
+  "@optionNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "variantNumber": "Variant {n}",
+  "@variantNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "imageNumber": "Image {n}",
+  "@imageNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "brandColon": "Brand: {name}",
+  "@brandColon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryColon": "Category: {name}",
+  "@categoryColon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierColon": "Supplier: {name}",
+  "@supplierColon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnColon": "HSN: {code}",
+  "@hsnColon": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "skuColon": "SKU: {sku}",
+  "@skuColon": {
+    "placeholders": {
+      "sku": {
+        "type": "String"
+      }
+    }
+  },
+  "stockColon": "Stock: {stock}",
+  "@stockColon": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "priceColon": "Price: ₹{price}",
+  "@priceColon": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "compareAtColon": "Compare at: ₹{price}",
+  "@compareAtColon": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "lastPurchaseColon": "Last purchase {amount}",
+  "@lastPurchaseColon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lastPurchaseRateColon": "Last purchase rate: ₹{price}",
+  "@lastPurchaseRateColon": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "attributesColon": "Attributes: {text}",
+  "@attributesColon": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "statusColon": "Status: {status}",
+  "@statusColon": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonColon": "Reason: {reason}",
+  "@reasonColon": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileColon": "Mobile: {phone}",
+  "@mobileColon": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "slugColon": "Slug: {slug}",
+  "@slugColon": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyStock": "Qty {qty}",
+  "@qtyStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyVariant": "Qty {qty} • {variant}",
+  "@qtyVariant": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Save failed",
+  "saveFailedError": "Save failed: {error}",
+  "@saveFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFailed": "Update failed: {error}",
+  "@updateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailedError": "Upload failed: {error}",
+  "@uploadFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "thisCustomer": "this customer",
+  "noCustomerAccountLinked": "No customer account linked.",
+  "rsPrefix": "Rs ",
+  "purchaseRateWithRs": "Purchase Rate\n(₹)",
+  "sellRateWithRs": "Sell Rate\n(₹)",
+  "outOfStockCaps": "Out of Stock",
+  "loginCaps": "LOGIN",
+  "nameEmailOrPhone": "Name, email, or phone…",
+  "localappCaps": "LOCALAPP",
+  "enterValid10DigitNumber": "Enter a valid 10-digit number",
+  "enter10DigitMobileShort": "Enter a 10-digit mobile",
+  "searchCustomerNameOrPhone": "Search by customer name or phone",
+  "saleAmount": "Sale {amount}",
+  "@saleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productsCountSimple": "{count} products",
+  "@productsCountSimple": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopPartnerOptional": "{shop} — partner (optional)",
+  "@shopPartnerOptional": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "photosCount": "{count} photo{plural}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "notFoundList": " Not found: {names}",
+  "@notFoundList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "variantPriceStock": "{label} — ₹{price} (stock {stock})",
+  "@variantPriceStock": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "variantColonPrice": "Variant: {label} — ₹{price}",
+  "@variantColonPrice": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ptsMinusType": "-{points} pts · {type}",
+  "@ptsMinusType": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "ptsPlusSource": "+{points} pts · {source}",
+  "@ptsPlusSource": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "ptsPlus": "+{points} pts",
+  "@ptsPlus": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "itemCountLabel": "{count} item{plural}",
+  "@itemCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "productsSelectedOf": "{selected} of {total} products selected",
+  "@productsSelectedOf": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "variantsCount": "{count} variants",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelInactive": "{label} · Inactive",
+  "@labelInactive": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerAttached": "{name} attached",
+  "@partnerAttached": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptsCount": "{points} pts",
+  "@ptsCount": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "sentFailedSkippedDot": "Sent {sent} · Failed {failed} · Skipped {skipped}",
+  "@sentFailedSkippedDot": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "marginInvoiceHelp": "Saved on each product and as this supplier’s default. Selling price = net rate + this margin, rounded to the nearest rupee. Change later per product, or for all products of this supplier.",
+  "netRateInvoiceHelp": "Net rate starts as list price after discount. CGST and SGST are added on top. If IGST is filled, only IGST is added. Each row’s tax amount is that rate times the quantity.",
+  "existingProduct": "existing product",
+  "anExistingProduct": "an existing product",
+  "setAllSupplierProducts": "Set all {count} product{plural} of this supplier to {margin}% margin and recalculate selling prices from last purchase rate.",
+  "@setAllSupplierProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      },
+      "margin": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedSellingPrices": "Updated {products} product{productPlural} ({variants} selling price{pricePlural}).",
+  "@updatedSellingPrices": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "productPlural": {
+        "type": "String"
+      },
+      "variants": {
+        "type": "int"
+      },
+      "pricePlural": {
+        "type": "String"
+      }
+    }
+  },
+  "orderOb": "Order #OB{id}",
+  "@orderOb": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceNumberTitle": "Invoice {number}",
+  "@invoiceNumberTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerStar": "Partner *",
+  "sendDuesReminderPending": "Send a dues reminder to {count} customer{plural} with pending dues?",
+  "@sendDuesReminderPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "marginColon": "Margin: {value}%",
+  "@marginColon": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "applyMarginAllProducts": "Apply {margin}% to all {count} products",
+  "@applyMarginAllProducts": {
+    "placeholders": {
+      "margin": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noHindiNameReturned": "No Hindi name returned",
+  "invalidUploadResponse": "Invalid upload response",
+  "noImageReturned": "No image returned",
+  "invalidCreateCustomerResponse": "Invalid create customer response",
+  "invalidCreatePartnerResponse": "Invalid create partner response",
+  "invalidCreateDeliveryAgentResponse": "Invalid create delivery agent response",
+  "invalidCreateAddressResponse": "Invalid create address response",
+  "invalidCreateOrderResponse": "Invalid create order response",
+  "invalidCreateOfflineBillResponse": "Invalid create offline bill response",
+  "invalidUpdateOfflineBillResponse": "Invalid update offline bill response",
+  "invalidCreateMeetingResponse": "Invalid create meeting response",
+  "invalidUploadMeetingPhotosResponse": "Invalid upload meeting photos response"
+}

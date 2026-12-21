@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../models/offline_bill.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOfflineBillDuesScreen extends StatefulWidget {
   const ShopOwnerOfflineBillDuesScreen({super.key});
@@ -73,23 +74,23 @@ class _ShopOwnerOfflineBillDuesScreenState
   }
 
   Future<void> _sendOne(OfflineBillDue due) async {
-    final name = due.customerName ?? 'this customer';
+    final name = due.customerName ?? context.l10n.thisCustomer;
     final money = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send reminder SMS?'),
+        title: Text(context.l10n.sendReminderSmsQ),
         content: Text(
-          'Send a dues reminder to $name for ${money.format(due.balance)}?',
+          context.l10n.sendDuesReminderTo(name, money.format(due.balance)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send SMS'),
+            child: Text(context.l10n.sendSms),
           ),
         ],
       ),
@@ -104,11 +105,17 @@ class _ShopOwnerOfflineBillDuesScreenState
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resultMessage(result, fallback: 'Reminder SMS sent.'))),
+        SnackBar(
+          content: Text(
+            _resultMessage(result, fallback: context.l10n.reminderSmsSent),
+          ),
+        ),
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiError(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiError(e))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -121,25 +128,28 @@ class _ShopOwnerOfflineBillDuesScreenState
     final withMobile = _dues.where((d) => d.hasMobile).length;
     if (withMobile == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No customers with a mobile number to remind.')),
+        SnackBar(content: Text(context.l10n.noCustomersWithMobileToRemind)),
       );
       return;
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send all reminder SMS?'),
+        title: Text(context.l10n.sendAllReminderSmsQ),
         content: Text(
-          'Send a dues reminder to $withMobile customer${withMobile == 1 ? '' : 's'} with pending dues?',
+          context.l10n.sendDuesReminderPending(
+            withMobile,
+            withMobile == 1 ? '' : 's',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send all'),
+            child: Text(context.l10n.sendAll),
           ),
         ],
       ),
@@ -148,14 +158,22 @@ class _ShopOwnerOfflineBillDuesScreenState
 
     setState(() => _sendingAll = true);
     try {
-      final result = await _api.remindOfflineBillDues(q: _searchController.text);
+      final result = await _api.remindOfflineBillDues(
+        q: _searchController.text,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resultMessage(result, fallback: 'Reminder SMS sent.'))),
+        SnackBar(
+          content: Text(
+            _resultMessage(result, fallback: context.l10n.reminderSmsSent),
+          ),
+        ),
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiError(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiError(e))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -164,11 +182,16 @@ class _ShopOwnerOfflineBillDuesScreenState
     }
   }
 
-  String _resultMessage(Map<String, dynamic> result, {required String fallback}) {
+  String _resultMessage(
+    Map<String, dynamic> result, {
+    required String fallback,
+  }) {
     final message = result['message']?.toString().trim();
     if (message != null && message.isNotEmpty) return message;
     final sent = result['sent'];
-    if (sent is num) return 'Sent ${sent.toInt()} reminder SMS.';
+    if (sent is num) {
+      return context.l10n.sentReminderSmsCount(sent.toInt().toString());
+    }
     return fallback;
   }
 
@@ -182,8 +205,10 @@ class _ShopOwnerOfflineBillDuesScreenState
       }
       if (data['message'] != null) return data['message'].toString();
     }
-    if (data is Map && data['message'] != null) return data['message'].toString();
-    return e.message ?? 'Request failed';
+    if (data is Map && data['message'] != null) {
+      return data['message'].toString();
+    }
+    return e.message ?? context.l10n.requestFailed;
   }
 
   @override
@@ -201,7 +226,7 @@ class _ShopOwnerOfflineBillDuesScreenState
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ],
         ),
       );
@@ -216,8 +241,8 @@ class _ShopOwnerOfflineBillDuesScreenState
                   Center(
                     child: Text(
                       _searchController.text.trim().isEmpty
-                          ? 'No customers with pending dues'
-                          : 'No matching customers with pending dues',
+                          ? context.l10n.noCustomersPendingDues
+                          : context.l10n.noMatchingDuesCustomers,
                     ),
                   ),
                 ],
@@ -227,7 +252,9 @@ class _ShopOwnerOfflineBillDuesScreenState
                 itemCount: _dues.length,
                 itemBuilder: (context, i) {
                   final due = _dues[i];
-                  final name = due.customerName ?? 'Customer #${due.customerId}';
+                  final name =
+                      due.customerName ??
+                      context.l10n.customerNumber(due.customerId);
                   final sending = _sendingKey == due.key;
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -238,29 +265,49 @@ class _ShopOwnerOfflineBillDuesScreenState
                         children: [
                           Text(
                             name,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
                           ),
                           const SizedBox(height: 8),
-                          Text('Due: ${money.format(due.balance)}'),
-                          if ((due.shopName ?? '').isNotEmpty) Text('Shop: ${due.shopName}'),
+                          Text(
+                            context.l10n.dueAmount(
+                              money.format(due.balance).toString(),
+                            ),
+                          ),
+                          if ((due.shopName ?? '').isNotEmpty)
+                            Text(
+                              context.l10n.shopColon(due.shopName.toString()),
+                            ),
                           Text(
                             (due.customerPhone ?? '').isNotEmpty
-                                ? 'Mobile: ${due.customerPhone}'
-                                : 'No mobile number',
+                                ? context.l10n.mobileColon(
+                                    due.customerPhone.toString(),
+                                  )
+                                : context.l10n.noMobileNumber,
                           ),
                           const SizedBox(height: 12),
                           Align(
                             alignment: Alignment.centerRight,
                             child: FilledButton.tonalIcon(
-                              onPressed: busy || !due.hasMobile ? null : () => _sendOne(due),
+                              onPressed: busy || !due.hasMobile
+                                  ? null
+                                  : () => _sendOne(due),
                               icon: sending
                                   ? const SizedBox(
                                       width: 16,
                                       height: 16,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
                                     )
                                   : const Icon(Icons.sms_outlined),
-                              label: Text(due.hasMobile ? 'Send reminder' : 'No mobile'),
+                              label: Text(
+                                due.hasMobile
+                                    ? context.l10n.sendReminder
+                                    : context.l10n.noMobile,
+                              ),
                             ),
                           ),
                         ],
@@ -274,7 +321,7 @@ class _ShopOwnerOfflineBillDuesScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pending dues'),
+        title: Text(context.l10n.pendingDues),
         actions: [
           TextButton(
             onPressed: busy || _dues.isEmpty ? null : _sendAll,
@@ -284,7 +331,7 @@ class _ShopOwnerOfflineBillDuesScreenState
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Send all'),
+                : Text(context.l10n.sendAll),
           ),
         ],
       ),
@@ -301,7 +348,7 @@ class _ShopOwnerOfflineBillDuesScreenState
               },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search by customer name or phone',
+                hintText: context.l10n.searchCustomerNameOrPhone,
                 prefixIcon: const Icon(Icons.search),
                 border: const OutlineInputBorder(),
                 isDense: true,

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_brand_logo.dart';
 import 'app_drawer.dart';
+import '../l10n/l10n.dart';
 
 class MainScaffold extends StatelessWidget {
   const MainScaffold({
@@ -85,7 +86,7 @@ class MainScaffold extends StatelessWidget {
       builder: (context) => IconButton(
         icon: const Icon(Icons.menu),
         color: Colors.black,
-        tooltip: 'Menu',
+        tooltip: context.l10n.menu,
         onPressed: () => Scaffold.of(context).openDrawer(),
       ),
     );
@@ -97,7 +98,7 @@ class MainScaffold extends StatelessWidget {
         IconButton(
           icon: const Icon(Icons.home_outlined),
           color: Colors.black,
-          tooltip: 'Home',
+          tooltip: context.l10n.home,
           onPressed: () {
             if (GoRouterState.of(context).uri.path != '/home') {
               context.go('/home');
@@ -108,7 +109,7 @@ class MainScaffold extends StatelessWidget {
         IconButton(
           icon: const Icon(Icons.notifications_none_outlined),
           color: Colors.black,
-          tooltip: 'Notifications',
+          tooltip: context.l10n.notifications,
           onPressed: () {},
         ),
       ...actions,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerPersonFormScreen extends StatefulWidget {
   final String kind;
@@ -103,11 +104,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
 
   List<int> _idsFrom(dynamic raw) {
     if (raw is! List) return [];
-    return raw
-        .whereType<Map>()
-        .map((e) => e['id'])
-        .whereType<int>()
-        .toList();
+    return raw.whereType<Map>().map((e) => e['id']).whereType<int>().toList();
   }
 
   String _errorText(Object e) {
@@ -123,7 +120,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
       if (data is Map && data['message'] != null) {
         return data['message'].toString();
       }
-      return e.message ?? 'Request failed';
+      return e.message ?? context.l10n.requestFailed;
     }
     return e.toString();
   }
@@ -138,7 +135,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
       if (_isCreate) {
         if (_isPartner) {
           if (_shopId == null) {
-            throw StateError('Select a shop for this partner.');
+            throw StateError(context.l10n.selectShopForPartner);
           }
           await _api.createShopPartner(
             name: _nameController.text,
@@ -166,7 +163,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isCreate ? 'Saved' : 'Updated'),
+          content: Text(_isCreate ? context.l10n.saved : context.l10n.updated),
         ),
       );
       context.go('/owner/people');
@@ -181,8 +178,8 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
   @override
   Widget build(BuildContext context) {
     final title = _isCreate
-        ? (_isPartner ? 'Add partner' : 'Add customer')
-        : (_isPartner ? 'Edit partner' : 'Edit customer');
+        ? (_isPartner ? context.l10n.addPartner : context.l10n.addCustomer)
+        : (_isPartner ? context.l10n.editPartner : context.l10n.editCustomer);
 
     return Scaffold(
       appBar: AppBar(
@@ -208,9 +205,15 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                   ],
                   if (_isCreate)
                     SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'customer', label: Text('Customer')),
-                        ButtonSegment(value: 'partner', label: Text('Partner')),
+                      segments: [
+                        ButtonSegment(
+                          value: 'customer',
+                          label: Text(context.l10n.customer),
+                        ),
+                        ButtonSegment(
+                          value: 'partner',
+                          label: Text(context.l10n.partner),
+                        ),
                       ],
                       selected: {_kind},
                       onSelectionChanged: (v) =>
@@ -220,18 +223,21 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Name'),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    decoration: InputDecoration(labelText: context.l10n.name),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? context.l10n.required
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Mobile'),
+                    decoration: InputDecoration(labelText: context.l10n.mobile),
                     validator: (v) {
                       final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                      if (digits.length < 10) return 'Enter a 10-digit mobile';
+                      if (digits.length < 10) {
+                        return context.l10n.enter10DigitMobileShort;
+                      }
                       return null;
                     },
                   ),
@@ -239,7 +245,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                     const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Active'),
+                      title: Text(context.l10n.active),
                       value: _isActive,
                       onChanged: (v) => setState(() => _isActive = v),
                     ),
@@ -248,7 +254,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                     const SizedBox(height: 12),
                     DropdownMenu<int>(
                       width: MediaQuery.sizeOf(context).width - 32,
-                      label: const Text('Shop'),
+                      label: Text(context.l10n.shop),
                       initialSelection: _shopId,
                       onSelected: (v) => setState(() => _shopId = v),
                       dropdownMenuEntries: _shops
@@ -264,7 +270,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                     const SizedBox(height: 12),
                     DropdownMenu<int>(
                       width: MediaQuery.sizeOf(context).width - 32,
-                      label: const Text('Partner type'),
+                      label: Text(context.l10n.partnerType),
                       initialSelection: _userTypeId,
                       onSelected: (v) => setState(() => _userTypeId = v),
                       dropdownMenuEntries: _partnerTypes
@@ -280,12 +286,12 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                   if (!_isCreate) ...[
                     const SizedBox(height: 16),
                     Text(
-                      'Partner types',
+                      context.l10n.partnerTypes,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Leave empty to keep them as a customer.',
+                    Text(
+                      context.l10n.leaveEmptyKeepCustomer,
                       style: TextStyle(color: Colors.black54),
                     ),
                     ..._partnerTypes.map((type) {
@@ -308,7 +314,7 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                     }),
                     const SizedBox(height: 8),
                     Text(
-                      'Attached shops',
+                      context.l10n.attachedShops,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     ..._shops.map((shop) {
@@ -333,7 +339,9 @@ class _ShopOwnerPersonFormScreenState extends State<ShopOwnerPersonFormScreen> {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _saving ? null : _submit,
-                    child: Text(_saving ? 'Saving…' : 'Save'),
+                    child: Text(
+                      _saving ? context.l10n.saving : context.l10n.save,
+                    ),
                   ),
                 ],
               ),

@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/eshop_price_text.dart';
 import '../widgets/main_scaffold.dart';
+import '../l10n/l10n.dart';
 
 class EshopScreen extends StatefulWidget {
   const EshopScreen({super.key});
@@ -59,7 +60,7 @@ class _EshopScreenState extends State<EshopScreen> {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-      title: const Text('E-Shop'),
+      title: Text(context.l10n.eShop),
       showNotificationAction: false,
       actions: [
         IconButton(
@@ -80,7 +81,10 @@ class _EshopScreenState extends State<EshopScreen> {
                 children: [
                   Text(_error!, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
+                  ),
                 ],
               ),
             )
@@ -118,7 +122,7 @@ class _EshopScreenState extends State<EshopScreen> {
       child: Column(
         children: [
           Text(
-            'Welcome to E-Shop',
+            context.l10n.welcomeToEshop,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -126,7 +130,7 @@ class _EshopScreenState extends State<EshopScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Discover amazing products from trusted sellers',
+            context.l10n.discoverAmazingProducts,
             style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 20),
@@ -136,7 +140,7 @@ class _EshopScreenState extends State<EshopScreen> {
               backgroundColor: Colors.white,
               foregroundColor: Theme.of(context).colorScheme.primary,
             ),
-            child: const Text('Shop Now'),
+            child: Text(context.l10n.shopNow),
           ),
         ],
       ),
@@ -150,7 +154,7 @@ class _EshopScreenState extends State<EshopScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Shop by Category',
+            context.l10n.shopByCategory,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
@@ -187,7 +191,9 @@ class _EshopScreenState extends State<EshopScreen> {
                         if (c.productsTotalCount != null ||
                             c.productsCount != null)
                           Text(
-                            '${c.productsTotalCount ?? c.productsCount} products',
+                            context.l10n.productsCountSimple(
+                              (c.productsTotalCount ?? c.productsCount) ?? 0,
+                            ),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                       ],
@@ -212,19 +218,19 @@ class _EshopScreenState extends State<EshopScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Featured Products',
+                context.l10n.featuredProducts,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               TextButton(
                 onPressed: () => context.push('/products'),
-                child: const Text('View All'),
+                child: Text(context.l10n.viewAll),
               ),
             ],
           ),
           if (_featured.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(32),
-              child: Center(child: Text('No featured products yet.')),
+              child: Center(child: Text(context.l10n.noFeaturedProducts)),
             )
           else
             GridView.builder(
@@ -316,7 +322,7 @@ class _ProductCard extends StatelessWidget {
                     ),
                   ] else
                     Text(
-                      'Out of stock',
+                      context.l10n.outOfStock,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.outline,
                       ),

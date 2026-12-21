@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 
 import '../core/api_client.dart';
+import '../providers/locale_provider.dart';
 import '../models/address.dart';
 import '../models/app_branding.dart';
 import '../models/brand.dart';
@@ -658,7 +659,7 @@ class ApiService {
     );
     final value = (r.data?['name_hi'] ?? '').toString().trim();
     if (value.isEmpty) {
-      throw StateError('No Hindi name returned');
+      throw StateError(currentL10n.noHindiNameReturned);
     }
     return value;
   }
@@ -679,7 +680,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['url'] == null) {
-      throw StateError('Invalid upload response');
+      throw StateError(currentL10n.invalidUploadResponse);
     }
     return data['url'] as String;
   }
@@ -699,7 +700,7 @@ class ApiService {
     );
     final url = (r.data?['url'] ?? '').toString().trim();
     if (url.isEmpty) {
-      throw StateError('No image returned');
+      throw StateError(currentL10n.noImageReturned);
     }
     return url;
   }
@@ -912,7 +913,9 @@ class ApiService {
       data: {'name': name, 'phone': phone.trim(), 'shop_id': ?shopId},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
-    if (row == null) throw StateError('Invalid create customer response');
+    if (row == null) {
+      throw StateError(currentL10n.invalidCreateCustomerResponse);
+    }
     return row;
   }
 
@@ -926,7 +929,7 @@ class ApiService {
       data: {'shop_id': shopId, 'name': name, 'phone': phone.trim()},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
-    if (row == null) throw StateError('Invalid create partner response');
+    if (row == null) throw StateError(currentL10n.invalidCreatePartnerResponse);
     return row;
   }
 
@@ -940,7 +943,9 @@ class ApiService {
       data: {'shop_id': shopId, 'name': name, 'phone': phone.trim()},
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
-    if (row == null) throw StateError('Invalid create delivery agent response');
+    if (row == null) {
+      throw StateError(currentL10n.invalidCreateDeliveryAgentResponse);
+    }
     return row;
   }
 
@@ -974,7 +979,7 @@ class ApiService {
       },
     );
     final row = r.data?['data'] as Map<String, dynamic>?;
-    if (row == null) throw StateError('Invalid create address response');
+    if (row == null) throw StateError(currentL10n.invalidCreateAddressResponse);
     return row;
   }
 
@@ -1019,7 +1024,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['order'] == null) {
-      throw StateError('Invalid create order response');
+      throw StateError(currentL10n.invalidCreateOrderResponse);
     }
     return Order.fromJson(data['order'] as Map<String, dynamic>);
   }
@@ -1142,7 +1147,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['order'] == null) {
-      throw StateError('Invalid create order response');
+      throw StateError(currentL10n.invalidCreateOrderResponse);
     }
     return Order.fromJson(data['order'] as Map<String, dynamic>);
   }
@@ -1211,7 +1216,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['bill'] == null) {
-      throw StateError('Invalid create offline bill response');
+      throw StateError(currentL10n.invalidCreateOfflineBillResponse);
     }
     return OfflineBill.fromJson(data['bill'] as Map<String, dynamic>);
   }
@@ -1227,7 +1232,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['bill'] == null) {
-      throw StateError('Invalid update offline bill response');
+      throw StateError(currentL10n.invalidUpdateOfflineBillResponse);
     }
     return OfflineBill.fromJson(data['bill'] as Map<String, dynamic>);
   }
@@ -1304,7 +1309,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['meeting'] == null) {
-      throw StateError('Invalid create meeting response');
+      throw StateError(currentL10n.invalidCreateMeetingResponse);
     }
     return Meeting.fromJson(data['meeting'] as Map<String, dynamic>);
   }
@@ -1339,7 +1344,7 @@ class ApiService {
     );
     final data = r.data;
     if (data == null || data['meeting'] == null) {
-      throw StateError('Invalid upload meeting photos response');
+      throw StateError(currentL10n.invalidUploadMeetingPhotosResponse);
     }
     return Meeting.fromJson(data['meeting'] as Map<String, dynamic>);
   }

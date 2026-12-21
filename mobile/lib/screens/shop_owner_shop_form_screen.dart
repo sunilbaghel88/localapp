@@ -12,6 +12,7 @@ import '../core/api_client.dart';
 import '../models/shop.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerShopFormScreen extends StatefulWidget {
   final int? shopId;
@@ -122,16 +123,15 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     _address1Controller.text = shop.addressLine1 ?? '';
     _address2Controller.text = shop.addressLine2 ?? '';
     _cityController.text = shop.city ?? '';
-    _countryController.text =
-        (shop.country ?? '').trim().isEmpty ? 'India' : shop.country!;
+    _countryController.text = (shop.country ?? '').trim().isEmpty
+        ? 'India'
+        : shop.country!;
     _postalController.text = shop.postalCode ?? '';
     _shopTypeId = shop.shopTypeId;
     _shopTypeLocked = shop.shopTypeId != null;
     _state = shop.state;
     _status = shop.status == 'off' ? 'off' : 'on';
-    if (_state != null &&
-        _state!.isNotEmpty &&
-        !_states.contains(_state)) {
+    if (_state != null && _state!.isNotEmpty && !_states.contains(_state)) {
       _states = [..._states, _state!];
     }
   }
@@ -149,7 +149,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
       if (!mounted) return;
       setState(() => _loadingPartners = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load partners: $e')),
+        SnackBar(
+          content: Text(context.l10n.couldNotLoadPartners(e.toString())),
+        ),
       );
     }
   }
@@ -160,18 +162,16 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Detach partner'),
-        content: Text(
-          'Remove ${partner.displayName} from this shop? Their account stays active.',
-        ),
+        title: Text(context.l10n.detachPartner),
+        content: Text(context.l10n.removePartnerFromShop(partner.displayName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Detach'),
+            child: Text(context.l10n.detach),
           ),
         ],
       ),
@@ -185,9 +185,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
       });
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_apiError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiError(e))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -213,7 +213,11 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
               }
             });
             messenger.showSnackBar(
-              SnackBar(content: Text('${partner.displayName} attached')),
+              SnackBar(
+                content: Text(
+                  context.l10n.partnerAttached(partner.displayName),
+                ),
+              ),
             );
           },
         );
@@ -261,7 +265,7 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     if (_saving || _loading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_shopTypeId == null) {
-      setState(() => _error = 'Please select a shop type.');
+      setState(() => _error = context.l10n.pleaseSelectShopType);
       return;
     }
 
@@ -289,7 +293,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
       setState(() => _shop = saved);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isCreate ? 'Shop created' : 'Shop updated'),
+          content: Text(
+            _isCreate ? context.l10n.shopCreated : context.l10n.shopUpdated,
+          ),
         ),
       );
       context.go('/owner/shops');
@@ -298,13 +304,13 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
       final message = _apiError(e);
       setState(() => _error = message);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Save failed: $message')),
+        SnackBar(content: Text(context.l10n.saveFailedError(message))),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Save failed: $e')),
+        SnackBar(content: Text(context.l10n.saveFailedError(e.toString()))),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -323,7 +329,7 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    return e.message ?? 'Request failed';
+    return e.message ?? context.l10n.requestFailed;
   }
 
   Future<void> _pickDocument(_ShopDocField field) async {
@@ -336,18 +342,18 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take photo'),
+                title: Text(context.l10n.takePhoto),
                 onTap: () => Navigator.pop(context, 'camera'),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Choose photo'),
+                title: Text(context.l10n.choosePhoto),
                 onTap: () => Navigator.pop(context, 'gallery'),
               ),
               if (!field.imageOnly)
                 ListTile(
                   leading: const Icon(Icons.attach_file),
-                  title: const Text('Choose file (image or PDF)'),
+                  title: Text(context.l10n.chooseFileImageOrPdf),
                   onTap: () => Navigator.pop(context, 'file'),
                 ),
             ],
@@ -409,12 +415,12 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: ${_apiError(e)}')),
+        SnackBar(content: Text(context.l10n.uploadFailedError(_apiError(e)))),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: $e')),
+        SnackBar(content: Text(context.l10n.uploadFailedError(e.toString()))),
       );
     } finally {
       if (mounted) setState(() => _uploadingDocs[field.field] = false);
@@ -447,7 +453,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isCreate ? 'Create Shop' : 'Edit Shop'),
+        title: Text(
+          _isCreate ? context.l10n.createShopTitle : context.l10n.editShop,
+        ),
         actions: [
           if (_loading)
             const Padding(
@@ -473,20 +481,18 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                     const SizedBox(height: 16),
                   ],
                   if (_shopTypes.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        'No shop types are available. Ask an admin to add one first.',
-                      ),
+                      child: Text(context.l10n.noShopTypesAskAdmin),
                     )
                   else
                     DropdownMenu<int>(
                       width: width,
                       enabled: !_shopTypeLocked,
-                      label: const Text('Shop type'),
+                      label: Text(context.l10n.shopType),
                       helperText: _shopTypeLocked
-                          ? 'Shop type cannot be changed after it is set.'
-                          : 'Once a shop type is selected, it cannot be changed.',
+                          ? context.l10n.shopTypeCannotChange
+                          : context.l10n.onceShopTypeSelected,
                       initialSelection: _shopTypeId,
                       onSelected: _shopTypeLocked
                           ? null
@@ -503,62 +509,65 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'Shop name'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopName,
+                    ),
                     textCapitalization: TextCapitalization.words,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? context.l10n.required
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _descriptionController,
-                    decoration: const InputDecoration(
-                      labelText: 'Description (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.descriptionOptional,
                     ),
                     maxLines: 4,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _phoneController,
-                    decoration: const InputDecoration(labelText: 'Phone'),
+                    decoration: InputDecoration(labelText: context.l10n.phone),
                     keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _alternatePhoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'Alternate number',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.alternateNumber,
                     ),
                     keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _emailController,
-                    decoration: const InputDecoration(labelText: 'Email'),
+                    decoration: InputDecoration(labelText: context.l10n.email),
                     keyboardType: TextInputType.emailAddress,
                   ),
                   const Divider(height: 32),
                   Text(
-                    'Address',
+                    context.l10n.address,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _address1Controller,
-                    decoration: const InputDecoration(
-                      labelText: 'Address line 1',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.addressLine1,
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _address2Controller,
-                    decoration: const InputDecoration(
-                      labelText: 'Address line 2',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.addressLine2,
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _cityController,
-                    decoration: const InputDecoration(labelText: 'City'),
+                    decoration: InputDecoration(labelText: context.l10n.city),
                   ),
                   const SizedBox(height: 12),
                   if (_states.isNotEmpty)
@@ -566,54 +575,56 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                       width: width,
                       enableFilter: true,
                       requestFocusOnTap: true,
-                      label: const Text('State'),
+                      label: Text(context.l10n.state),
                       initialSelection: _state,
                       onSelected: (v) => setState(() => _state = v),
                       dropdownMenuEntries: _states
                           .map(
-                            (s) => DropdownMenuEntry<String>(
-                              value: s,
-                              label: s,
-                            ),
+                            (s) =>
+                                DropdownMenuEntry<String>(value: s, label: s),
                           )
                           .toList(),
                     )
                   else
                     TextFormField(
                       initialValue: _state,
-                      decoration: const InputDecoration(labelText: 'State'),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.state,
+                      ),
                       onChanged: (v) => _state = v.trim().isEmpty ? null : v,
                     ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _countryController,
-                    decoration: const InputDecoration(labelText: 'Country'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.country,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _postalController,
-                    decoration: const InputDecoration(labelText: 'Postal code'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.postalCode,
+                    ),
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Shop is On'),
-                    subtitle: const Text(
-                      'Only products from shops set to On are visible on the dashboard.',
-                    ),
+                    title: Text(context.l10n.shopIsOn),
+                    subtitle: Text(context.l10n.onlyOnShopsVisible),
                     value: _status == 'on',
                     onChanged: (v) =>
                         setState(() => _status = v ? 'on' : 'off'),
                   ),
                   const Divider(height: 32),
                   Text(
-                    'Photos & documents',
+                    context.l10n.photosAndDocuments,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Upload a front photo, owner photo, and shop documents. Images or PDFs are accepted for certificates.',
+                  Text(
+                    context.l10n.uploadShopDocsHelp,
                     style: TextStyle(color: Colors.black54),
                   ),
                   const SizedBox(height: 12),
@@ -624,7 +635,7 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Partners',
+                            context.l10n.partners,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -632,15 +643,15 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                           FilledButton.tonalIcon(
                             onPressed: _openAttachSheet,
                             icon: const Icon(Icons.person_add_outlined),
-                            label: const Text('Attach'),
+                            label: Text(context.l10n.attach),
                           ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Text(
                       _isCreate
-                          ? 'Save the shop first, then you can attach electricians, plumbers, or other reward-eligible partners.'
-                          : 'Partners attached here can be selected on orders and earn reward points.',
+                          ? context.l10n.saveShopFirstPartners
+                          : context.l10n.partnersAttachHelp,
                       style: const TextStyle(color: Colors.black54),
                     ),
                     if (!_isCreate) ...[
@@ -653,12 +664,14 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                           ),
                         )
                       else if (_partners.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text('No partners attached yet.'),
+                          child: Text(context.l10n.noPartnersAttached),
                         )
                       else
-                        ..._partners.map((p) => _partnerTile(p, canSave: canSave)),
+                        ..._partners.map(
+                          (p) => _partnerTile(p, canSave: canSave),
+                        ),
                     ],
                   ],
                   const SizedBox(height: 24),
@@ -667,8 +680,10 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
                       onPressed: _saving ? null : _submit,
                       child: Text(
                         _saving
-                            ? 'Saving…'
-                            : (_isCreate ? 'Create shop' : 'Save changes'),
+                            ? context.l10n.saving
+                            : (_isCreate
+                                  ? context.l10n.createShop
+                                  : context.l10n.saveChanges),
                       ),
                     ),
                 ],
@@ -681,9 +696,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
     final uploading = _uploadingDocs[field.field] == true;
     final pending = _pendingDocs[field.field];
     final path = _shop?.documentPath(field.field);
-    final isPdf = (pending?.filename ?? path ?? '')
-        .toLowerCase()
-        .endsWith('.pdf');
+    final isPdf = (pending?.filename ?? path ?? '').toLowerCase().endsWith(
+      '.pdf',
+    );
 
     Widget preview;
     if (uploading) {
@@ -707,7 +722,9 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
             ),
         ],
       );
-    } else if (path != null && path.isNotEmpty && !path.toLowerCase().endsWith('.pdf')) {
+    } else if (path != null &&
+        path.isNotEmpty &&
+        !path.toLowerCase().endsWith('.pdf')) {
       preview = CachedNetworkImage(
         imageUrl: ApiClient.imageUrl(path),
         fit: BoxFit.cover,
@@ -730,11 +747,13 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
           borderRadius: BorderRadius.circular(8),
           child: SizedBox(width: 56, height: 56, child: preview),
         ),
-        title: Text(field.label),
+        title: Text(field.labelOf(context)),
         subtitle: Text(
           pending != null
-              ? 'Ready to upload on save'
-              : (path != null && path.isNotEmpty ? 'Uploaded' : 'Not uploaded'),
+              ? context.l10n.readyToUploadOnSave
+              : (path != null && path.isNotEmpty
+                    ? context.l10n.uploaded
+                    : context.l10n.notUploaded),
         ),
         trailing: uploading
             ? const SizedBox(
@@ -764,13 +783,13 @@ class _ShopOwnerShopFormScreenState extends State<ShopOwnerShopFormScreen> {
             if ((partner.phone ?? '').isNotEmpty) partner.phone!,
             if ((partner.email ?? '').isNotEmpty) partner.email!,
             if (types.isNotEmpty) types,
-            '${partner.rewardPoints} pts',
+            context.l10n.ptsCount(partner.rewardPoints.toString()),
           ].join(' • '),
         ),
         isThreeLine: true,
         trailing: canSave
             ? IconButton(
-                tooltip: 'Detach',
+                tooltip: context.l10n.detach,
                 icon: const Icon(Icons.link_off),
                 onPressed: () => _detachPartner(partner),
               )
@@ -863,9 +882,9 @@ class _AttachPartnerSheetState extends State<_AttachPartnerSheet> {
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() => _attachingId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.apiError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(widget.apiError(e))));
     } catch (e) {
       if (!mounted) return;
       setState(() => _attachingId = null);
@@ -895,7 +914,7 @@ class _AttachPartnerSheetState extends State<_AttachPartnerSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text(
-                  'Attach partner',
+                  context.l10n.attachPartner,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -903,9 +922,9 @@ class _AttachPartnerSheetState extends State<_AttachPartnerSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search),
-                    hintText: 'Search name, phone, or email',
+                    hintText: context.l10n.searchNamePhoneEmail,
                   ),
                   onChanged: (v) => _search(q: v),
                   textInputAction: TextInputAction.search,
@@ -917,40 +936,36 @@ class _AttachPartnerSheetState extends State<_AttachPartnerSheet> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : _error != null
-                        ? Center(child: Text(_error!))
-                        : _results.isEmpty
-                            ? const Center(
-                                child: Text('No matching partners found.'),
-                              )
-                            : ListView.builder(
-                                itemCount: _results.length,
-                                itemBuilder: (context, i) {
-                                  final partner = _results[i];
-                                  final attaching = _attachingId == partner.id;
-                                  return ListTile(
-                                    title: Text(partner.displayName),
-                                    subtitle: Text(
-                                      [
-                                        if ((partner.email ?? '').isNotEmpty)
-                                          partner.email!,
-                                        ...partner.userTypes,
-                                      ].join(' • '),
+                    ? Center(child: Text(_error!))
+                    : _results.isEmpty
+                    ? Center(child: Text(context.l10n.noMatchingPartners))
+                    : ListView.builder(
+                        itemCount: _results.length,
+                        itemBuilder: (context, i) {
+                          final partner = _results[i];
+                          final attaching = _attachingId == partner.id;
+                          return ListTile(
+                            title: Text(partner.displayName),
+                            subtitle: Text(
+                              [
+                                if ((partner.email ?? '').isNotEmpty)
+                                  partner.email!,
+                                ...partner.userTypes,
+                              ].join(' • '),
+                            ),
+                            trailing: attaching
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
                                     ),
-                                    trailing: attaching
-                                        ? const SizedBox(
-                                            width: 24,
-                                            height: 24,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : const Icon(Icons.add),
-                                    onTap: attaching
-                                        ? null
-                                        : () => _attach(partner),
-                                  );
-                                },
-                              ),
+                                  )
+                                : const Icon(Icons.add),
+                            onTap: attaching ? null : () => _attach(partner),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
@@ -969,17 +984,27 @@ class _PendingDoc {
 
 class _ShopDocField {
   final String field;
-  final String label;
+  final String Function(BuildContext context) labelOf;
   final bool imageOnly;
 
-  const _ShopDocField(this.field, this.label, {this.imageOnly = false});
+  const _ShopDocField(this.field, this.labelOf, {this.imageOnly = false});
 }
 
 const _shopDocFields = [
-  _ShopDocField('shop_front_photo', 'Shop front photo', imageOnly: true),
-  _ShopDocField('owner_photo', "Owner's photo", imageOnly: true),
-  _ShopDocField('aadhar_card', 'Aadhar Card'),
-  _ShopDocField('shop_license', 'Shop License'),
-  _ShopDocField('gst_certificate', 'GST Certificate'),
-  _ShopDocField('electricity_bill', 'Electricity Bill'),
+  _ShopDocField('shop_front_photo', _shopFrontPhotoLabel, imageOnly: true),
+  _ShopDocField('owner_photo', _ownerPhotoLabel, imageOnly: true),
+  _ShopDocField('aadhar_card', _aadharCardLabel),
+  _ShopDocField('shop_license', _shopLicenseLabel),
+  _ShopDocField('gst_certificate', _gstCertificateLabel),
+  _ShopDocField('electricity_bill', _electricityBillLabel),
 ];
+
+String _shopFrontPhotoLabel(BuildContext context) =>
+    context.l10n.shopFrontPhoto;
+String _ownerPhotoLabel(BuildContext context) => context.l10n.ownerPhoto;
+String _aadharCardLabel(BuildContext context) => context.l10n.aadharCard;
+String _shopLicenseLabel(BuildContext context) => context.l10n.shopLicense;
+String _gstCertificateLabel(BuildContext context) =>
+    context.l10n.gstCertificate;
+String _electricityBillLabel(BuildContext context) =>
+    context.l10n.electricityBill;

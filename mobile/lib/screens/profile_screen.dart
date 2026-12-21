@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../core/app_keys.dart';
+import '../l10n/l10n.dart';
 import '../models/user.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/language_switcher.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -50,26 +52,32 @@ class ProfileScreen extends StatelessWidget {
                 Navigator.of(dialogContext).pop();
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Profile updated')),
+                    SnackBar(content: Text(context.l10n.profileUpdated)),
                   );
                 }
               } else {
                 setDlg(() => saving = false);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(auth.error ?? 'Could not update profile')),
+                    SnackBar(
+                      content: Text(
+                        auth.error ?? context.l10n.couldNotUpdateProfile,
+                      ),
+                    ),
                   );
                 }
               }
             }
 
             return AlertDialog(
-              title: const Text('Edit profile'),
+              title: Text(context.l10n.editProfile),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
                   child: SizedBox(
-                    width: MediaQuery.sizeOf(context).width < 560 ? double.maxFinite : 400,
+                    width: MediaQuery.sizeOf(context).width < 560
+                        ? double.maxFinite
+                        : 400,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -77,12 +85,14 @@ class ProfileScreen extends StatelessWidget {
                           controller: name,
                           enabled: !saving,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Name *',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.nameRequired,
                             border: OutlineInputBorder(),
                           ),
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Enter your name';
+                            if (v == null || v.trim().isEmpty) {
+                              return context.l10n.enterYourName;
+                            }
                             return null;
                           },
                         ),
@@ -91,15 +101,15 @@ class ProfileScreen extends StatelessWidget {
                           controller: email,
                           enabled: !saving,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.email,
                             border: OutlineInputBorder(),
                           ),
                           validator: (v) {
                             final value = (v ?? '').trim();
                             if (value.isEmpty) return null;
                             if (!value.contains('@') || !value.contains('.')) {
-                              return 'Enter a valid email';
+                              return context.l10n.enterValidEmail;
                             }
                             return null;
                           },
@@ -113,13 +123,13 @@ class ProfileScreen extends StatelessWidget {
                             FilteringTextInputFormatter.digitsOnly,
                             LengthLimitingTextInputFormatter(10),
                           ],
-                          decoration: const InputDecoration(
-                            labelText: 'Mobile *',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.mobileRequired,
                             border: OutlineInputBorder(),
                           ),
                           validator: (v) {
                             if (v == null || v.trim().length < 10) {
-                              return 'Enter a valid 10-digit mobile number';
+                              return context.l10n.enterValidMobile;
                             }
                             return null;
                           },
@@ -131,8 +141,10 @@ class ProfileScreen extends StatelessWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: saving ? null : save,
@@ -140,9 +152,12 @@ class ProfileScreen extends StatelessWidget {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -186,26 +201,32 @@ class ProfileScreen extends StatelessWidget {
                 Navigator.of(dialogContext).pop();
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Password updated')),
+                    SnackBar(content: Text(context.l10n.passwordUpdated)),
                   );
                 }
               } else {
                 setDlg(() => saving = false);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(auth.error ?? 'Could not update password')),
+                    SnackBar(
+                      content: Text(
+                        auth.error ?? context.l10n.couldNotUpdatePassword,
+                      ),
+                    ),
                   );
                 }
               }
             }
 
             return AlertDialog(
-              title: const Text('Reset password'),
+              title: Text(context.l10n.resetPassword),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
                   child: SizedBox(
-                    width: MediaQuery.sizeOf(context).width < 560 ? double.maxFinite : 400,
+                    width: MediaQuery.sizeOf(context).width < 560
+                        ? double.maxFinite
+                        : 400,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -214,15 +235,23 @@ class ProfileScreen extends StatelessWidget {
                           enabled: !saving,
                           obscureText: obscureCurrent,
                           decoration: InputDecoration(
-                            labelText: 'Current password *',
+                            labelText: context.l10n.currentPasswordRequired,
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
-                              icon: Icon(obscureCurrent ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setDlg(() => obscureCurrent = !obscureCurrent),
+                              icon: Icon(
+                                obscureCurrent
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setDlg(
+                                () => obscureCurrent = !obscureCurrent,
+                              ),
                             ),
                           ),
                           validator: (v) {
-                            if (v == null || v.isEmpty) return 'Enter your current password';
+                            if (v == null || v.isEmpty) {
+                              return context.l10n.enterCurrentPassword;
+                            }
                             return null;
                           },
                         ),
@@ -232,15 +261,22 @@ class ProfileScreen extends StatelessWidget {
                           enabled: !saving,
                           obscureText: obscureNew,
                           decoration: InputDecoration(
-                            labelText: 'New password *',
+                            labelText: context.l10n.newPasswordRequired,
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
-                              icon: Icon(obscureNew ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setDlg(() => obscureNew = !obscureNew),
+                              icon: Icon(
+                                obscureNew
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () =>
+                                  setDlg(() => obscureNew = !obscureNew),
                             ),
                           ),
                           validator: (v) {
-                            if (v == null || v.length < 8) return 'Use at least 8 characters';
+                            if (v == null || v.length < 8) {
+                              return context.l10n.useAtLeast8Characters;
+                            }
                             return null;
                           },
                         ),
@@ -250,15 +286,23 @@ class ProfileScreen extends StatelessWidget {
                           enabled: !saving,
                           obscureText: obscureConfirm,
                           decoration: InputDecoration(
-                            labelText: 'Confirm new password *',
+                            labelText: context.l10n.confirmNewPasswordRequired,
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
-                              icon: Icon(obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              onPressed: () => setDlg(() => obscureConfirm = !obscureConfirm),
+                              icon: Icon(
+                                obscureConfirm
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setDlg(
+                                () => obscureConfirm = !obscureConfirm,
+                              ),
                             ),
                           ),
                           validator: (v) {
-                            if (v != password.text) return 'Passwords do not match';
+                            if (v != password.text) {
+                              return context.l10n.passwordsDoNotMatch;
+                            }
                             return null;
                           },
                         ),
@@ -269,8 +313,10 @@ class ProfileScreen extends StatelessWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: saving ? null : save,
@@ -278,9 +324,12 @@ class ProfileScreen extends StatelessWidget {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
-                      : const Text('Save'),
+                      : Text(context.l10n.save),
                 ),
               ],
             );
@@ -299,15 +348,15 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     if (!auth.isAuthenticated) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Profile')),
+        appBar: AppBar(title: Text(context.l10n.profile)),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('Please log in to view your profile.'),
+              Text(context.l10n.pleaseLoginProfile),
               FilledButton(
                 onPressed: () => context.push('/login'),
-                child: const Text('Login'),
+                child: Text(context.l10n.login),
               ),
             ],
           ),
@@ -318,12 +367,13 @@ class ProfileScreen extends StatelessWidget {
     final permissions = user.permissions ?? const [];
     final canManageProducts = permissions.contains('view_any_product');
     final canManageOrders = permissions.contains('view_any_order');
-    final canManageShops = permissions.contains('view_any_shop') ||
+    final canManageShops =
+        permissions.contains('view_any_shop') ||
         permissions.contains('create_shop');
     final canAssignUserTypes = user.canAssignUserTypes;
     final subtitle = _subtitle(user);
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(context.l10n.profile)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -339,21 +389,27 @@ class ProfileScreen extends StatelessWidget {
               isThreeLine: subtitle.contains('\n'),
               trailing: IconButton(
                 icon: const Icon(Icons.edit_outlined),
-                tooltip: 'Edit profile',
+                tooltip: context.l10n.editProfile,
                 onPressed: () => _openEditDialog(context, user),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          const LanguageSwitcher(),
+          const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.location_on_outlined),
-            title: const Text('Addresses'),
+            title: Text(context.l10n.addresses),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/addresses'),
           ),
           ListTile(
             leading: const Icon(Icons.shopping_bag_outlined),
-            title: Text(canManageOrders ? 'Manage Orders' : 'My Orders'),
+            title: Text(
+              canManageOrders
+                  ? context.l10n.manageOrders
+                  : context.l10n.myOrders,
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () =>
                 context.push(canManageOrders ? '/owner/orders' : '/orders'),
@@ -361,14 +417,14 @@ class ProfileScreen extends StatelessWidget {
           if (canManageShops)
             ListTile(
               leading: const Icon(Icons.storefront_outlined),
-              title: const Text('Manage Shops'),
+              title: Text(context.l10n.manageShops),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/owner/shops'),
             ),
           if (canAssignUserTypes)
             ListTile(
               leading: const Icon(Icons.people_outline),
-              title: const Text('Customers & Partners'),
+              title: Text(context.l10n.customersAndPartners),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/owner/people'),
             ),
@@ -376,7 +432,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.inventory_2_outlined),
-              title: const Text('Manage Products'),
+              title: Text(context.l10n.manageProducts),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/owner/products'),
             ),
@@ -384,18 +440,18 @@ class ProfileScreen extends StatelessWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.lock_reset_outlined),
-            title: const Text('Reset password'),
+            title: Text(context.l10n.resetPassword),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _openResetPasswordDialog(context),
           ),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('Logout'),
+            title: Text(context.l10n.logout),
             onTap: () async {
               await auth.logout();
               if (!context.mounted) return;
               rootScaffoldMessengerKey.currentState?.showSnackBar(
-                const SnackBar(content: Text('Logged out successfully')),
+                SnackBar(content: Text(context.l10n.loggedOutSuccessfully)),
               );
               context.go('/login');
             },

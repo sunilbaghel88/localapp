@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../models/product_variant.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerProductsScreen extends StatefulWidget {
   const ShopOwnerProductsScreen({super.key});
@@ -124,7 +125,10 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => _load(), child: const Text('Retry')),
+            FilledButton(
+              onPressed: () => _load(),
+              child: Text(context.l10n.retry),
+            ),
           ],
         ),
       );
@@ -139,8 +143,8 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
                   Center(
                     child: Text(
                       searching
-                          ? 'No products match your search'
-                          : 'No products yet',
+                          ? context.l10n.noProductsMatchSearch
+                          : context.l10n.noProductsYet,
                     ),
                   ),
                 ],
@@ -221,7 +225,7 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
                                   const SizedBox(height: 6),
                                   if (p.variants.isEmpty)
                                     Text(
-                                      'No variants',
+                                      context.l10n.noVariants,
                                       style: Theme.of(
                                         context,
                                       ).textTheme.bodySmall,
@@ -251,19 +255,19 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Products'),
+        title: Text(context.l10n.manageProducts),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/home'),
         ),
         actions: [
           IconButton(
-            tooltip: 'Import invoice',
+            tooltip: context.l10n.importInvoice,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: () => context.push('/owner/products/import'),
           ),
           IconButton(
-            tooltip: 'Add product',
+            tooltip: context.l10n.addProduct,
             icon: const Icon(Icons.add),
             onPressed: () => context.push('/owner/products/create'),
           ),
@@ -279,7 +283,7 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
               onSubmitted: (_) => _submitSearch(),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search name, Hindi, brand, HSN, or SKU',
+                hintText: context.l10n.searchNameHindiBrand,
                 border: const OutlineInputBorder(),
                 isDense: true,
                 suffixIconConstraints: BoxConstraints(
@@ -291,12 +295,12 @@ class _ShopOwnerProductsScreenState extends State<ShopOwnerProductsScreen> {
                   children: [
                     if (_searchController.text.isNotEmpty)
                       IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: context.l10n.clearSearch,
                         icon: const Icon(Icons.clear),
                         onPressed: _clearSearch,
                       ),
                     IconButton(
-                      tooltip: 'Search',
+                      tooltip: context.l10n.search,
                       icon: const Icon(Icons.search),
                       onPressed: _submitSearch,
                     ),
@@ -329,16 +333,19 @@ class _VariantPricing extends StatelessWidget {
       children: [
         if (showName && label.isNotEmpty)
           Text(
-            variant.isActive ? label : '$label · Inactive',
+            variant.isActive ? label : context.l10n.labelInactive(label),
             style: style?.copyWith(fontWeight: FontWeight.w600),
           ),
         Wrap(
           spacing: 12,
           runSpacing: 2,
           children: [
-            Text('Last purchase ${_money(variant.costPrice)}', style: style),
-            Text('Sale ${_money(variant.price)}', style: style),
-            Text('Qty ${variant.stock}', style: style),
+            Text(
+              context.l10n.lastPurchaseColon(_money(variant.costPrice)),
+              style: style,
+            ),
+            Text(context.l10n.saleAmount(_money(variant.price)), style: style),
+            Text(context.l10n.qtyStock(variant.stock.toString()), style: style),
           ],
         ),
       ],

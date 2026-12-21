@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/address.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class AddressesScreen extends StatefulWidget {
   const AddressesScreen({super.key});
@@ -57,15 +58,15 @@ class _AddressesScreenState extends State<AddressesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete address?'),
+        title: Text(context.l10n.deleteAddressQ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -87,19 +88,19 @@ class _AddressesScreenState extends State<AddressesScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Addresses')),
+        appBar: AppBar(title: Text(context.l10n.addresses)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Addresses')),
+        appBar: AppBar(title: Text(context.l10n.addresses)),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(_error!),
-              FilledButton(onPressed: _load, child: const Text('Retry')),
+              FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
             ],
           ),
         ),
@@ -107,7 +108,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Addresses'),
+        title: Text(context.l10n.addresses),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
@@ -128,7 +129,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('No addresses saved'),
+                  Text(context.l10n.noAddressesSaved),
                   FilledButton(
                     onPressed: () async {
                       final result = await Navigator.push<Address>(
@@ -139,7 +140,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       );
                       if (result != null) await _load();
                     },
-                    child: const Text('Add address'),
+                    child: Text(context.l10n.addAddress),
                   ),
                 ],
               ),
@@ -160,7 +161,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         if (!a.isDefault)
                           TextButton(
                             onPressed: () => _setDefault(a),
-                            child: const Text('Set default'),
+                            child: Text(context.l10n.setDefault),
                           ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
@@ -253,7 +254,11 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.address == null ? 'New address' : 'Edit address'),
+        title: Text(
+          widget.address == null
+              ? context.l10n.newAddress
+              : context.l10n.editAddress,
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -262,26 +267,29 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
           children: [
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: context.l10n.name),
               textCapitalization: TextCapitalization.words,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.l10n.required
+                  : null,
             ),
             TextFormField(
               controller: _phone,
-              decoration: const InputDecoration(labelText: 'Mobile'),
+              decoration: InputDecoration(labelText: context.l10n.mobile),
               keyboardType: TextInputType.phone,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.l10n.required
+                  : null,
             ),
             TextFormField(
               controller: _address,
-              decoration: const InputDecoration(labelText: 'Address'),
+              decoration: InputDecoration(labelText: context.l10n.address),
               minLines: 3,
               maxLines: 6,
               textCapitalization: TextCapitalization.sentences,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.l10n.required
+                  : null,
             ),
             const SizedBox(height: 24),
             FilledButton(
@@ -292,7 +300,7 @@ class _AddEditAddressScreenState extends State<_AddEditAddressScreen> {
                       width: 24,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save'),
+                  : Text(context.l10n.save),
             ),
           ],
         ),

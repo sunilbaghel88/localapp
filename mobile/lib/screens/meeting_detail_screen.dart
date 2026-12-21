@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../models/meeting.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class MeetingDetailScreen extends StatefulWidget {
   final int meetingId;
@@ -36,7 +37,10 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
       _error = null;
     });
     try {
-      final meeting = await _api.getMeeting(widget.meetingId, isOwner: widget.isOwner);
+      final meeting = await _api.getMeeting(
+        widget.meetingId,
+        isOwner: widget.isOwner,
+      );
       if (!mounted) return;
       setState(() {
         _meeting = meeting;
@@ -66,12 +70,12 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(context.l10n.chooseFromGallery),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
+              title: Text(context.l10n.takeAPhoto),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
           ],
@@ -83,7 +87,9 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     final picker = ImagePicker();
     final files = <XFile>[];
     if (source == ImageSource.gallery) {
-      files.addAll(await picker.pickMultiImage(imageQuality: 85, maxWidth: 2048));
+      files.addAll(
+        await picker.pickMultiImage(imageQuality: 85, maxWidth: 2048),
+      );
     } else {
       final shot = await picker.pickImage(
         source: ImageSource.camera,
@@ -117,13 +123,15 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
         _meeting = meeting;
         _uploading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Photos uploaded.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.photosUploaded)));
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() => _uploading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiError(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiError(e))));
     } catch (e) {
       if (!mounted) return;
       setState(() => _uploading = false);
@@ -133,8 +141,10 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
 
   String _apiError(DioException e) {
     final data = e.response?.data;
-    if (data is Map && data['message'] != null) return data['message'].toString();
-    return e.message ?? 'Upload failed';
+    if (data is Map && data['message'] != null) {
+      return data['message'].toString();
+    }
+    return e.message ?? context.l10n.uploadFailed;
   }
 
   @override
@@ -143,101 +153,117 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meeting')),
+      appBar: AppBar(title: Text(context.l10n.meeting)),
       body: _loading && meeting == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null && meeting == null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton(onPressed: _load, child: const Text('Retry')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
                   ),
-                )
-              : meeting == null
-                  ? const Center(child: Text('Not found'))
-                  : ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        Text(
-                          meeting.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ],
+              ),
+            )
+          : meeting == null
+          ? Center(child: Text(context.l10n.notFound))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  meeting.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  meeting.startsAt == null
+                      ? '—'
+                      : dateFormat.format(meeting.startsAt!.toLocal()),
+                ),
+                if ((meeting.shopName ?? '').isNotEmpty)
+                  Text(context.l10n.shopColon(meeting.shopName.toString())),
+                if ((meeting.location ?? '').trim().isNotEmpty)
+                  Text(context.l10n.locationColon(meeting.location.toString())),
+                const SizedBox(height: 12),
+                Text(
+                  (meeting.details ?? '').trim().isEmpty
+                      ? '—'
+                      : meeting.details!.trim(),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.photos,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          meeting.startsAt == null
-                              ? '—'
-                              : dateFormat.format(meeting.startsAt!.toLocal()),
-                        ),
-                        if ((meeting.shopName ?? '').isNotEmpty) Text('Shop: ${meeting.shopName}'),
-                        if ((meeting.location ?? '').trim().isNotEmpty)
-                          Text('Location: ${meeting.location}'),
-                        const SizedBox(height: 12),
-                        Text(
-                          (meeting.details ?? '').trim().isEmpty ? '—' : meeting.details!.trim(),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Photos',
-                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                              ),
-                            ),
-                            if (widget.isOwner)
-                              FilledButton.tonalIcon(
-                                onPressed: _uploading ? null : _uploadPhotos,
-                                icon: _uploading
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                      )
-                                    : const Icon(Icons.add_a_photo_outlined),
-                                label: const Text('Upload'),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (meeting.photos.isEmpty)
-                          const Text('No photos yet.')
-                        else
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: meeting.photos.length,
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                            ),
-                            itemBuilder: (context, i) {
-                              final url = meeting.photos[i].fullUrl;
-                              if (url == null) {
-                                return const ColoredBox(
-                                  color: Color(0xFFE0E0E0),
-                                  child: Icon(Icons.broken_image_outlined),
-                                );
-                              }
-                              return ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: CachedNetworkImage(
-                                  imageUrl: url,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, _) => const Center(
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  ),
-                                  errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined),
-                                ),
-                              );
-                            },
-                          ),
-                      ],
+                      ),
                     ),
+                    if (widget.isOwner)
+                      FilledButton.tonalIcon(
+                        onPressed: _uploading ? null : _uploadPhotos,
+                        icon: _uploading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.add_a_photo_outlined),
+                        label: Text(context.l10n.upload),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (meeting.photos.isEmpty)
+                  Text(context.l10n.noPhotosYet)
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: meeting.photos.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
+                    itemBuilder: (context, i) {
+                      final url = meeting.photos[i].fullUrl;
+                      if (url == null) {
+                        return const ColoredBox(
+                          color: Color(0xFFE0E0E0),
+                          child: Icon(Icons.broken_image_outlined),
+                        );
+                      }
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: CachedNetworkImage(
+                          imageUrl: url,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          errorWidget: (_, _, _) =>
+                              const Icon(Icons.broken_image_outlined),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
     );
   }
 }

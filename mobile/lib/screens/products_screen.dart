@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/eshop_price_text.dart';
+import '../l10n/l10n.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -34,7 +35,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _routeQueryApplied) return;
       _routeQueryApplied = true;
-      final category = GoRouterState.of(context).uri.queryParameters['category'];
+      final category = GoRouterState.of(
+        context,
+      ).uri.queryParameters['category'];
       if (category != _selectedCategory) {
         setState(() => _selectedCategory = category);
       }
@@ -68,8 +71,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
       final paginator = data['products'] as Map<String, dynamic>?;
       final list = (paginator?['data'] ?? data['products']) as List<dynamic>?;
-      final newItems = list?.map((e) => Product.fromJson(e as Map<String, dynamic>)).toList() ?? [];
-      final categories = (data['categories'] as List<dynamic>?)?.map((e) => Category.fromJson(e as Map<String, dynamic>)).toList() ?? [];
+      final newItems =
+          list
+              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
+      final categories =
+          (data['categories'] as List<dynamic>?)
+              ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
       setState(() {
         if (append) {
           _products = [..._products, ...newItems];
@@ -77,7 +88,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
           _products = newItems;
         }
         if (_categories.isEmpty) _categories = categories;
-        _hasMore = (paginator?['current_page'] ?? 1) < (paginator?['last_page'] ?? 1);
+        _hasMore =
+            (paginator?['current_page'] ?? 1) < (paginator?['last_page'] ?? 1);
         if (append) {
           _page++;
         } else {
@@ -97,7 +109,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Products'),
+        title: Text(context.l10n.products),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -105,9 +117,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search products',
+                hintText: context.l10n.searchProducts,
                 prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 filled: true,
               ),
               onSubmitted: (_) => _loadProducts(),
@@ -125,24 +139,26 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   FilterChip(
-                    label: const Text('All'),
+                    label: Text(context.l10n.all),
                     selected: _selectedCategory == null,
                     onSelected: (_) {
                       setState(() => _selectedCategory = null);
                       _loadProducts();
                     },
                   ),
-                  ..._categories.map((c) => Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: FilterChip(
-                          label: Text(c.name),
-                          selected: _selectedCategory == c.slug,
-                          onSelected: (_) {
-                            setState(() => _selectedCategory = c.slug);
-                            _loadProducts();
-                          },
-                        ),
-                      )),
+                  ..._categories.map(
+                    (c) => Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: FilterChip(
+                        label: Text(c.name),
+                        selected: _selectedCategory == c.slug,
+                        onSelected: (_) {
+                          setState(() => _selectedCategory = c.slug);
+                          _loadProducts();
+                        },
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -151,11 +167,23 @@ class _ProductsScreenState extends State<ProductsScreen> {
               const SizedBox(width: 12),
               DropdownButton<String>(
                 value: _sort,
-                items: const [
-                  DropdownMenuItem(value: 'latest', child: Text('Latest')),
-                  DropdownMenuItem(value: 'price_low', child: Text('Price: Low to High')),
-                  DropdownMenuItem(value: 'price_high', child: Text('Price: High to Low')),
-                  DropdownMenuItem(value: 'name', child: Text('Name')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'latest',
+                    child: Text(context.l10n.latest),
+                  ),
+                  DropdownMenuItem(
+                    value: 'price_low',
+                    child: Text(context.l10n.priceLowToHigh),
+                  ),
+                  DropdownMenuItem(
+                    value: 'price_high',
+                    child: Text(context.l10n.priceHighToLow),
+                  ),
+                  DropdownMenuItem(
+                    value: 'name',
+                    child: Text(context.l10n.name),
+                  ),
                 ],
                 onChanged: (v) {
                   if (v != null) {
@@ -173,39 +201,48 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
-                        FilledButton(onPressed: () => _loadProducts(), child: const Text('Retry')),
+                        FilledButton(
+                          onPressed: () => _loadProducts(),
+                          child: Text(context.l10n.retry),
+                        ),
                       ],
                     ),
                   )
                 : _products.isEmpty && !_loading
-                    ? const Center(child: Text('No products found'))
-                    : RefreshIndicator(
-                        onRefresh: () => _loadProducts(),
-                        child: GridView.builder(
-                          padding: const EdgeInsets.all(12),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                ? Center(child: Text(context.l10n.noProductsFound))
+                : RefreshIndicator(
+                    onRefresh: () => _loadProducts(),
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             childAspectRatio: 0.62,
                             crossAxisSpacing: 12,
                             mainAxisSpacing: 12,
                           ),
-                          itemCount: _products.length + (_hasMore ? 1 : 0),
-                          itemBuilder: (context, i) {
-                            if (i == _products.length) {
-                              // Trigger pagination AFTER this frame to avoid setState during build.
-                              if (!_loading) {
-                                WidgetsBinding.instance.addPostFrameCallback((_) {
-                                  if (mounted) {
-                                    _loadProducts(append: true);
-                                  }
-                                });
+                      itemCount: _products.length + (_hasMore ? 1 : 0),
+                      itemBuilder: (context, i) {
+                        if (i == _products.length) {
+                          // Trigger pagination AFTER this frame to avoid setState during build.
+                          if (!_loading) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) {
+                                _loadProducts(append: true);
                               }
-                              return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
-                            }
-                            return _ProductTile(product: _products[i]);
-                          },
-                        ),
-                      ),
+                            });
+                          }
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
+                        return _ProductTile(product: _products[i]);
+                      },
+                    ),
+                  ),
           ),
         ],
       ),
@@ -222,7 +259,9 @@ class _ProductTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final variant = product.lowestPriceVariant;
     final imageUrl = product.imageUrl;
-    final brand = (product.brand ?? '').trim().isEmpty ? null : product.brand!.trim();
+    final brand = (product.brand ?? '').trim().isEmpty
+        ? null
+        : product.brand!.trim();
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -235,10 +274,14 @@ class _ProductTile extends StatelessWidget {
                   ? CachedNetworkImage(
                       imageUrl: imageUrl,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
-                      errorWidget: (_, _, _) => const Icon(Icons.image_not_supported, size: 48),
+                      placeholder: (_, _) =>
+                          const Center(child: CircularProgressIndicator()),
+                      errorWidget: (_, _, _) =>
+                          const Icon(Icons.image_not_supported, size: 48),
                     )
-                  : const Center(child: Icon(Icons.image_not_supported, size: 48)),
+                  : const Center(
+                      child: Icon(Icons.image_not_supported, size: 48),
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.all(8),
@@ -251,9 +294,9 @@ class _ProductTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                            letterSpacing: 0.6,
-                          ),
+                        color: Theme.of(context).colorScheme.outline,
+                        letterSpacing: 0.6,
+                      ),
                     ),
                   ProductNameText(
                     product.name,

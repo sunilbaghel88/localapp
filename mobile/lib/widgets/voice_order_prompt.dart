@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class VoiceOrderPrompt extends StatefulWidget {
   const VoiceOrderPrompt({
@@ -10,14 +11,14 @@ class VoiceOrderPrompt extends StatefulWidget {
     this.enabled = true,
     this.minLines = 2,
     this.maxLines = 4,
-    this.hintText = 'Type or speak what you want to add',
+    this.hintText,
   });
 
   final TextEditingController controller;
   final bool enabled;
   final int minLines;
   final int maxLines;
-  final String hintText;
+  final String? hintText;
 
   @override
   State<VoiceOrderPrompt> createState() => _VoiceOrderPromptState();
@@ -66,7 +67,7 @@ class _VoiceOrderPromptState extends State<VoiceOrderPrompt> {
         _available = ok;
         _initializing = false;
         if (!ok) {
-          _error = 'Voice input is not available on this device.';
+          _error = context.l10n.voiceNotAvailable;
         }
       });
       return ok;
@@ -90,7 +91,9 @@ class _VoiceOrderPromptState extends State<VoiceOrderPrompt> {
     final ready = await _ensureReady();
     if (!ready || !mounted) {
       if (_error != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_error!)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_error!)));
       }
       return;
     }
@@ -125,7 +128,9 @@ class _VoiceOrderPromptState extends State<VoiceOrderPrompt> {
   }
 
   String? _preferredLocale(List<LocaleName> locales) {
-    const preferred = ['en_IN', 'en-IN', 'hi_IN', 'hi-IN', 'en_US', 'en-US'];
+    final preferred = isHindiLocale(context)
+        ? const ['hi_IN', 'hi-IN', 'en_IN', 'en-IN', 'en_US', 'en-US']
+        : const ['en_IN', 'en-IN', 'hi_IN', 'hi-IN', 'en_US', 'en-US'];
     for (final id in preferred) {
       for (final locale in locales) {
         if (locale.localeId == id ||
@@ -149,11 +154,15 @@ class _VoiceOrderPromptState extends State<VoiceOrderPrompt> {
           minLines: widget.minLines,
           maxLines: widget.maxLines,
           decoration: InputDecoration(
-            hintText: widget.hintText,
+            hintText: widget.hintText ?? context.l10n.typeOrSpeakWant,
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
-              tooltip: listening ? 'Stop listening' : 'Speak to add products',
-              onPressed: widget.enabled && !_initializing ? _toggleListen : null,
+              tooltip: listening
+                  ? context.l10n.stopListening
+                  : context.l10n.speakToAddProducts,
+              onPressed: widget.enabled && !_initializing
+                  ? _toggleListen
+                  : null,
               icon: Icon(
                 listening ? Icons.mic : Icons.mic_none,
                 color: listening ? Theme.of(context).colorScheme.error : null,
@@ -165,10 +174,10 @@ class _VoiceOrderPromptState extends State<VoiceOrderPrompt> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Listening… tap the mic when you are done, then Search & add.',
+              context.l10n.listeningTapMic,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
       ],
@@ -199,7 +208,7 @@ Future<List<Map<String, dynamic>>> resolveAiSuggestItems(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: Text(
-                    'Which one did you mean?',
+                    context.l10n.whichOneDidYouMean,
                     style: Theme.of(ctx).textTheme.titleMedium,
                   ),
                 ),
@@ -214,12 +223,14 @@ Future<List<Map<String, dynamic>>> resolveAiSuggestItems(
                       brand.isEmpty ? name : '$name ($brand)',
                       hindi: hindi,
                     ),
-                    subtitle: Text('Qty $qty • $variant'),
+                    subtitle: Text(
+                      ctx.l10n.qtyVariant(qty.toString(), variant),
+                    ),
                     onTap: () => Navigator.pop(ctx, candidate),
                   );
                 }),
                 ListTile(
-                  title: const Text('Skip this item'),
+                  title: Text(context.l10n.skipThisItem),
                   onTap: () => Navigator.pop(ctx),
                 ),
               ],

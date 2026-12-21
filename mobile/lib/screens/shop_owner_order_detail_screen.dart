@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../models/order.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerOrderDetailScreen extends StatefulWidget {
   final int orderId;
@@ -112,13 +113,13 @@ class _ShopOwnerOrderDetailScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Order updated')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.orderUpdated)));
       await _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Update failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.updateFailed(e.toString()))),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -138,7 +139,7 @@ class _ShopOwnerOrderDetailScreenState
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Grant Reward Points'),
+              title: Text(context.l10n.grantRewardPoints),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -149,7 +150,7 @@ class _ShopOwnerOrderDetailScreenState
                       decimal: false,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Points to grant',
+                      labelText: context.l10n.pointsToGrant,
                       errorText: validationError,
                     ),
                   ),
@@ -158,8 +159,8 @@ class _ShopOwnerOrderDetailScreenState
                     controller: notesController,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.notesOptional,
                     ),
                   ),
                 ],
@@ -167,20 +168,21 @@ class _ShopOwnerOrderDetailScreenState
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     final points = int.tryParse(pointsController.text.trim());
                     if (points == null || points < 1) {
                       setDialogState(
-                        () => validationError = 'Enter a valid number (>= 1)',
+                        () =>
+                            validationError = context.l10n.enterValidNumberMin1,
                       );
                       return;
                     }
                     Navigator.of(dialogContext).pop(true);
                   },
-                  child: const Text('Grant'),
+                  child: Text(context.l10n.grant),
                 ),
               ],
             );
@@ -202,15 +204,15 @@ class _ShopOwnerOrderDetailScreenState
         notes: notes.isEmpty ? null : notes,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Granted $points reward points')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.grantedRewardPoints(points))),
+      );
       await _load();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Grant reward failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.grantRewardFailed(e.toString()))),
+      );
     } finally {
       if (mounted) setState(() => _grantingReward = false);
     }
@@ -223,7 +225,11 @@ class _ShopOwnerOrderDetailScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(order != null ? 'Order #${order.id}' : 'Order'),
+        title: Text(
+          order != null
+              ? context.l10n.orderHash(order.id.toString())
+              : context.l10n.order,
+        ),
       ),
       body: _loading && order == null
           ? const Center(child: CircularProgressIndicator())
@@ -234,12 +240,15 @@ class _ShopOwnerOrderDetailScreenState
                 children: [
                   Text(_error!),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
+                  ),
                 ],
               ),
             )
           : order == null
-          ? const Center(child: Text('Not found'))
+          ? Center(child: Text(context.l10n.notFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -250,29 +259,37 @@ class _ShopOwnerOrderDetailScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Order summary',
+                          context.l10n.orderSummary,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 12),
                         _infoLine(
                           context,
-                          'Order date',
+                          context.l10n.orderDate,
                           _formatDateTime(order.createdAt),
                         ),
                         _infoLine(
                           context,
-                          'Last updated',
+                          context.l10n.lastUpdated,
                           _formatDateTime(order.updatedAt),
                         ),
-                        _infoLine(context, 'Order status', order.status),
                         _infoLine(
                           context,
-                          'Payment status',
+                          context.l10n.orderStatus,
+                          order.status,
+                        ),
+                        _infoLine(
+                          context,
+                          context.l10n.paymentStatus,
                           order.paymentStatus,
                         ),
                         if (order.shop != null)
-                          _infoLine(context, 'Shop', order.shop!.name),
+                          _infoLine(
+                            context,
+                            context.l10n.shop,
+                            order.shop!.name,
+                          ),
                       ],
                     ),
                   ),
@@ -280,7 +297,7 @@ class _ShopOwnerOrderDetailScreenState
 
                 const SizedBox(height: 16),
                 Text(
-                  'Customer',
+                  context.l10n.customer,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -291,23 +308,27 @@ class _ShopOwnerOrderDetailScreenState
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _infoLine(context, 'Name', order.customer!.name),
                               _infoLine(
                                 context,
-                                'Email',
+                                context.l10n.name,
+                                order.customer!.name,
+                              ),
+                              _infoLine(
+                                context,
+                                context.l10n.email,
                                 order.customer!.email,
                               ),
                               if (order.customer!.phone != null &&
                                   order.customer!.phone!.trim().isNotEmpty)
                                 _infoLine(
                                   context,
-                                  'Phone',
+                                  context.l10n.phone,
                                   order.customer!.phone!.trim(),
                                 ),
                             ],
                           )
                         : Text(
-                            'No customer account linked.',
+                            context.l10n.noCustomerAccountLinked,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -320,7 +341,7 @@ class _ShopOwnerOrderDetailScreenState
 
                 const SizedBox(height: 16),
                 Text(
-                  'Electrician',
+                  context.l10n.electrician,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -333,19 +354,19 @@ class _ShopOwnerOrderDetailScreenState
                             children: [
                               _infoLine(
                                 context,
-                                'Name',
+                                context.l10n.name,
                                 order.electrician!.name,
                               ),
                               _infoLine(
                                 context,
-                                'Email',
+                                context.l10n.email,
                                 order.electrician!.email,
                               ),
                               if (order.electrician!.phone != null &&
                                   order.electrician!.phone!.trim().isNotEmpty)
                                 _infoLine(
                                   context,
-                                  'Phone',
+                                  context.l10n.phone,
                                   order.electrician!.phone!.trim(),
                                 ),
                               const SizedBox(height: 12),
@@ -366,15 +387,15 @@ class _ShopOwnerOrderDetailScreenState
                                       : const Icon(Icons.stars_rounded),
                                   label: Text(
                                     _grantingReward
-                                        ? 'Granting...'
-                                        : 'Grant Reward Points',
+                                        ? context.l10n.granting
+                                        : context.l10n.grantRewardPoints,
                                   ),
                                 ),
                               ),
                             ],
                           )
                         : Text(
-                            'No electrician linked to this order.',
+                            context.l10n.noElectricianLinked,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -388,7 +409,7 @@ class _ShopOwnerOrderDetailScreenState
                 const SizedBox(height: 16),
                 if (order.address != null) ...[
                   Text(
-                    'Shipping Address',
+                    context.l10n.shippingAddressTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -401,12 +422,17 @@ class _ShopOwnerOrderDetailScreenState
                   const SizedBox(height: 16),
                 ],
 
-                Text('Items', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  context.l10n.items,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 ...order.items.map((item) {
                   return ListTile(
                     title: ProductNameText(item.name, hindi: item.nameHi),
-                    subtitle: Text('Qty: ${item.quantity}'),
+                    subtitle: Text(
+                      context.l10n.qtyLabel(item.quantity.toString()),
+                    ),
                     trailing: Text(
                       currency.format(item.total),
                       style: const TextStyle(fontWeight: FontWeight.bold),
@@ -423,7 +449,7 @@ class _ShopOwnerOrderDetailScreenState
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Subtotal'),
+                            Text(context.l10n.subtotal),
                             Text(currency.format(order.subtotal)),
                           ],
                         ),
@@ -432,7 +458,7 @@ class _ShopOwnerOrderDetailScreenState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Discount'),
+                              Text(context.l10n.discount),
                               Text(
                                 '- ${currency.format(order.discountTotal)}',
                                 style: const TextStyle(color: Colors.green),
@@ -445,7 +471,7 @@ class _ShopOwnerOrderDetailScreenState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Shipping'),
+                              Text(context.l10n.shipping),
                               Text(currency.format(order.shippingTotal)),
                             ],
                           ),
@@ -455,7 +481,7 @@ class _ShopOwnerOrderDetailScreenState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Tax'),
+                              Text(context.l10n.tax),
                               Text(currency.format(order.taxTotal)),
                             ],
                           ),
@@ -474,12 +500,12 @@ class _ShopOwnerOrderDetailScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Update Order',
+                          context.l10n.updateOrder,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 12),
                         DropdownMenu<String>(
-                          label: const Text('Order status'),
+                          label: Text(context.l10n.orderStatus),
                           initialSelection: _status,
                           onSelected: (v) => setState(() => _status = v),
                           dropdownMenuEntries: _statuses
@@ -493,7 +519,7 @@ class _ShopOwnerOrderDetailScreenState
                         ),
                         const SizedBox(height: 12),
                         DropdownMenu<String>(
-                          label: const Text('Payment status'),
+                          label: Text(context.l10n.paymentStatus),
                           initialSelection: _paymentStatus,
                           onSelected: (v) => setState(() => _paymentStatus = v),
                           dropdownMenuEntries: _paymentStatuses
@@ -518,7 +544,7 @@ class _ShopOwnerOrderDetailScreenState
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text('Update'),
+                                : Text(context.l10n.update),
                           ),
                         ),
                       ],
@@ -530,8 +556,8 @@ class _ShopOwnerOrderDetailScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total',
+                    Text(
+                      context.l10n.total,
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     Text(

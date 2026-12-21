@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/app_brand_logo.dart';
+import '../widgets/language_switcher.dart';
+import '../l10n/l10n.dart';
 
 const _buttonGrey = Color(0xFF8E8E8E);
 
@@ -54,9 +56,9 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
     final ok = await auth.requestSmsOtp(phone, purpose: 'register');
     if (!mounted) return;
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('OTP sent to your mobile number')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.otpSent)));
     }
   }
 
@@ -71,9 +73,9 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
       if (!mounted) return;
       if (ok) {
         setState(() => _otpRequested = true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('OTP sent to your mobile number')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.otpSent)));
       }
       return;
     }
@@ -116,12 +118,21 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: () => context.pop(),
-                        icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                      ),
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => context.pop(),
+                          icon: const Icon(
+                            Icons.arrow_back,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.only(right: 12),
+                          child: LanguageSwitcher(compact: true),
+                        ),
+                      ],
                     ),
                     SizedBox(
                       height: topHeight - 72,
@@ -130,7 +141,9 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                           padding: const EdgeInsets.symmetric(horizontal: 32),
                           child: AppBrandLogo(
                             height: 100,
-                            fallbackColor: Theme.of(context).colorScheme.primary,
+                            fallbackColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -141,8 +154,8 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'REGISTER YOURSELF',
+                            Text(
+                              context.l10n.registerYourself,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Colors.white,
@@ -154,31 +167,37 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                             const SizedBox(height: 16),
                             _WhiteField(
                               controller: _firstNameController,
-                              hintText: 'First name',
+                              hintText: context.l10n.firstName,
                               textCapitalization: TextCapitalization.words,
-                              validator: (v) =>
-                                  (v == null || v.trim().isEmpty) ? 'Enter first name' : null,
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? context.l10n.enterFirstName
+                                  : null,
                             ),
                             const SizedBox(height: 12),
                             _WhiteField(
                               controller: _lastNameController,
-                              hintText: 'Last name',
+                              hintText: context.l10n.lastName,
                               textCapitalization: TextCapitalization.words,
-                              validator: (v) =>
-                                  (v == null || v.trim().isEmpty) ? 'Enter last name' : null,
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? context.l10n.enterLastName
+                                  : null,
                             ),
                             const SizedBox(height: 12),
                             _WhiteField(
                               controller: _phoneController,
-                              hintText: 'Enter Mobile Number',
+                              hintText: context.l10n.enterMobileNumberTitle,
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                                 LengthLimitingTextInputFormatter(10),
                               ],
                               validator: (v) {
-                                if (v == null || v.trim().isEmpty) return 'Enter mobile number';
-                                if (v.trim().length < 10) return 'Enter a valid 10-digit number';
+                                if (v == null || v.trim().isEmpty) {
+                                  return context.l10n.enterMobileNumber;
+                                }
+                                if (v.trim().length < 10) {
+                                  return context.l10n.enterValid10DigitNumber;
+                                }
                                 return null;
                               },
                             ),
@@ -186,7 +205,7 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                               const SizedBox(height: 12),
                               _WhiteField(
                                 controller: _otpController,
-                                hintText: 'Enter OTP',
+                                hintText: context.l10n.enterOtp,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
@@ -194,8 +213,12 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                                 ],
                                 validator: (v) {
                                   if (!_otpRequested) return null;
-                                  if (v == null || v.trim().isEmpty) return 'Enter OTP';
-                                  if (v.trim().length != 6) return 'OTP must be 6 digits';
+                                  if (v == null || v.trim().isEmpty) {
+                                    return context.l10n.enterOtp;
+                                  }
+                                  if (v.trim().length != 6) {
+                                    return context.l10n.otpMustBe6Digits;
+                                  }
                                   return null;
                                 },
                               ),
@@ -205,12 +228,15 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                               Text(
                                 auth.error!,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ],
                             const SizedBox(height: 18),
                             _GreyButton(
-                              label: 'CREATE ACCOUNT',
+                              label: context.l10n.createAccount,
                               onPressed: auth.isLoading ? null : _submit,
                               loading: auth.isLoading,
                             ),
@@ -218,8 +244,8 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                               const SizedBox(height: 8),
                               TextButton(
                                 onPressed: auth.isLoading ? null : _resendOtp,
-                                child: const Text(
-                                  'Resend OTP',
+                                child: Text(
+                                  context.l10n.resendOtpTitle,
                                   style: TextStyle(color: Colors.white),
                                 ),
                               ),
@@ -227,8 +253,8 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: () => context.go('/login'),
-                              child: const Text(
-                                'Already registered? Login',
+                              child: Text(
+                                context.l10n.alreadyRegisteredLogin,
                                 style: TextStyle(color: Colors.white),
                               ),
                             ),
@@ -277,12 +303,18 @@ class _WhiteField extends StatelessWidget {
         hintStyle: const TextStyle(color: Colors.black38),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
         ),
-        errorStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        errorStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       validator: validator,
     );
@@ -310,7 +342,9 @@ class _GreyButton extends StatelessWidget {
           backgroundColor: _buttonGrey,
           foregroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.8,
@@ -321,7 +355,10 @@ class _GreyButton extends StatelessWidget {
             ? const SizedBox(
                 height: 22,
                 width: 22,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               )
             : Text(label),
       ),
@@ -348,5 +385,6 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WavePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _WavePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

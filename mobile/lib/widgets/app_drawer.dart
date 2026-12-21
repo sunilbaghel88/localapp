@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../core/app_keys.dart';
 import '../providers/auth_provider.dart';
+import '../l10n/l10n.dart';
 import 'app_brand_logo.dart';
+import 'language_switcher.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -65,14 +67,14 @@ class AppDrawer extends StatelessWidget {
                   _item(
                     context,
                     icon: Icons.home_outlined,
-                    label: 'Home',
+                    label: context.l10n.home,
                     route: '/home',
                     currentPath: currentPath,
                   ),
                   _item(
                     context,
                     icon: Icons.storefront_outlined,
-                    label: 'E-Shop',
+                    label: context.l10n.eShop,
                     route: '/eshop',
                     currentPath: currentPath,
                   ),
@@ -80,7 +82,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.add_shopping_cart_outlined,
-                      label: 'Create Order',
+                      label: context.l10n.createOrder,
                       route: canCreateOrder
                           ? '/owner/orders/create'
                           : '/partner/orders/create',
@@ -90,7 +92,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.receipt_long_outlined,
-                      label: 'Manage Orders',
+                      label: context.l10n.manageOrders,
                       route: '/owner/orders',
                       currentPath: currentPath,
                     ),
@@ -98,14 +100,14 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.menu_book_outlined,
-                      label: 'Offline bills ledger',
+                      label: context.l10n.offlineBillsLedger,
                       route: '/owner/offline-bills',
                       currentPath: currentPath,
                     ),
                   _item(
                     context,
                     icon: Icons.shopping_bag_outlined,
-                    label: 'My Orders',
+                    label: context.l10n.myOrders,
                     route: '/orders',
                     currentPath: currentPath,
                   ),
@@ -113,7 +115,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.card_giftcard_outlined,
-                      label: 'Reward Redemption',
+                      label: context.l10n.rewardRedemption,
                       route: '/owner/reward-redemptions',
                       currentPath: currentPath,
                     )
@@ -121,7 +123,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.workspace_premium_outlined,
-                      label: 'Reward Redemption',
+                      label: context.l10n.rewardRedemption,
                       route: '/partner/rewards',
                       currentPath: currentPath,
                     ),
@@ -129,7 +131,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.upload_file_outlined,
-                      label: 'Upload Purchase Invoice',
+                      label: context.l10n.uploadPurchaseInvoice,
                       route: '/owner/products/import',
                       currentPath: currentPath,
                     ),
@@ -137,7 +139,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.history_outlined,
-                      label: 'Purchase History',
+                      label: context.l10n.purchaseHistory,
                       route: '/owner/purchases',
                       currentPath: currentPath,
                     ),
@@ -145,7 +147,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.store_outlined,
-                      label: 'Manage Shops',
+                      label: context.l10n.manageShops,
                       route: '/owner/shops',
                       currentPath: currentPath,
                     ),
@@ -153,7 +155,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.search,
-                      label: 'Products Search',
+                      label: context.l10n.productsSearch,
                       route: '/owner/products/search',
                       currentPath: currentPath,
                     ),
@@ -161,7 +163,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.inventory_2_outlined,
-                      label: 'Manage Products',
+                      label: context.l10n.manageProducts,
                       route: '/owner/products',
                       currentPath: currentPath,
                     ),
@@ -169,7 +171,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.local_shipping_outlined,
-                      label: 'Suppliers & margins',
+                      label: context.l10n.suppliersAndMargins,
                       route: '/owner/suppliers',
                       currentPath: currentPath,
                     ),
@@ -177,7 +179,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.people_outline,
-                      label: 'Customers & Partners',
+                      label: context.l10n.customersAndPartners,
                       route: '/owner/people',
                       currentPath: currentPath,
                     ),
@@ -185,7 +187,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.manage_accounts_outlined,
-                      label: 'Assign user types',
+                      label: context.l10n.assignUserTypes,
                       route: '/owner/user-types',
                       currentPath: currentPath,
                     ),
@@ -193,7 +195,7 @@ class AppDrawer extends StatelessWidget {
                     _item(
                       context,
                       icon: Icons.groups_outlined,
-                      label: 'Meetings',
+                      label: context.l10n.meetings,
                       route: (canCreateOrder || canManageOrders)
                           ? '/owner/meetings'
                           : '/partner/meetings',
@@ -202,38 +204,39 @@ class AppDrawer extends StatelessWidget {
                   _item(
                     context,
                     icon: Icons.photo_outlined,
-                    label: 'Photo Gallery',
+                    label: context.l10n.photoGallery,
                     currentPath: currentPath,
                   ),
                   _item(
                     context,
                     icon: Icons.phone_outlined,
-                    label: 'Contact us',
+                    label: context.l10n.contactUs,
                     currentPath: currentPath,
                   ),
                   _item(
                     context,
                     icon: Icons.description_outlined,
-                    label: 'Terms & Conditions',
+                    label: context.l10n.termsAndConditions,
                     currentPath: currentPath,
                   ),
                   _item(
                     context,
                     icon: Icons.privacy_tip_outlined,
-                    label: 'Privacy Policy',
+                    label: context.l10n.privacyPolicy,
                     currentPath: currentPath,
                   ),
                   const Divider(),
                   _item(
                     context,
                     icon: Icons.person_outline,
-                    label: 'Profile',
+                    label: context.l10n.profile,
                     route: '/profile',
                     currentPath: currentPath,
                   ),
+                  const LanguageSwitcher(),
                   ListTile(
                     leading: const Icon(Icons.logout),
-                    title: const Text('Logout'),
+                    title: Text(context.l10n.logout),
                     onTap: () => _logout(context),
                   ),
                 ],
@@ -286,10 +289,11 @@ class AppDrawer extends StatelessWidget {
   Future<void> _logout(BuildContext context) async {
     final router = GoRouter.of(context);
     final auth = context.read<AuthProvider>();
+    final message = context.l10n.loggedOutSuccessfully;
     Navigator.of(context).pop();
     await auth.logout();
     rootScaffoldMessengerKey.currentState?.showSnackBar(
-      const SnackBar(content: Text('Logged out successfully')),
+      SnackBar(content: Text(message)),
     );
     router.go('/login');
   }

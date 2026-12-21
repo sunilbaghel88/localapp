@@ -6,6 +6,7 @@ import '../models/product_image.dart';
 import '../models/product_variant.dart';
 import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerProductDetailScreen extends StatefulWidget {
   final int productId;
@@ -57,7 +58,7 @@ class _ShopOwnerProductDetailScreenState
       appBar: AppBar(
         toolbarHeight: product == null ? null : 72,
         title: product == null
-            ? const Text('Product')
+            ? Text(context.l10n.product)
             : ProductNameText(
                 product.name,
                 hindi: product.nameHi,
@@ -92,12 +93,15 @@ class _ShopOwnerProductDetailScreenState
                 children: [
                   Text(_error!, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  FilledButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.retry),
+                  ),
                 ],
               ),
             )
           : product == null
-          ? const Center(child: Text('Not found'))
+          ? Center(child: Text(context.l10n.notFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -114,42 +118,53 @@ class _ShopOwnerProductDetailScreenState
                         const SizedBox(height: 12),
                         if (product.shop != null)
                           Text(
-                            'Shop: ${product.shop!.name}',
+                            context.l10n.shopColon(
+                              product.shop!.name.toString(),
+                            ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         if (product.category != null)
                           Text(
-                            'Category: ${product.category!.name}',
+                            context.l10n.categoryColon(product.category!.name),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         if ((product.brand ?? '').trim().isNotEmpty)
                           Text(
-                            'Brand: ${(product.brand ?? '').trim()}',
+                            context.l10n.brandColon(
+                              (product.brand ?? '').trim().toString(),
+                            ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         if ((product.hsnCode ?? '').trim().isNotEmpty)
                           Text(
-                            'HSN: ${product.hsnCode}',
+                            context.l10n.hsnColon(product.hsnCode.toString()),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         if (product.supplier != null)
                           Text(
-                            'Supplier: ${product.supplier!.name}',
+                            context.l10n.supplierColon(
+                              product.supplier!.name.toString(),
+                            ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         Text(
-                          'Margin: ${product.marginPercent == product.marginPercent.roundToDouble() ? product.marginPercent.toStringAsFixed(0) : product.marginPercent.toStringAsFixed(2)}%',
+                          context.l10n.marginColon(
+                            product.marginPercent ==
+                                    product.marginPercent.roundToDouble()
+                                ? product.marginPercent.toStringAsFixed(0)
+                                : product.marginPercent.toStringAsFixed(2),
+                          ),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         Text(
                           product.priceVisibleOnEshop
-                              ? 'E-shop price: visible'
-                              : 'E-shop price: hidden (At the time of order)',
+                              ? context.l10n.eshopPriceVisible
+                              : context.l10n.eshopPriceHidden,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Slug: ${product.slug}',
+                          context.l10n.slugColon(product.slug.toString()),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -160,7 +175,7 @@ class _ShopOwnerProductDetailScreenState
                     product.description!.trim().isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
-                    'Description',
+                    context.l10n.description,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -173,19 +188,22 @@ class _ShopOwnerProductDetailScreenState
                 ],
                 const SizedBox(height: 16),
                 Text(
-                  'Variants',
+                  context.l10n.variants,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 if (product.variants.isEmpty)
-                  const Text('No variants yet.')
+                  Text(context.l10n.noVariantsYet)
                 else
                   ...product.variants.map((v) => _VariantCard(variant: v)),
                 const SizedBox(height: 16),
-                Text('Images', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  context.l10n.images,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (product.images.isEmpty)
-                  const Text('No images yet.')
+                  Text(context.l10n.noImagesYet)
                 else
                   _ImagesGrid(images: product.images),
                 const SizedBox(height: 24),
@@ -193,7 +211,7 @@ class _ShopOwnerProductDetailScreenState
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () =>
                       context.push('/owner/products/${product.id}/edit'),
-                  label: const Text('Edit product'),
+                  label: Text(context.l10n.editProduct),
                 ),
               ],
             ),
@@ -225,11 +243,13 @@ class _VariantCard extends StatelessWidget {
                 Text(
                   variant.name?.trim().isNotEmpty == true
                       ? variant.name!
-                      : variant.sku ?? 'Variant',
+                      : variant.sku ?? context.l10n.variant,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 Text(
-                  variant.isActive ? 'Active' : 'Inactive',
+                  variant.isActive
+                      ? context.l10n.active
+                      : context.l10n.inactive,
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ],
@@ -243,30 +263,34 @@ class _VariantCard extends StatelessWidget {
             ],
             const SizedBox(height: 8),
             Text(
-              'SKU: ${variant.sku ?? '—'}',
+              context.l10n.skuColon((variant.sku ?? '—').toString()),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              'Price: ₹${variant.price.toStringAsFixed(2)}',
+              context.l10n.priceColon(variant.price.toStringAsFixed(2)),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (variant.costPrice != null)
               Text(
-                'Last purchase rate: ₹${variant.costPrice!.toStringAsFixed(2)}',
+                context.l10n.lastPurchaseRateColon(
+                  variant.costPrice!.toStringAsFixed(2),
+                ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             if (variant.compareAtPrice != null)
               Text(
-                'Compare at: ₹${variant.compareAtPrice!.toStringAsFixed(2)}',
+                context.l10n.compareAtColon(
+                  variant.compareAtPrice!.toStringAsFixed(2),
+                ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             Text(
-              'Stock: ${variant.stock}',
+              context.l10n.stockColon(variant.stock.toString()),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
             Text(
-              'Attributes: $attrText',
+              context.l10n.attributesColon(attrText),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -336,8 +360,8 @@ class _ImagesGrid extends StatelessWidget {
                     ).colorScheme.primary.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: const Text(
-                    'Primary',
+                  child: Text(
+                    context.l10n.primary,
                     style: TextStyle(
                       fontSize: 11,
                       color: Colors.white,

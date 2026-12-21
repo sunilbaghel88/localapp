@@ -1,3 +1,5 @@
+import '../providers/locale_provider.dart';
+
 class ProductVariant {
   final int id;
   final int productId;
@@ -76,13 +78,13 @@ class ProductVariant {
 
   String get unit {
     final attrs = attributes;
-    if (attrs == null) return 'Pcs';
+    if (attrs == null) return currentL10n.pcs;
     for (final key in const ['unit', 'Unit', 'uom', 'UOM', 'Uom']) {
       final value = attrs[key];
       if (value != null && value.toString().trim().isNotEmpty) {
         return value.toString().trim();
       }
     }
-    return 'Pcs';
+    return currentL10n.pcs;
   }
 }

@@ -1,3 +1,5 @@
+import '../providers/locale_provider.dart';
+
 class PurchaseInvoice {
   final int id;
   final int shopId;
@@ -38,8 +40,11 @@ class PurchaseInvoice {
       sourceFilename: json['source_filename'] as String?,
       status: json['status'] as String? ?? 'imported',
       itemsCount: json['items_count'] as int?,
-      items: (json['items'] as List<dynamic>?)
-              ?.map((e) => PurchaseInvoiceItem.fromJson(e as Map<String, dynamic>))
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map(
+                (e) => PurchaseInvoiceItem.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           const [],
       createdAt: json['created_at'] == null
@@ -50,12 +55,12 @@ class PurchaseInvoice {
 
   String get title {
     if ((invoiceNumber ?? '').trim().isNotEmpty) {
-      return 'Invoice ${invoiceNumber!.trim()}';
+      return currentL10n.invoiceNumberTitle(invoiceNumber!.trim());
     }
     if ((supplierName ?? '').trim().isNotEmpty) {
       return supplierName!.trim();
     }
-    return 'Purchase #$id';
+    return currentL10n.purchaseNumber('$id');
   }
 
   static double _toDouble(dynamic value) {

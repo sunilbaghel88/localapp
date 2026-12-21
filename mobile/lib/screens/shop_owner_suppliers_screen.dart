@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../models/shop.dart';
 import '../models/shop_supplier.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerSuppliersScreen extends StatefulWidget {
   const ShopOwnerSuppliersScreen({super.key});
@@ -67,9 +68,7 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
       setState(() {
         _suppliers = [];
         _loading = false;
-        _error = _shops.isEmpty
-            ? 'No shop found for this account. Create a shop first.'
-            : null;
+        _error = _shops.isEmpty ? context.l10n.noShopCreateFirst : null;
       });
       return;
     }
@@ -113,14 +112,14 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Suppliers & margins'),
+        title: Text(context.l10n.suppliersAndMargins),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/home'),
         ),
         actions: [
           IconButton(
-            tooltip: 'Add supplier',
+            tooltip: context.l10n.addSupplier,
             icon: const Icon(Icons.add),
             onPressed: _shopId == null ? null : () => _openForm(),
           ),
@@ -142,8 +141,8 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
                   DropdownButtonFormField<int>(
                     // ignore: deprecated_member_use
                     value: _shopId,
-                    decoration: const InputDecoration(
-                      labelText: 'Shop',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shop,
                       border: OutlineInputBorder(),
                     ),
                     items: _shops
@@ -164,8 +163,8 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
                   controller: _searchController,
                   onChanged: _onSearchChanged,
                   decoration: InputDecoration(
-                    labelText: 'Search suppliers',
-                    hintText: 'Name or GSTIN',
+                    labelText: context.l10n.searchSuppliers,
+                    hintText: context.l10n.nameOrGstin,
                     prefixIcon: const Icon(Icons.search),
                     border: const OutlineInputBorder(),
                     suffixIcon: _searchController.text.isEmpty
@@ -202,7 +201,7 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
             children: [
               Text(_error!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _load, child: const Text('Retry')),
+              FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
             ],
           ),
         ),
@@ -213,7 +212,7 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
+          children: [
             SizedBox(height: 120),
             Icon(
               Icons.local_shipping_outlined,
@@ -222,7 +221,7 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
             ),
             SizedBox(height: 12),
             Text(
-              'No suppliers yet',
+              context.l10n.noSuppliersYet,
               textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
@@ -230,7 +229,7 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 32),
               child: Text(
-                'Suppliers are created automatically when you import an invoice. You can also add one here and set a default margin for all of their products.',
+                context.l10n.suppliersHelp,
                 textAlign: TextAlign.center,
               ),
             ),
@@ -247,8 +246,11 @@ class _ShopOwnerSuppliersScreenState extends State<ShopOwnerSuppliersScreen> {
           final s = _suppliers[i];
           final subtitle = [
             if ((s.gstin ?? '').trim().isNotEmpty) s.gstin!.trim(),
-            'Margin ${s.marginLabel}',
-            '${s.productsCount} product${s.productsCount == 1 ? '' : 's'}',
+            context.l10n.marginLabel(s.marginLabel),
+            context.l10n.itemCountLabel(
+              s.productsCount,
+              s.productsCount == 1 ? '' : 's',
+            ),
           ].join(' • ');
           return Card(
             margin: const EdgeInsets.only(bottom: 12),

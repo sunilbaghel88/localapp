@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../models/shop.dart';
 import '../models/shop_supplier.dart';
 import '../services/api_service.dart';
+import '../l10n/l10n.dart';
 
 class ShopOwnerSupplierFormScreen extends StatefulWidget {
   final int? supplierId;
@@ -103,7 +104,7 @@ class _ShopOwnerSupplierFormScreenState
     if (shopId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select a shop first.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.selectShopFirst)));
       return;
     }
     setState(() {
@@ -136,7 +137,9 @@ class _ShopOwnerSupplierFormScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isCreate ? 'Supplier saved.' : 'Supplier margin saved.',
+            _isCreate
+                ? context.l10n.supplierSaved
+                : context.l10n.supplierMarginSaved,
           ),
         ),
       );
@@ -164,20 +167,26 @@ class _ShopOwnerSupplierFormScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Apply margin to all products?'),
+        title: Text(context.l10n.applyMarginToAllQ),
         content: Text(
           count == 0
-              ? 'This supplier has no products yet. Save ${_formatMargin(_margin)}% as the default for future products?'
-              : 'Set all $count product${count == 1 ? '' : 's'} of this supplier to ${_formatMargin(_margin)}% margin and recalculate selling prices from last purchase rate.',
+              ? context.l10n.supplierHasNoProducts(_formatMargin(_margin))
+              : context.l10n.setAllSupplierProducts(
+                  count,
+                  count == 1 ? '' : 's',
+                  _formatMargin(_margin),
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(count == 0 ? 'Save default' : 'Apply to all'),
+            child: Text(
+              count == 0 ? context.l10n.saveDefault : context.l10n.applyToAll,
+            ),
           ),
         ],
       ),
@@ -212,8 +221,12 @@ class _ShopOwnerSupplierFormScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Updated $products product${products == 1 ? '' : 's'} '
-            '($variants selling price${variants == 1 ? '' : 's'}).',
+            context.l10n.updatedSellingPrices(
+              products.toInt(),
+              products == 1 ? '' : 's',
+              variants.toInt(),
+              variants == 1 ? '' : 's',
+            ),
           ),
         ),
       );
@@ -244,7 +257,7 @@ class _ShopOwnerSupplierFormScreenState
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    return e.message ?? 'Request failed';
+    return e.message ?? context.l10n.requestFailed;
   }
 
   @override
@@ -252,7 +265,9 @@ class _ShopOwnerSupplierFormScreenState
     final busy = _saving || _applying;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isCreate ? 'Add supplier' : 'Supplier margin'),
+        title: Text(
+          _isCreate ? context.l10n.addSupplier : context.l10n.supplierMargin,
+        ),
         actions: [
           if (!_loading)
             IconButton(
@@ -279,8 +294,8 @@ class _ShopOwnerSupplierFormScreenState
                         DropdownButtonFormField<int>(
                           // ignore: deprecated_member_use
                           value: _shopId,
-                          decoration: const InputDecoration(
-                            labelText: 'Shop',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.shop,
                             border: OutlineInputBorder(),
                           ),
                           items: _shops
@@ -300,22 +315,21 @@ class _ShopOwnerSupplierFormScreenState
                       TextFormField(
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Supplier name',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.supplierName,
                           border: OutlineInputBorder(),
                         ),
                         validator: (v) => (v ?? '').trim().isEmpty
-                            ? 'Name is required'
+                            ? context.l10n.nameIsRequired
                             : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _gstinController,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          labelText: 'GSTIN (optional)',
-                          helperText:
-                              'Used to match this supplier on the next invoice upload.',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.gstinOptional,
+                          helperText: context.l10n.usedToMatchSupplier,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -325,17 +339,16 @@ class _ShopOwnerSupplierFormScreenState
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Default margin %',
-                          helperText:
-                              'Saved for this supplier. Apply to all of their products below, or change one product at a time in Manage Products.',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.defaultMarginPercent,
+                          helperText: context.l10n.savedForSupplierHelp,
                           border: OutlineInputBorder(),
                           suffixText: '%',
                         ),
                         validator: (v) {
                           final n = double.tryParse((v ?? '').trim());
                           if (n == null || n < 0) {
-                            return 'Enter a margin of 0 or more';
+                            return context.l10n.enterMarginZeroOrMore;
                           }
                           return null;
                         },
@@ -352,7 +365,9 @@ class _ShopOwnerSupplierFormScreenState
                                 ),
                               )
                             : Text(
-                                _isCreate ? 'Save supplier' : 'Save default',
+                                _isCreate
+                                    ? context.l10n.saveSupplier
+                                    : context.l10n.saveDefault,
                               ),
                       ),
                       if (!_isCreate) ...[
@@ -368,8 +383,10 @@ class _ShopOwnerSupplierFormScreenState
                                   ),
                                 )
                               : Text(
-                                  'Apply ${_formatMargin(_margin)}% to all '
-                                  '${_supplier?.productsCount ?? 0} products',
+                                  context.l10n.applyMarginAllProducts(
+                                    _formatMargin(_margin),
+                                    _supplier?.productsCount ?? 0,
+                                  ),
                                 ),
                         ),
                       ],

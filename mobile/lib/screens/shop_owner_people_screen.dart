@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../services/api_service.dart';
 
 class ShopOwnerPeopleScreen extends StatefulWidget {
@@ -189,9 +190,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
     if (!mounted) return;
     if (templates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No custom SMS templates. Ask admin to add one.'),
-        ),
+        SnackBar(content: Text(context.l10n.noCustomSmsTemplates)),
       );
       return;
     }
@@ -208,7 +207,12 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
             }
             return AlertDialog(
               title: Text(
-                'Send SMS to ${ids.length} ${_kind == 'partner' ? 'partners' : 'customers'}',
+                context.l10n.sendSmsToKind(
+                  ids.length,
+                  _kind == 'partner'
+                      ? context.l10n.partners
+                      : context.l10n.customers,
+                ),
               ),
               content: SingleChildScrollView(
                 child: Column(
@@ -217,8 +221,8 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
                   children: [
                     DropdownButtonFormField<int>(
                       initialValue: templateId,
-                      decoration: const InputDecoration(
-                        labelText: 'SMS template',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.smsTemplate,
                         border: OutlineInputBorder(),
                       ),
                       items: [
@@ -241,13 +245,13 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: templateId == null
                       ? null
                       : () => Navigator.pop(dialogContext, true),
-                  child: const Text('Send'),
+                  child: Text(context.l10n.send),
                 ),
               ],
             );
@@ -273,7 +277,15 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
       final skipped = batch?['skipped_count'] ?? 0;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Sent $sentCount. Failed $failed. Skipped $skipped.'),
+          content: Text(
+            context.l10n.sentFailedSkipped(
+              sentCount is num
+                  ? sentCount.toInt()
+                  : int.tryParse('$sentCount') ?? 0,
+              failed is num ? failed.toInt() : int.tryParse('$failed') ?? 0,
+              skipped is num ? skipped.toInt() : int.tryParse('$skipped') ?? 0,
+            ),
+          ),
         ),
       );
     } catch (e) {
@@ -289,7 +301,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
 
   String _typeLabel(Map<String, dynamic> user) {
     final types = user['user_types'];
-    if (types is! List || types.isEmpty) return 'Customer';
+    if (types is! List || types.isEmpty) return context.l10n.customer;
     return types
         .whereType<Map>()
         .map((e) => (e['name'] ?? '').toString())
@@ -312,29 +324,31 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
     final selectedCount = _selectedNow.length;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customers & Partners'),
+        title: Text(context.l10n.customersAndPartners),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/home'),
         ),
         actions: [
           IconButton(
-            tooltip: 'Bulk SMS history',
+            tooltip: context.l10n.bulkSmsHistory,
             icon: const Icon(Icons.history),
             onPressed: () => context.push('/owner/people/sms-history'),
           ),
         ],
         bottom: TabBar(
           controller: _tabs,
-          tabs: const [
-            Tab(text: 'Customers'),
-            Tab(text: 'Partners'),
+          tabs: [
+            Tab(text: context.l10n.customers),
+            Tab(text: context.l10n.partners),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(kind: _kind),
-        tooltip: _kind == 'partner' ? 'Add partner' : 'Add customer',
+        tooltip: _kind == 'partner'
+            ? context.l10n.addPartner
+            : context.l10n.addCustomer,
         child: const Icon(Icons.add),
       ),
       body: Column(
@@ -344,8 +358,8 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              decoration: const InputDecoration(
-                hintText: 'Search name or mobile',
+              decoration: InputDecoration(
+                hintText: context.l10n.searchNameOrMobile,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -358,15 +372,15 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
               child: DropdownButtonFormField<int?>(
                 key: ValueKey(_partnerTypeId),
                 initialValue: _partnerTypeId,
-                decoration: const InputDecoration(
-                  labelText: 'Type',
+                decoration: InputDecoration(
+                  labelText: context.l10n.type,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(
+                  DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('All types'),
+                    child: Text(context.l10n.allTypes),
                   ),
                   ..._partnerTypes.map(
                     (t) => DropdownMenuItem<int?>(
@@ -390,15 +404,15 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
               children: [
                 TextButton(
                   onPressed: _selectAllLoaded,
-                  child: const Text('Select all'),
+                  child: Text(context.l10n.selectAll),
                 ),
                 TextButton(
                   onPressed: selectedCount == 0 ? null : _unselectAll,
-                  child: const Text('Unselect all'),
+                  child: Text(context.l10n.unselectAll),
                 ),
                 const Spacer(),
                 Text(
-                  '$selectedCount selected',
+                  context.l10n.selectedCount(selectedCount),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -426,7 +440,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.sms_outlined),
-                    label: Text('Send SMS ($selectedCount)'),
+                    label: Text(context.l10n.sendSmsCount(selectedCount)),
                   ),
                 ),
               ),
@@ -449,7 +463,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => _load(kind: kind),
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
@@ -458,7 +472,9 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
     if (_users[kind]!.isEmpty) {
       return Center(
         child: Text(
-          kind == 'partner' ? 'No partners yet.' : 'No customers yet.',
+          kind == 'partner'
+              ? context.l10n.noPartnersYet
+              : context.l10n.noCustomersYet,
         ),
       );
     }
@@ -505,7 +521,7 @@ class _ShopOwnerPeopleScreenState extends State<ShopOwnerPeopleScreen>
                   if (phone.isNotEmpty) phone,
                   _typeLabel(user),
                   if (shops.isNotEmpty) shops,
-                  if (!active) 'Inactive',
+                  if (!active) context.l10n.inactive,
                 ].join(' • '),
               ),
               trailing: const Icon(Icons.chevron_right),
