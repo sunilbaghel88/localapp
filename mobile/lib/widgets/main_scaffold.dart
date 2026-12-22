@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'app_brand_logo.dart';
 import 'app_drawer.dart';
 import '../l10n/l10n.dart';
+import '../providers/auth_provider.dart';
 
 class MainScaffold extends StatelessWidget {
   const MainScaffold({
@@ -100,8 +102,10 @@ class MainScaffold extends StatelessWidget {
           color: Colors.black,
           tooltip: context.l10n.home,
           onPressed: () {
-            if (GoRouterState.of(context).uri.path != '/home') {
-              context.go('/home');
+            final home =
+                context.read<AuthProvider>().user?.defaultHomeRoute ?? '/home';
+            if (GoRouterState.of(context).uri.path != home) {
+              context.go(home);
             }
           },
         ),

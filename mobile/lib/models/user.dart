@@ -52,6 +52,21 @@ class User {
   /// BC alias for screens that still say electrician.
   bool get isElectrician => isPartner;
 
+  bool get isShopOwner {
+    final p = permissions ?? const [];
+    return p.contains('view_any_product') ||
+        p.contains('view_any_order') ||
+        p.contains('create_order') ||
+        p.contains('view_any_shop') ||
+        p.contains('create_shop') ||
+        canAssignUserTypes;
+  }
+
+  /// Regular shoppers: not a partner and not a shop owner.
+  bool get isCustomer => !isPartner && !isShopOwner;
+
+  String get defaultHomeRoute => isCustomer ? '/eshop' : '/home';
+
   factory User.fromJson(Map<String, dynamic> json) {
     final permissionsRaw = json['permissions'];
     final permissions = permissionsRaw is List

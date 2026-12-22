@@ -21,7 +21,11 @@ class _SplashScreenState extends State<SplashScreen> {
       _redirected = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        context.go(auth.isAuthenticated ? '/home' : '/login');
+        context.go(
+          auth.isAuthenticated
+              ? (auth.user?.defaultHomeRoute ?? '/home')
+              : '/login',
+        );
       });
     }
     return Scaffold(

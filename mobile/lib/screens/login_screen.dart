@@ -73,7 +73,7 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
       _otpController.text.trim(),
     );
     if (!mounted) return;
-    if (ok) context.go('/home');
+    if (ok) context.go(auth.user?.defaultHomeRoute ?? '/home');
   }
 
   Future<void> _submitPasswordLogin() async {
@@ -85,7 +85,7 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
       _passwordController.text,
     );
     if (!mounted) return;
-    if (ok) context.go('/home');
+    if (ok) context.go(auth.user?.defaultHomeRoute ?? '/home');
   }
 
   @override
@@ -117,32 +117,34 @@ class _SmsLoginBodyState extends State<_SmsLoginBody> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    const Align(
-                      alignment: Alignment.topRight,
-                      child: LanguageSwitcher(compact: true),
-                    ),
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: TextButton.icon(
-                        onPressed: auth.isLoading
-                            ? null
-                            : () => setState(() {
-                                _showPasswordLogin = !_showPasswordLogin;
-                                auth.clearError();
-                              }),
-                        icon: Icon(
-                          _showPasswordLogin
-                              ? Icons.sms_outlined
-                              : Icons.lock_outline,
-                          size: 18,
-                          color: Colors.black54,
-                        ),
-                        label: Text(
-                          _showPasswordLogin
-                              ? context.l10n.smsLogin
-                              : context.l10n.password,
-                          style: const TextStyle(color: Colors.black54),
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
+                      child: Row(
+                        children: [
+                          const LanguageSwitcher(compact: true),
+                          const Spacer(),
+                          TextButton.icon(
+                            onPressed: auth.isLoading
+                                ? null
+                                : () => setState(() {
+                                    _showPasswordLogin = !_showPasswordLogin;
+                                    auth.clearError();
+                                  }),
+                            icon: Icon(
+                              _showPasswordLogin
+                                  ? Icons.sms_outlined
+                                  : Icons.lock_outline,
+                              size: 18,
+                              color: Colors.black54,
+                            ),
+                            label: Text(
+                              _showPasswordLogin
+                                  ? context.l10n.smsLogin
+                                  : context.l10n.password,
+                              style: const TextStyle(color: Colors.black54),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(

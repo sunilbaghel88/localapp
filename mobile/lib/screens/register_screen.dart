@@ -87,7 +87,7 @@ class _SmsRegisterBodyState extends State<_SmsRegisterBody> {
       otp: _otpController.text.trim(),
     );
     if (!mounted) return;
-    if (ok) context.go('/home');
+    if (ok) context.go(auth.user?.defaultHomeRoute ?? '/home');
   }
 
   @override

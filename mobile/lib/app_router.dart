@@ -77,7 +77,14 @@ GoRouter createRouter(BuildContext context) {
               state.matchedLocation.startsWith('/addresses'))) {
         return '/login';
       }
-      if (isAuth && isAuthRoute) return '/home';
+      if (isAuth && isAuthRoute) {
+        return auth.user?.defaultHomeRoute ?? '/home';
+      }
+      if (isAuth &&
+          state.matchedLocation == '/home' &&
+          (auth.user?.isCustomer ?? false)) {
+        return '/eshop';
+      }
 
       if (isOwnerRoute && isAuth) {
         final permissions = auth.user?.permissions ?? const [];

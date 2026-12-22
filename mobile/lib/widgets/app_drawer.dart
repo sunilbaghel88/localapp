@@ -25,6 +25,7 @@ class AppDrawer extends StatelessWidget {
     final isPartner = user?.isPartner ?? false;
     final canAssignUserTypes = user?.canAssignUserTypes ?? false;
     final currentPath = GoRouterState.of(context).uri.path;
+    final homeRoute = user?.defaultHomeRoute ?? '/home';
 
     return Drawer(
       backgroundColor: Colors.white,
@@ -68,7 +69,7 @@ class AppDrawer extends StatelessWidget {
                     context,
                     icon: Icons.home_outlined,
                     label: context.l10n.home,
-                    route: '/home',
+                    route: homeRoute,
                     currentPath: currentPath,
                   ),
                   _item(
