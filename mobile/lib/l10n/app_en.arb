@@ -138,6 +138,8 @@
   "welcome": "Welcome",
   "welcomeComma": "Welcome,",
   "loginWithMobile": "Login with your mobile number",
+  "loginWithEmailPassword": "Login with your email and password",
+  "emailLogin": "Email login",
   "getOtp": "GET OTP",
   "resendOtp": "RESEND OTP",
   "resendOtpTitle": "Resend OTP",

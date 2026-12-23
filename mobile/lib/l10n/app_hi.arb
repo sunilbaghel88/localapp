@@ -552,6 +552,14 @@
   "@loginWithMobile": {
     "description": "Login with your mobile number"
   },
+  "loginWithEmailPassword": "अपने ईमेल और पासवर्ड से लॉगिन करें",
+  "@loginWithEmailPassword": {
+    "description": "Login with your email and password"
+  },
+  "emailLogin": "ईमेल लॉगिन",
+  "@emailLogin": {
+    "description": "Email login"
+  },
   "getOtp": "ओटीपी लें",
   "@getOtp": {
     "description": "GET OTP"

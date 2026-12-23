@@ -423,6 +423,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginWithMobile => 'Login with your mobile number';
 
   @override
+  String get loginWithEmailPassword => 'Login with your email and password';
+
+  @override
+  String get emailLogin => 'Email login';
+
+  @override
   String get getOtp => 'GET OTP';
 
   @override

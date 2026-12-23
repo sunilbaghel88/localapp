@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/eshop_price_text.dart';
 import '../widgets/main_scaffold.dart';
+import '../core/app_theme.dart';
 import '../l10n/l10n.dart';
 
 class EshopScreen extends StatefulWidget {
@@ -109,12 +110,9 @@ class _EshopScreenState extends State<EshopScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.primary,
-            Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
-          ],
+          colors: [AppColors.navy, Color(0xFF243656)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -134,11 +132,12 @@ class _EshopScreenState extends State<EshopScreen> {
             style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 20),
-          FilledButton.tonal(
+          FilledButton(
             onPressed: () => context.push('/products'),
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Theme.of(context).colorScheme.primary,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(140, 44),
             ),
             child: Text(context.l10n.shopNow),
           ),
@@ -173,11 +172,9 @@ class _EshopScreenState extends State<EshopScreen> {
                     width: 120,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest
-                          .withValues(alpha: 0.5),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

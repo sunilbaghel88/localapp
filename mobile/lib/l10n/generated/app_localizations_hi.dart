@@ -423,6 +423,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loginWithMobile => 'अपने मोबाइल नंबर से लॉगिन करें';
 
   @override
+  String get loginWithEmailPassword => 'अपने ईमेल और पासवर्ड से लॉगिन करें';
+
+  @override
+  String get emailLogin => 'ईमेल लॉगिन';
+
+  @override
   String get getOtp => 'ओटीपी लें';
 
   @override

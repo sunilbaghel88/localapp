@@ -8,17 +8,11 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
-import '../providers/branding_provider.dart';
 import '../services/api_service.dart';
+import '../core/app_theme.dart';
 import '../l10n/l10n.dart';
-import '../widgets/app_brand_logo.dart';
 import '../widgets/product_name_text.dart';
 import '../widgets/main_scaffold.dart';
-
-const _accentRed = Color(0xFFC62828);
-const _waveBlue = Color(0xFF42A5F5);
-const _waveBlueDeep = Color(0xFF1E88E5);
-const _avatarRing = Color(0xFFE8A838);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -152,7 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final branding = context.watch<BrandingProvider>().branding;
     final name = (user?.name ?? '').trim().isEmpty
         ? context.l10n.guest
         : user!.name.trim();
@@ -171,15 +164,15 @@ class _HomeScreenState extends State<HomeScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               child: Column(
                 children: [
-                  _UserSummary(
+                  _RewardCard(
                     name: name,
                     initial: initial,
                     rewardPoints: _pointsFormat.format(points.toDouble()),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   _PromoCarousel(
                     controller: _pageController,
                     slides: _slides,
@@ -190,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 10),
                   _PageDots(count: _slides.length, index: _slideIndex),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 20),
                   _ActionGrid(
                     isPartner: isPartner,
                     canCreateOrder: canCreateOrder,
@@ -201,21 +194,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: _HomeFooter(tagline: branding?.tagline),
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _UserSummary extends StatelessWidget {
-  const _UserSummary({
+class _RewardCard extends StatelessWidget {
+  const _RewardCard({
     required this.name,
     required this.initial,
     required this.rewardPoints,
@@ -227,85 +213,75 @@ class _UserSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: BoxDecoration(
+        color: AppColors.navy,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: Colors.white.withValues(alpha: 0.14),
+            child: Text(
+              initial,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.welcomeComma,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    fontSize: 12,
+                  ),
+                ),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 context.l10n.rewardPoints,
-                style: const TextStyle(
-                  color: Colors.black45,
-                  fontSize: 12,
-                  height: 1.2,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  fontSize: 11,
                 ),
               ),
               Text(
                 rewardPoints,
                 style: const TextStyle(
-                  fontSize: 26,
+                  color: Colors.white,
+                  fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: Colors.black,
-                  height: 1.15,
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${context.l10n.welcomeComma}\n',
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontSize: 13,
-                        ),
-                      ),
-                      TextSpan(
-                        text: name,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.right,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: _avatarRing, width: 2),
-                ),
-                child: CircleAvatar(
-                  radius: 18,
-                  backgroundColor: const Color(0xFFE0F2F1),
-                  child: Text(
-                    initial,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -388,13 +364,13 @@ class _BannerCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: slide.route == null ? null : () => context.push(slide.route!),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(16),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(16),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const ColoredBox(color: _accentRed),
+              const ColoredBox(color: AppColors.primary),
               if (slide.imageUrl != null)
                 CachedNetworkImage(
                   imageUrl: slide.imageUrl!,
@@ -402,7 +378,7 @@ class _BannerCard extends StatelessWidget {
                   errorWidget: (_, _, _) => const SizedBox.shrink(),
                 ),
               ColoredBox(
-                color: _accentRed.withValues(
+                color: AppColors.navy.withValues(
                   alpha: slide.imageUrl == null ? 0 : 0.55,
                 ),
               ),
@@ -508,7 +484,7 @@ class _PageDots extends StatelessWidget {
           height: 7,
           width: active ? 18 : 7,
           decoration: BoxDecoration(
-            color: active ? Colors.grey.shade600 : Colors.grey.shade400,
+            color: active ? AppColors.primary : AppColors.border,
             borderRadius: BorderRadius.circular(8),
           ),
         );
@@ -575,14 +551,17 @@ class _ActionGrid extends StatelessWidget {
       _HomeAction(label: context.l10n.galleryCaps, icon: Icons.badge_outlined),
     ];
 
-    return GridView.count(
-      crossAxisCount: 3,
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 18,
-      crossAxisSpacing: 8,
-      childAspectRatio: 0.95,
-      children: items.map((item) => _ActionButton(action: item)).toList(),
+      itemCount: items.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        mainAxisExtent: 92,
+      ),
+      itemBuilder: (context, index) => _ActionButton(action: items[index]),
     );
   }
 }
@@ -601,13 +580,13 @@ class _ActionButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.black87, width: 1),
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(action.icon, color: _accentRed, size: 32),
+            child: Icon(action.icon, color: AppColors.primary, size: 24),
           ),
           const SizedBox(height: 8),
           Text(
@@ -617,7 +596,7 @@ class _ActionButton extends StatelessWidget {
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
+              color: AppColors.navy,
               height: 1.15,
             ),
           ),
@@ -625,95 +604,6 @@ class _ActionButton extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HomeFooter extends StatelessWidget {
-  const _HomeFooter({this.tagline});
-
-  final String? tagline;
-
-  @override
-  Widget build(BuildContext context) {
-    final line = (tagline == null || tagline!.trim().isEmpty)
-        ? context.l10n.loyaltyProgram
-        : tagline!.trim().toUpperCase();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 12),
-        const AppBrandLogo(height: 44),
-        const SizedBox(height: 4),
-        Text(
-          line,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 11,
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w700,
-            color: Colors.black54,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const SizedBox(
-          height: 72,
-          width: double.infinity,
-          child: CustomPaint(painter: _WaterWavePainter()),
-        ),
-      ],
-    );
-  }
-}
-
-class _WaterWavePainter extends CustomPainter {
-  const _WaterWavePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final deep = Paint()..color = _waveBlueDeep;
-    final light = Paint()..color = _waveBlue;
-
-    final back = Path()
-      ..moveTo(0, size.height * 0.42)
-      ..quadraticBezierTo(
-        size.width * 0.25,
-        size.height * 0.08,
-        size.width * 0.5,
-        size.height * 0.38,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.75,
-        size.height * 0.68,
-        size.width,
-        size.height * 0.28,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(back, deep);
-
-    final front = Path()
-      ..moveTo(0, size.height * 0.58)
-      ..quadraticBezierTo(
-        size.width * 0.2,
-        size.height * 0.28,
-        size.width * 0.42,
-        size.height * 0.52,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.7,
-        size.height * 0.82,
-        size.width,
-        size.height * 0.4,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(front, light);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _BannerSlide {

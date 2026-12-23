@@ -926,6 +926,18 @@ abstract class AppLocalizations {
   /// **'Login with your mobile number'**
   String get loginWithMobile;
 
+  /// No description provided for @loginWithEmailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Login with your email and password'**
+  String get loginWithEmailPassword;
+
+  /// No description provided for @emailLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Email login'**
+  String get emailLogin;
+
   /// No description provided for @getOtp.
   ///
   /// In en, this message translates to:

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../l10n/l10n.dart';
+import '../core/app_theme.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/app_brand_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -28,25 +29,18 @@ class _SplashScreenState extends State<SplashScreen> {
         );
       });
     }
-    return Scaffold(
+    return const Scaffold(
+      backgroundColor: AppColors.background,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.shopping_bag,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 48),
+              child: AppBrandLogo(height: 96),
             ),
-            const SizedBox(height: 24),
-            Text(
-              context.l10n.appTitle,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 48),
-            const CircularProgressIndicator(),
+            SizedBox(height: 40),
+            CircularProgressIndicator(),
           ],
         ),
       ),

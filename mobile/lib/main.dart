@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'app_router.dart';
 import 'core/app_keys.dart';
+import 'core/app_theme.dart';
 import 'l10n/l10n.dart';
 import 'providers/auth_provider.dart';
 import 'providers/branding_provider.dart';
@@ -48,13 +49,7 @@ class _MyAppState extends State<MyApp> {
                   GlobalWidgetsLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,
                 ],
-                theme: ThemeData(
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: Colors.amber,
-                    brightness: Brightness.light,
-                  ),
-                  useMaterial3: true,
-                ),
+                theme: buildAppTheme(),
                 routerConfig: _router!,
               );
             },

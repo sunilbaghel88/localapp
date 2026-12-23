@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_keys.dart';
+import '../core/app_theme.dart';
 import '../providers/auth_provider.dart';
 import '../l10n/l10n.dart';
 import 'app_brand_logo.dart';
@@ -28,12 +29,14 @@ class AppDrawer extends StatelessWidget {
     final homeRoute = user?.defaultHomeRoute ?? '/home';
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       child: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            Container(
+              width: double.infinity,
+              color: AppColors.surface,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
               child: Column(
                 children: [
                   const AppBrandLogo(height: 56),
@@ -45,14 +48,15 @@ class AppDrawer extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
+                        color: AppColors.navy,
                       ),
                     ),
                     if (user.email.isNotEmpty)
                       Text(
                         user.email,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
+                        style: const TextStyle(
+                          color: AppColors.muted,
                           fontSize: 12,
                         ),
                       ),
@@ -236,8 +240,11 @@ class AppDrawer extends StatelessWidget {
                   ),
                   const LanguageSwitcher(),
                   ListTile(
-                    leading: const Icon(Icons.logout),
-                    title: Text(context.l10n.logout),
+                    leading: const Icon(Icons.logout, color: AppColors.navy),
+                    title: Text(
+                      context.l10n.logout,
+                      style: const TextStyle(color: AppColors.text),
+                    ),
                     onTap: () => _logout(context),
                   ),
                 ],
@@ -258,17 +265,16 @@ class AppDrawer extends StatelessWidget {
   }) {
     final selected = route != null && currentPath == route;
     return ListTile(
-      leading: Icon(
-        icon,
-        color: selected ? Theme.of(context).colorScheme.primary : null,
-      ),
+      leading: Icon(icon, color: selected ? AppColors.primary : AppColors.navy),
       title: Text(
         label,
         style: TextStyle(
+          color: selected ? AppColors.primary : AppColors.text,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
       selected: selected,
+      selectedTileColor: AppColors.primarySoft,
       onTap: () => _onItemTap(context, route: route, currentPath: currentPath),
     );
   }

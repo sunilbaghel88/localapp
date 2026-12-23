@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'app_brand_logo.dart';
 import 'app_drawer.dart';
+import '../core/app_theme.dart';
 import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
 
@@ -16,7 +17,7 @@ class MainScaffold extends StatelessWidget {
     this.showHomeAction = true,
     this.showNotificationAction = true,
     this.floatingActionButton,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor = AppColors.background,
   });
 
   final Widget body;
@@ -42,10 +43,10 @@ class MainScaffold extends StatelessWidget {
 
   AppBar _titledAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black,
-      surfaceTintColor: Colors.white,
-      elevation: 0.4,
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.navy,
+      surfaceTintColor: AppColors.background,
+      elevation: 0,
       scrolledUnderElevation: 0.4,
       centerTitle: true,
       automaticallyImplyLeading: false,
@@ -59,7 +60,7 @@ class MainScaffold extends StatelessWidget {
     return PreferredSize(
       preferredSize: const Size.fromHeight(_logoBarHeight),
       child: Material(
-        color: Colors.white,
+        color: AppColors.background,
         elevation: 0.4,
         child: SafeArea(
           bottom: false,
@@ -87,7 +88,7 @@ class MainScaffold extends StatelessWidget {
     return Builder(
       builder: (context) => IconButton(
         icon: const Icon(Icons.menu),
-        color: Colors.black,
+        color: AppColors.navy,
         tooltip: context.l10n.menu,
         onPressed: () => Scaffold.of(context).openDrawer(),
       ),
@@ -99,7 +100,7 @@ class MainScaffold extends StatelessWidget {
       if (showHomeAction)
         IconButton(
           icon: const Icon(Icons.home_outlined),
-          color: Colors.black,
+          color: AppColors.navy,
           tooltip: context.l10n.home,
           onPressed: () {
             final home =
@@ -112,7 +113,7 @@ class MainScaffold extends StatelessWidget {
       if (showNotificationAction)
         IconButton(
           icon: const Icon(Icons.notifications_none_outlined),
-          color: Colors.black,
+          color: AppColors.navy,
           tooltip: context.l10n.notifications,
           onPressed: () {},
         ),
